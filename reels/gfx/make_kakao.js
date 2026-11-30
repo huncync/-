@@ -7,6 +7,9 @@ const items = {
   R10_her: [['her', '화난 거 아니야.\n이 얘기가 나한테 중요해서 그래.']],
   R10_him: [['him', '천천히 말해. 다 들을게.']],
   R32_solution: [['him', '우리 그만하자.'], ['her', '응, 알겠어.']],
+  R14_him: [['him', '뭔가 달라졌는데…\n오늘 유난히 예쁘다. 뭐야?']],
+  R14_her: [['her', '오늘 머리 했어.\n알아봐 주면 좋겠어서.']],
+  R13_solution: [['him', '밥 먹었어?'], ['me', '응 먹었어.\n이따 어제 얘기 잠깐 하자.']],
 };
 const only = process.argv.slice(2);
 const css = `body{margin:0;background:transparent;font-family:'Noto Sans KR',sans-serif}

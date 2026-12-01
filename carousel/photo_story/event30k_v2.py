@@ -135,12 +135,12 @@ S.append(sec(4, '''<div class="in"><div class="eyebrow">GIFTS · 4~5등</div><di
 # 5 참여 방법
 S.append(sec(5, '''<div class="in"><div class="eyebrow">HOW TO JOIN</div>
 <div class="step"><div class="k">① 모두</div><div class="t">팔로우 + 이 게시물 댓글에<br>"요즘 바빠" 번역 한 줄</div><div class="s">→ 4 · 5등 추첨 · 예) 요즘 바빠 = ○○○</div></div>
-<div class="step"><div class="k">② 1~3등 도전</div><div class="t">①에 더해,<br>퀴즈 번호 정답을 DM으로</div><div class="s">→ 18장 답안지 그대로 보내주세요</div></div>
+<div class="step"><div class="k">② 1~3등 도전</div><div class="t">같은 댓글에<br>퀴즈 번호 정답도 함께</div><div class="s">→ 예) 1-2-3-4-1-2-3-4-1-2 / 요즘 바빠 = ○○○</div></div>
 </div>'''))
 # 6 등수
 S.append(sec(6, '''<div class="in"><div class="eyebrow">HOW TO WIN</div><div class="rank">
 <div class="rk"><div class="medal m1">1</div><div class="p" style="font-size:38px">10개 만점 + 댓글 번역이<br>가장 좋은 1명</div></div>
-<div class="rk"><div class="medal m2">2</div><div class="p" style="font-size:38px">10개 만점 중 추첨</div></div>
+<div class="rk"><div class="medal m2">2</div><div class="p" style="font-size:38px">10개 만점 댓글 중<br>가장 먼저 쓴 1명</div></div>
 <div class="rk"><div class="medal m3">3</div><div class="p" style="font-size:38px">8개 이상 맞힌 분 중 추첨</div></div>
 </div><div class="sm">만점자가 없으면 가장 많이 맞힌 분 중에서 뽑아요.</div></div>'''))
 # 7~16 퀴즈
@@ -160,23 +160,23 @@ for i in range(10):
                 f'<div class="premise">{e(lab)}</div><div class="ask" style="font-size:46px">{e(ask)}</div>'
                 '<div class="stmts">' + ''.join(f'<div><b>{"ㄱㄴㄷㄹ"[k]}.</b>{e(t)}</div>' for k, t in enumerate(st)) + '</div>'
                 '<div class="opts2">' + ''.join(f'<div class="opt"><b>{"①②③④"[k]}</b><span>{e(p)}</span></div>' for k, p in enumerate(prs)) + '</div>')
-    body += '<div class="qhint">정답은 이 계정 게시물 안에 있어요 · 답은 DM으로</div>'
+    body += '<div class="qhint">정답은 이 계정 게시물 안에 있어요 · 답은 댓글로</div>'
     S.append(sec(6 + n, f'<div class="in" style="gap:26px">{body}</div>', bg=BG[i % len(BG)]))
 # 17 보너스 주관식
 S.append(sec(17, '''<div class="in"><div class="eyebrow">댓글 응모 · 모두 참여</div>
 <div class="big" style="font-size:110px">"요즘 좀<br>바빠."</div>
 <div class="mid">남자 입장에서 한 줄로 번역해서<br><span class="gold">댓글에</span> 남겨주세요.</div>
-<div class="sm">예) 요즘 바빠 = ○○○<br>이 댓글이 응모예요 → 4 · 5등 추첨 · 1등 선정에도 써요.<br>비슷한 답이면 먼저 쓴 분이 기준이에요.</div></div>'''))
+<div class="sm">예) 요즘 바빠 = ○○○<br>번역만 써도 응모 → 4 · 5등 추첨 · 1등 선정에도 써요.<br>비슷한 답이면 먼저 쓴 분이 기준이에요.</div></div>'''))
 # 18 답안지
 cells = ''.join(f'<div class="cell"><span>{k}</span></div>' for k in range(1, 11))
-S.append(sec(18, f'''<div class="in"><div class="eyebrow">ANSWER SHEET · DM으로</div><div class="sheet">
+S.append(sec(18, f'''<div class="in"><div class="eyebrow">ANSWER SHEET · 댓글로</div><div class="sheet">
 <h3>답안지</h3><div class="cells">{cells}</div>
-<p>이 장을 저장해서 채우거나, 이렇게 보내주세요.<br>예: 1-2-3-4-1-2-3-4-1-2</p></div>
-<div class="sm">번호 정답은 DM으로만 · 댓글에 쓰면 제외돼요.<br>"요즘 바빠" 번역은 댓글로 남겨주세요 (응모).</div></div>'''))
+<p>번호 10개 + 번역 한 줄을 댓글 하나에.<br>예) 1-2-3-4-1-2-3-4-1-2 / 요즘 바빠 = ○○○</p></div>
+<div class="sm">한 사람당 처음 쓴 댓글 하나만 세요.<br>지우고 다시 쓰면 다시 쓴 시간이 기준이에요.</div></div>'''))
 # 19 규칙
 S.append(sec(19, '''<div class="in"><div class="eyebrow">꼭 확인하세요</div><div class="rules">
 <div><p>@mszexc 팔로우 필수 (발표 때까지 유지)</p></div><div><p>공개 계정 · 게시물 3개 이상만 참여할 수 있어요</p></div>
-<div><p>가계정 · 한 사람의 여러 계정 참여는 모두 제외</p></div><div><p>만 19세 이상 · 한 분당 한 가지 상품</p></div>
+<div><p>가계정 · 한 사람의 여러 계정 참여는 모두 제외</p></div><div><p>만 19세 이상 · 한 분당 한 가지 상품</p></div><div><p>응모는 댓글로만 · 한 사람당 첫 댓글 하나</p></div>
 <div><p>응모 <span class="gold">12/6(일) 23:59</span>까지 · 발표 <span class="gold">12/7(월)</span> 스토리</p></div>
 </div><div class="sm">본 이벤트는 Instagram과 관련이 없어요.</div></div>''', bg=BG[0]))
 # 20 마지막 · 얼굴

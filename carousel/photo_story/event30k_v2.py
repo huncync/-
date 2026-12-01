@@ -131,15 +131,15 @@ S.append(sec(3, '''<div class="in"><div class="eyebrow">GIFTS · 1~3등</div><di
 S.append(sec(4, '''<div class="in"><div class="eyebrow">GIFTS · 4~5등</div><div class="rank">
 <div class="rk"><div class="medal m4">4</div><div><div class="t">1명</div><div class="p">스타벅스 3만 원권</div></div></div>
 <div class="rk"><div class="medal m4">5</div><div><div class="t">5명</div><div class="p">스타벅스 아메리카노</div></div></div>
-</div><div class="sm">한 분당 한 가지 상품만 받을 수 있어요.</div></div>'''))
+</div><div class="sm">댓글 응모자 중 추첨 · 처음 뽑힌 1명 4등, 다음 5명 5등.<br>한 분당 한 가지 상품만 받을 수 있어요.</div></div>'''))
 # 5 참여 방법
 S.append(sec(5, '''<div class="in"><div class="eyebrow">HOW TO JOIN</div>
-<div class="step"><div class="k">① 모두</div><div class="t">팔로우 + 이 게시물 댓글에<br>갖고 싶은 상품 번호 하나</div><div class="s">→ 4 · 5등 추첨 · 17장 주관식도 같은 댓글에<br>예) 1 / 요즘 바빠 = ○○○</div></div>
+<div class="step"><div class="k">① 모두</div><div class="t">팔로우 + 이 게시물 댓글에<br>"요즘 바빠" 번역 한 줄</div><div class="s">→ 4 · 5등 추첨 · 예) 요즘 바빠 = ○○○</div></div>
 <div class="step"><div class="k">② 1~3등 도전</div><div class="t">①에 더해,<br>퀴즈 번호 정답을 DM으로</div><div class="s">→ 18장 답안지 그대로 보내주세요</div></div>
 </div>'''))
 # 6 등수
 S.append(sec(6, '''<div class="in"><div class="eyebrow">HOW TO WIN</div><div class="rank">
-<div class="rk"><div class="medal m1">1</div><div class="p" style="font-size:38px">10개 만점 + 댓글 주관식이<br>가장 좋은 1명</div></div>
+<div class="rk"><div class="medal m1">1</div><div class="p" style="font-size:38px">10개 만점 + 댓글 번역이<br>가장 좋은 1명</div></div>
 <div class="rk"><div class="medal m2">2</div><div class="p" style="font-size:38px">10개 만점 중 추첨</div></div>
 <div class="rk"><div class="medal m3">3</div><div class="p" style="font-size:38px">8개 이상 맞힌 분 중 추첨</div></div>
 </div><div class="sm">만점자가 없으면 가장 많이 맞힌 분 중에서 뽑아요.</div></div>'''))
@@ -163,16 +163,16 @@ for i in range(10):
     body += '<div class="qhint">정답은 이 계정 게시물 안에 있어요 · 답은 DM으로</div>'
     S.append(sec(6 + n, f'<div class="in" style="gap:26px">{body}</div>', bg=BG[i % len(BG)]))
 # 17 보너스 주관식
-S.append(sec(17, '''<div class="in"><div class="eyebrow">BONUS · 선택</div>
+S.append(sec(17, '''<div class="in"><div class="eyebrow">댓글 응모 · 모두 참여</div>
 <div class="big" style="font-size:110px">"요즘 좀<br>바빠."</div>
 <div class="mid">남자 입장에서 한 줄로 번역해서<br><span class="gold">댓글에</span> 남겨주세요.</div>
-<div class="sm">예) 1 / 요즘 바빠 = ○○○<br>1등은 만점자 중 이 답이 가장 좋은 분께 드려요.<br>비슷한 답이면 먼저 쓴 분이 기준이에요.</div></div>'''))
+<div class="sm">예) 요즘 바빠 = ○○○<br>이 댓글이 응모예요 → 4 · 5등 추첨 · 1등 선정에도 써요.<br>비슷한 답이면 먼저 쓴 분이 기준이에요.</div></div>'''))
 # 18 답안지
 cells = ''.join(f'<div class="cell"><span>{k}</span></div>' for k in range(1, 11))
 S.append(sec(18, f'''<div class="in"><div class="eyebrow">ANSWER SHEET · DM으로</div><div class="sheet">
 <h3>답안지</h3><div class="cells">{cells}</div>
 <p>이 장을 저장해서 채우거나, 이렇게 보내주세요.<br>예: 1-2-3-4-1-2-3-4-1-2</p></div>
-<div class="sm">번호 정답은 DM으로만 · 댓글에 쓰면 제외돼요.<br>주관식 "요즘 바빠" 번역은 댓글로 남겨주세요.</div></div>'''))
+<div class="sm">번호 정답은 DM으로만 · 댓글에 쓰면 제외돼요.<br>"요즘 바빠" 번역은 댓글로 남겨주세요 (응모).</div></div>'''))
 # 19 규칙
 S.append(sec(19, '''<div class="in"><div class="eyebrow">꼭 확인하세요</div><div class="rules">
 <div><p>@mszexc 팔로우 필수 (발표 때까지 유지)</p></div><div><p>공개 계정 · 게시물 3개 이상만 참여할 수 있어요</p></div>

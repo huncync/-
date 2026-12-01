@@ -1,4 +1,4 @@
-# 신청서 · 휴대폰에서 바로 쓰는 PDF (12/1) — 칸을 누르면 글자가 써지는 양식(입력 칸 · 체크 칸)
+# 신청서 · 휴대폰에서 바로 쓰는 PDF (12/1) — 칸을 누르면 글자가 써지는 양식(입력 칸 · V 칸 · 체크박스는 쓰지 않아요)
 # 워드(.docx)는 휴대폰에서 글을 못 쓴다는 불편이 있어서, 아이폰 '파일' 앱 · 안드로이드 'Google Drive' PDF 보기에서 바로 채우는 PDF로.
 # 글꼴: 나눔고딕 · 나눔명조(OFL) → .work/fonts/ (저장소에는 안 올려요 · google/fonts의 ofl/nanumgothic · ofl/nanummyeongjo)
 # python3 form_pdf.py → files/남자심리분석_신청서.pdf
@@ -97,6 +97,15 @@ def field(name, h=22, multi=False, x=M, width=CW, tip=None):
     st['y'] -= 6
 
 
+VBOX = 17  # 체크 대신 'V'를 쓰는 작은 칸: 체크박스는 앱마다 눌리지 않는 경우가 있어서(12/1 지훈님 폰), 글자 칸으로 통일
+
+
+def vbox(name, tip, x, y):
+    form.textfield(name=name, tooltip=tip, x=x, y=y, width=VBOX, height=VBOX, fontName='Helvetica', fontSize=11,
+                   borderStyle='solid', borderWidth=1, borderColor=GOLD, fillColor=white, textColor=INK,
+                   forceBorder=True, fieldFlags='', maxlen=2)
+
+
 def checks(prefix, opts, cols=2, tip=''):
     colw = CW / cols
     rows = (len(opts) + cols - 1) // cols
@@ -105,9 +114,8 @@ def checks(prefix, opts, cols=2, tip=''):
     for i, o in enumerate(opts):
         r, k = divmod(i, cols)
         x = M + k * colw; y = top - 18 - r * 22
-        form.checkbox(name=f'{prefix}_{i + 1}', tooltip=f'{tip}{o}', x=x, y=y - 2, size=13, buttonStyle='check',
-                      borderColor=GOLD, fillColor=white, textColor=INK, borderWidth=0.8, forceBorder=True, fieldFlags='')
-        c.setFont('NG', 10); c.setFillColor(INK); c.drawString(x + 19, y + 1.5, o)
+        vbox(f'{prefix}_{i + 1}', f'{tip}{o}', x, y - 4)
+        c.setFont('NG', 10); c.setFillColor(INK); c.drawString(x + 23, y + 1.5, o)
     st['y'] = top - rows * 22 - 4
 
 
@@ -125,6 +133,7 @@ how = [('휴대폰에서 쓰는 법', 'NGB', INK),
        ('카톡 안에서 바로 열면 글이 안 써져요. 오른쪽 위 메뉴 → "다른 앱으로 열기"를 눌러주세요.', 'NG', INK),
        ('· 아이폰: "파일"(또는 "PDF")로 열기 → 회색 칸을 누르면 글이 써져요 → 다 쓰면 완료 → 공유 → 카카오톡', 'NG', INK),
        ('· 안드로이드: "Google Drive" 또는 PDF 앱으로 열기 → 양식 작성 → 저장 → 카카오톡으로 공유', 'NG', INK),
+       ('고르는 문항은 네모 칸을 누르고 V(또는 O)를 써 주세요.', 'NGB', GOLD),
        ('다 못 채워도 괜찮아요. 아는 만큼만 적어주시면 나머지는 제가 여쭤볼게요.', 'NG', MUTED),
        ('사진 · 카톡 캡처는 이 파일을 보낸 다음 채팅방에 사진으로 따로 보내주세요.', 'NG', MUTED)]
 lines = []
@@ -142,9 +151,9 @@ text('남자 입장에서 상황을 해석해 드리는 서비스이며, 의료 
 
 # ── 0. 신청 정보 ─────────────────────────────────
 h2('0', '신청 정보')
-label('신청 상품', '하나에 체크해 주세요.', req=True)
+label('신청 상품', '하나의 네모 칸에 V를 써 주세요.', req=True)
 checks('product', ['A · 남자 심리 분석', 'B · 심리 분석 + 보낼 말 대본', 'C · 재회 · 관계 회복 4주 플랜', 'T · 실시간 분석 (전화 · 카톡)'], cols=2, tip='신청 상품 ')
-label('T를 고르셨다면', '방법과 시간도 체크해 주세요.')
+label('T를 고르셨다면', '방법과 시간에도 V를 써 주세요.')
 checks('t', ['전화', '카톡', '30분', '60분'], cols=4, tip='실시간 분석 ')
 label('입금자명', req=True); field('입금자명')
 label('추가 옵션', '첨삭 · 추가 질문 등 · 없으면 비워두세요'); field('추가옵션')
@@ -202,7 +211,7 @@ for i in range(1, 6):
 label('언제까지 답이 필요한가요?', '예: 이번 주말에 만나기로 함 · 급하지 않음'); field('기한')
 
 # ── 6. 확인 및 동의 ──────────────────────────────
-h2('6', '확인 및 개인정보 동의', '필수 3개에 체크해 주세요')
+h2('6', '확인 및 개인정보 동의', '필수 3개 칸에 V를 써 주세요')
 items = [('(필수) 15) 만 19세 이상입니다.', 'agree_15'),
          ('(필수) 16) 재회 · 관계 회복 등 원하는 결과를 100% 장담하지 않으며, 결과를 이유로 한 환불은 어렵다는 점을 확인했습니다.', 'agree_16'),
          ('(필수) 17) 이름, 나이, 사진, 대화 내용을 분석 목적으로만 수집 · 이용하는 데 동의합니다. 사진은 분석이 끝나면 바로, 나머지 정보는 30일 후 지웁니다.', 'agree_17'),
@@ -211,11 +220,10 @@ for t, nm in items:
     ls = simpleSplit(t, 'NG', 9.5, CW - 22)
     need(len(ls) * 14 + 10)
     top = st['y'] - 4
-    form.checkbox(name=nm, tooltip=t, x=M, y=top - 13, size=13, buttonStyle='check', borderColor=GOLD,
-                  fillColor=white, textColor=INK, borderWidth=0.8, forceBorder=True, fieldFlags='')
+    vbox(nm, t, M, top - 15)
     c.setFont('NG', 9.5); c.setFillColor(INK)
     for k, ln in enumerate(ls):
-        c.drawString(M + 20, top - 10 - k * 14, ln)
+        c.drawString(M + 24, top - 10 - k * 14, ln)
     st['y'] = top - len(ls) * 14 - 6
 
 label('작성한 날'); field('작성일', x=M, width=CW / 2)
@@ -254,6 +262,8 @@ for page in w.pages:
         if a.get('/FT') == '/Tx':
             da = str(a.get('/DA', '/Helv 11 Tf 0 g'))
             a[NameObject('/DA')] = TextStringObject(re.sub(r'/\S+ ([0-9.]+) Tf', r'/KR \1 Tf', da))
+            rect = [float(v) for v in a['/Rect']]
+            if rect[2] - rect[0] < 30: a[NameObject('/Q')] = NumberObject(1)  # V 칸은 가운데 정렬
             if '/AP' in a: del a['/AP']
 with open(OUT, 'wb') as fh:
     w.write(fh)

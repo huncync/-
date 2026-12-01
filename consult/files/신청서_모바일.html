@@ -104,6 +104,12 @@ input:focus, textarea:focus, select:focus { border-color: var(--gold); backgroun
 .out h3 { margin: 0; font-size: 16px; }
 .out p { margin: 0; font-size: 14px; color: var(--muted); }
 .out textarea { min-height: 220px; font-size: 14px; }
+.gal { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; min-width: 0; }
+.gal figure { flex: 0 0 82%; max-width: 360px; margin: 0; scroll-snap-align: start; display: grid; gap: 8px; }
+.gal img { width: 100%; aspect-ratio: 4 / 5; display: block; border-radius: 10px; border: 1px solid var(--line); background: #fff; box-shadow: 0 6px 18px rgba(0,0,0,.08); }
+.gal figcaption { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.out details summary { cursor: pointer; font-size: 14px; color: var(--muted); }
 .msg { font-size: 14px; font-weight: 700; }
 .msg.ok { color: var(--ok); } .msg.bad { color: var(--warn); }
 .foot { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; font-size: 13px; color: var(--muted); padding-top: 8px; border-top: 1px solid var(--line); }
@@ -115,7 +121,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--gold); backgroun
   <header>
     <div class="eyebrow">남자들끼리 하는 말 · 1:1</div>
     <h1>남자 심리 분석 신청서</h1>
-    <p class="lead">칸을 눌러 채우고, 맨 아래 <b>복사하기</b>로 카톡 채널 채팅방에 붙여 넣거나 <b>파일로 저장</b>해서 보내주세요.</p>
+    <p class="lead">칸을 눌러 채우고, 맨 아래 <b>신청서 만들기</b>를 누르면 보기 좋은 신청서 이미지가 만들어져요. 저장해서 카톡 채널 채팅방에 보내주세요.</p>
     <div class="notes">
       <p>다 못 채워도 괜찮아요. <b>아는 만큼만</b> 적어주시면 나머지는 제가 여쭤볼게요.</p>
       <p>쓰던 내용은 <b>이 휴대폰에만</b> 잠깐 저장돼요. 다른 곳으로 보내지지 않고, 맨 아래 "다 지우기"로 지울 수 있어요.</p>
@@ -292,9 +298,17 @@ input:focus, textarea:focus, select:focus { border-color: var(--gold); backgroun
 
   <section aria-labelledby="h7s" id="outSec" hidden>
     <div class="out">
-      <h3 id="h7s">완성된 신청서</h3>
-      <p>복사가 안 됐다면 아래 글을 길게 눌러 전체 선택 → 복사해서 카톡 채널 채팅방에 붙여 넣어 주세요.</p>
-      <textarea id="outText" readonly aria-label="완성된 신청서 글"></textarea>
+      <h3 id="h7s">완성된 신청서 <span id="pageCount" style="color:var(--muted);font-weight:500"></span></h3>
+      <p id="outHint">옆으로 넘겨 확인하고, 저장해서 카톡 채널 채팅방에 사진으로 보내주세요.</p>
+      <div class="gal" id="gal" aria-label="신청서 이미지"></div>
+      <div class="acts">
+        <button type="button" class="btn" id="pdfBtn" hidden>PDF 한 파일로 저장</button>
+        <button type="button" class="btn line" id="copyBtn2">글로 복사하기</button>
+      </div>
+      <details>
+        <summary>글로 보기 (복사가 안 될 때 길게 눌러 복사)</summary>
+        <textarea id="outText" readonly aria-label="완성된 신청서 글"></textarea>
+      </details>
     </div>
   </section>
 
@@ -308,12 +322,13 @@ input:focus, textarea:focus, select:focus { border-color: var(--gold); backgroun
   <div class="bar" role="region" aria-label="신청서 보내기">
     <div class="in">
       <div class="st" id="status" aria-live="polite">필수 <b id="cnt">0/5</b> · 상품 · 입금자명 · 동의 3개</div>
-      <button type="button" class="btn line" id="saveBtn" hidden>파일로 저장</button>
-      <button type="submit" class="btn" id="copyBtn">복사하기</button>
+      <button type="button" class="btn line" id="copyBtn">글로 복사</button>
+      <button type="submit" class="btn" id="makeBtn">신청서 만들기</button>
     </div>
   </div>
 </form>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 (function () {
   var KEY = 'mszexc-form-v1';
@@ -444,33 +459,201 @@ input:focus, textarea:focus, select:focus { border-color: var(--gold); backgroun
     return text;
   }
 
-  // 파일로 저장: 휴대폰에 .txt로 저장 (아이폰 Claude 앱에서는 공유 창이 떠서 카톡으로 바로 보낼 수 있어요)
-  var dl = null;
-  try {
-    if (window.claude && window.claude.use) window.claude.use('downloads').then(function (d) { dl = d; $('saveBtn').hidden = !d; }, function () {});
-  } catch (e) {}
-  $('saveBtn').addEventListener('click', function () {
-    var text = ready();
-    if (!text || !dl) return;
-    var nm = (v('name') || v('payer') || '신청').replace(/[\\/:*?"<>|]/g, '').slice(0, 20);
-    var d = new Date(), stamp = (d.getMonth() + 1) + '월' + d.getDate() + '일';
-    dl.save({ filename: '남자심리분석_신청서_' + nm + '_' + stamp + '.txt', data: text }).then(function (r) {
-      if (r && r.status === 'saved') say('저장했어요. 카톡 채널 채팅방에 파일로 보내주세요.', true);
-    }, function (err) {
-      var c = err && err.code;
-      if (c === 'declined') say('저장을 취소했어요. 복사하기로 보내셔도 돼요.', false);
-      else if (c === 'rate_limited') say('잠시 뒤에 다시 눌러주세요.', false);
-      else if (c === 'host_unavailable') { $('saveBtn').hidden = true; say('이 앱에서는 파일 저장이 안 돼요. 복사하기로 보내주세요.', false); }
-      else { $('saveBtn').hidden = true; say('파일 저장이 안 돼요. 복사하기로 보내주세요.', false); }
+  // ── 신청서 이미지 (저장 탭 캐러셀과 같은 1080×1350 · 흰 종이 · 금색 포인트) ──
+  var W = 1080, H = 1350, MX = 92, TOP = 150, BOT = H - 128;
+  var C = { paper: '#ffffff', ink: '#17161a', muted: '#7a7480', line: '#e8e3db', gold: '#a87a2e', soft: '#f6efe2' };
+  var SANS = '"Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+  var SERIF = '"Noto Serif KR", "Apple SD Gothic Neo", serif';
+  function fontsReady() {
+    var list = ['400 30px "Noto Sans KR"', '700 30px "Noto Sans KR"', '900 30px "Noto Sans KR"', '900 60px "Noto Serif KR"'];
+    try { return Promise.all(list.map(function (x) { return document.fonts.load(x); })).catch(function () {}); } catch (e) { return Promise.resolve(); }
+  }
+  function wrapText(ctx, text, maxW) {
+    var out = [];
+    String(text).split('\n').forEach(function (para) {
+      if (!para.trim()) { out.push(''); return; }
+      var words = para.split(' '), line = '';
+      words.forEach(function (w) {
+        var t = line ? line + ' ' + w : w;
+        if (ctx.measureText(t).width <= maxW) { line = t; return; }
+        if (line) out.push(line);
+        if (ctx.measureText(w).width <= maxW) { line = w; return; }
+        line = '';
+        Array.from(w).forEach(function (ch) {
+          if (ctx.measureText(line + ch).width > maxW) { out.push(line); line = ch; } else line += ch;
+        });
+      });
+      out.push(line);
     });
+    return out;
+  }
+  function items() {
+    var prod = radio('prod'), names = { A: 'A · 남자 심리 분석', B: 'B · 심리 분석 + 보낼 말 대본', C: 'C · 재회 · 관계 회복 4주 플랜', T: 'T · 실시간 분석' };
+    var pv = names[prod] || prod;
+    if (prod === 'T') pv += ' (' + [radio('tway'), radio('ttime')].filter(Boolean).join(' · ') + ')';
+    var qs = ['qq1', 'qq2', 'qq3', 'qq4', 'qq5'].map(v).filter(Boolean).map(function (q, i) { return (i + 1) + '. ' + q; }).join('\n');
+    return [
+      { h: '신청 정보', no: '0' },
+      { k: '신청 상품', v: pv }, { k: '입금자명', v: v('payer') }, { k: '추가 옵션', v: v('opt') || '없음' },
+      { h: '기본 정보', no: '1' },
+      { k: '이름', v: v('name') }, { k: '나이 · MBTI', v: '나 ' + (v('ageMe') || '-') + '   /   그 ' + (v('ageHim') || '-') },
+      { k: '지금 관계', v: radio('rel') }, { k: '만난 기간', v: v('period') },
+      { h: '관상', no: '2' },
+      { k: '보낼 사진', v: radio('photo') || '아직 안 정함' },
+      { h: '둘의 이야기', no: '3' },
+      { k: '처음 만난 날부터 지금까지', v: v('story') }, { k: '만났을 때와 카톡 · DM 할 때', v: v('talk') },
+      { h: '지금 고민', no: '4' },
+      { k: '지금 제일 고민되는 것', v: v('worry') }, { k: '해석받고 싶은 그의 말 · 행동', v: v('words') },
+      { k: '내가 해본 것과 그의 반응', v: v('tried') || '없음' }, { k: '카톡 캡처', v: '이어서 사진으로 보낼게요.' },
+      { h: '내가 원하는 것', no: '5' },
+      { k: '원하는 방향', v: radio('goal') }, { k: '꼭 답받고 싶은 질문', v: qs || '(없음)' }, { k: '언제까지 답이 필요한지', v: v('due') },
+      { h: '확인 및 동의', no: '6' },
+      { k: '필수 3개 · 선택 1개', s: 1, v: [
+        ($('c15').checked ? '✓ ' : '— ') + '만 19세 이상',
+        ($('c16').checked ? '✓ ' : '— ') + '결과 100% 장담 없음 · 결과 이유 환불 어려움 확인',
+        ($('c17').checked ? '✓ ' : '— ') + '분석 목적 개인정보 수집 · 이용 (사진 바로 · 나머지 30일 후 삭제)',
+        '(선택) 후기 소개 · ' + ($('c18').checked ? '동의' : '비동의')].join('\n') }
+    ];
+  }
+  function layout(ctx) {
+    // 그리기 명령을 장별로 모아요
+    var pages = [[]], y = TOP + 230, maxW = W - MX * 2;
+    var cur = function () { return pages[pages.length - 1]; };
+    var newPage = function () { pages.push([]); y = TOP; };
+    items().forEach(function (it) {
+      if (it.h) {
+        if (y + 150 > BOT) newPage();
+        y += 26; cur().push({ t: 'h', y: y, no: it.no, text: it.h }); y += 74; return;
+      }
+      ctx.font = '400 30px ' + SANS;
+      var lines = wrapText(ctx, it.v || '—', maxW - 30), lh = 47;
+      ctx.font = '700 25px ' + SANS;
+      var kl = wrapText(ctx, it.k, maxW), kh = kl.length * 36;
+      if (y + kh + lh * Math.min(lines.length, 2) + 26 > BOT) newPage();
+      cur().push({ t: 'k', y: y, lines: kl }); y += kh + 6;
+      var first = true;
+      while (lines.length) {
+        var room = Math.floor((BOT - y - 18) / lh);
+        if (room < 1) { newPage(); cur().push({ t: 'k', y: y, lines: [it.k + ' (이어서)'] }); y += 42; room = Math.floor((BOT - y - 18) / lh); }
+        var part = lines.splice(0, room);
+        cur().push({ t: 'v', y: y, lines: part, empty: !it.v, small: !!it.s, top: first, bottom: !lines.length });
+        y += part.length * lh + 14; first = false;
+      }
+      y += 22;
+    });
+    return pages;
+  }
+  function draw(ctx, cmds, n, total, meta) {
+    ctx.fillStyle = C.paper; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = C.gold; ctx.fillRect(0, 0, W, 10);
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = '700 22px ' + SANS; ctx.fillStyle = C.gold; ctx.fillText('남자들끼리 하는 말  ·  1:1 남자 심리 분석', MX, 78);
+    ctx.textAlign = 'right'; ctx.fillStyle = C.muted; ctx.fillText(n + ' / ' + total, W - MX, 78); ctx.textAlign = 'left';
+    ctx.fillStyle = C.line; ctx.fillRect(MX, 100, W - MX * 2, 2);
+    if (n === 1) {
+      ctx.fillStyle = C.ink; ctx.font = '900 64px ' + SERIF; ctx.fillText('남자 심리 분석 신청서', MX, TOP + 86);
+      ctx.font = '500 26px ' + SANS; ctx.fillStyle = C.muted; ctx.fillText(meta, MX, TOP + 140);
+      ctx.fillStyle = C.gold; ctx.fillRect(MX, TOP + 176, 64, 5);
+    }
+    cmds.forEach(function (c) {
+      if (c.t === 'h') {
+        ctx.font = '900 30px ' + SERIF; ctx.fillStyle = C.gold; ctx.fillText(c.no, MX, c.y + 34);
+        ctx.font = '900 36px ' + SANS; ctx.fillStyle = C.ink; ctx.fillText(c.text, MX + 40, c.y + 34);
+        ctx.fillStyle = C.line; ctx.fillRect(MX, c.y + 56, W - MX * 2, 2);
+      } else if (c.t === 'k') {
+        ctx.font = '700 25px ' + SANS; ctx.fillStyle = C.muted;
+        c.lines.forEach(function (l, i) { ctx.fillText(l, MX, c.y + 28 + i * 36); });
+      } else {
+        var hgt = c.lines.length * 47 + 8;
+        ctx.fillStyle = C.soft; ctx.fillRect(MX, c.y, W - MX * 2, hgt);
+        ctx.fillStyle = C.gold; ctx.fillRect(MX, c.y, 5, hgt);
+        ctx.font = (c.small ? '700 29px ' : '400 30px ') + SANS; ctx.fillStyle = c.empty ? C.muted : C.ink;
+        c.lines.forEach(function (l, i) { ctx.fillText(l, MX + 26, c.y + 37 + i * 47); });
+      }
+    });
+    ctx.fillStyle = C.line; ctx.fillRect(MX, H - 96, W - MX * 2, 2);
+    ctx.font = '500 22px ' + SANS; ctx.fillStyle = C.muted;
+    ctx.fillText('@mszexc  ·  남자 입장에서 해석해 드리는 서비스예요 (의료 · 치료 목적 아님)', MX, H - 54);
+  }
+  var made = [];
+  function render() {
+    return fontsReady().then(function () {
+      var probe = document.createElement('canvas').getContext('2d');
+      var pages = layout(probe), total = pages.length;
+      var d = new Date(), meta = d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '  ·  ' + (v('name') || v('payer'));
+      made = pages.map(function (cmds, i) {
+        var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+        draw(cv.getContext('2d'), cmds, i + 1, total, meta);
+        return cv;
+      });
+      var gal = $('gal'); gal.innerHTML = '';
+      made.forEach(function (cv, i) {
+        var fig = document.createElement('figure');
+        var img = document.createElement('img'); img.src = cv.toDataURL('image/png'); img.alt = '신청서 ' + (i + 1) + '장';
+        var cap = document.createElement('figcaption');
+        var t = document.createElement('span'); t.textContent = (i + 1) + ' / ' + made.length;
+        cap.appendChild(t);
+        if (dl) {
+          var b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost'; b.textContent = '이 장 저장';
+          b.addEventListener('click', function () { savePng(i); });
+          cap.appendChild(b);
+        }
+        fig.appendChild(img); fig.appendChild(cap); gal.appendChild(fig);
+      });
+      $('pageCount').textContent = '· ' + made.length + '장';
+      $('pdfBtn').hidden = !(dl && window.jspdf && window.jspdf.jsPDF);
+      $('outHint').textContent = dl ? '옆으로 넘겨 확인하고, 저장해서 카톡 채널 채팅방에 보내주세요.' : '옆으로 넘겨 확인하고, 이미지를 길게 눌러 사진에 저장해서 보내주세요.';
+    });
+  }
+  function fname(ext, i) {
+    var nm = (v('name') || v('payer') || '신청').replace(/[\\/:*?"<>|]/g, '').slice(0, 20);
+    return '남자심리분석_신청서_' + nm + (i != null ? '_' + (i + 1) : '') + '.' + ext;
+  }
+  function saveErr(err) {
+    var c = err && err.code;
+    if (c === 'declined') say('저장을 취소했어요.', false);
+    else if (c === 'rate_limited') say('잠시 뒤에 다시 눌러주세요.', false);
+    else if (c === 'host_unavailable') say('이 앱에서는 저장이 안 돼요. 이미지를 길게 눌러 저장하거나 글로 복사해 주세요.', false);
+    else say('저장이 안 됐어요. 이미지를 길게 눌러 저장하거나 글로 복사해 주세요.', false);
+  }
+  function savePng(i) {
+    if (!dl || !made[i]) return;
+    made[i].toBlob(function (blob) {
+      dl.save({ filename: fname('png', made.length > 1 ? i : null), data: blob }).then(function (r) {
+        if (r && r.status === 'saved') say((i + 1) + '장을 저장했어요.', true);
+      }, saveErr);
+    }, 'image/png');
+  }
+  $('pdfBtn').addEventListener('click', function () {
+    if (!dl || !made.length || !window.jspdf) return;
+    try {
+      var doc = new window.jspdf.jsPDF({ orientation: 'p', unit: 'px', format: [W, H], hotfixes: ['px_scaling'] });
+      made.forEach(function (cv, i) { if (i) doc.addPage([W, H], 'p'); doc.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, W, H); });
+      dl.save({ filename: fname('pdf'), data: doc.output('blob') }).then(function (r) {
+        if (r && r.status === 'saved') say('PDF로 저장했어요. 카톡 채널 채팅방에 파일로 보내주세요.', true);
+      }, saveErr);
+    } catch (e) { say('PDF를 만들지 못했어요. 이미지로 저장해 주세요.', false); }
   });
+  var dl = null;
+  try { if (window.claude && window.claude.use) window.claude.use('downloads').then(function (d) { dl = d; }, function () {}); } catch (e) {}
 
   f.addEventListener('submit', function (e) {
     e.preventDefault();
     var text = ready();
     if (!text) return;
+    say('신청서를 만들고 있어요…', true);
+    render().then(function () {
+      say('완성됐어요. 아래에서 저장해 주세요.', true);
+      $('outSec').scrollIntoView({ block: 'start', behavior: 'smooth' });
+    });
+  });
+
+  function copyText() {
+    var text = ready();
+    if (!text) return;
     var done = function () { say('복사했어요. 카톡 채널 채팅방에 붙여 넣어 주세요.', true); };
     var fallback = function () {
+      $('outText').closest('details').open = true;
       $('outText').focus(); $('outText').select();
       say('아래 글을 길게 눌러 복사해 주세요.', false);
       $('outSec').scrollIntoView({ block: 'start', behavior: 'smooth' });
@@ -479,7 +662,9 @@ input:focus, textarea:focus, select:focus { border-color: var(--gold); backgroun
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
       else fallback();
     } catch (err) { fallback(); }
-  });
+  }
+  $('copyBtn').addEventListener('click', copyText);
+  $('copyBtn2').addEventListener('click', copyText);
 
   var wrap = $('clearWrap');
   function askClear() {
@@ -488,7 +673,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--gold); backgroun
       f.reset();
       try { localStorage.removeItem(KEY); } catch (e) {}
       Array.prototype.forEach.call(f.querySelectorAll('textarea'), grow);
-      $('outSec').hidden = true; $('outText').value = '';
+      $('outSec').hidden = true; $('outText').value = ''; $('gal').innerHTML = ''; made = [];
       resetClear(); refresh();
       say('다 지웠어요.', true);
     });

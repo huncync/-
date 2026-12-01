@@ -8,6 +8,13 @@ body { background:#333; font-family:var(--sans); word-break:keep-all; color:var(
 .slide { width:1080px; height:1350px; position:relative; overflow:hidden; margin-bottom:20px; background:var(--bg); }
 .bgimg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:saturate(.7) brightness(.32); }
 .photo { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:saturate(.85) brightness(.92); }
+.slide.vid { background:transparent; }
+.vid .fade { height:42%; }
+.vid .ticket { bottom:84px; padding:30px 44px 28px; }
+.vid .ticket:before, .vid .ticket:after { top:148px; }
+.vid .hook1 { font-size:52px; margin-top:14px; } .vid .hook2 { font-size:84px; }
+.vid .perf { margin:18px -10px 16px; } .vid .prize { font-size:32px; } .vid .prize b { font-size:38px; }
+.vid .ticket .sm { display:none; } .vid .next { bottom:34px; }
 .fade { position:absolute; left:0; right:0; bottom:0; height:70%; background:linear-gradient(transparent, rgba(10,9,8,.92) 62%); }
 .frame { position:absolute; inset:34px; border:1.5px solid var(--line); border-radius:8px; pointer-events:none; }
 .num { position:absolute; right:58px; top:58px; font-size:26px; color:var(--muted); letter-spacing:.06em; }
@@ -76,7 +83,7 @@ body { background:#333; font-family:var(--sans); word-break:keep-all; color:var(
 .send { position:absolute; left:64px; top:52px; background:var(--ivory); color:#1a1610; font-size:36px; font-weight:900; border:4px solid var(--gold); border-radius:999px; padding:12px 30px; box-shadow:0 6px 18px rgba(0,0,0,.4); }
 .endcard { position:absolute; left:64px; right:64px; bottom:120px; background:rgba(15,14,12,.94); border:3px solid var(--gold); border-radius:22px; padding:40px 48px; display:grid; gap:16px; }
 </style></head><body>
-<section class="slide" id="s1"><img class="photo" src="pev/01.jpg"><div class="fade"></div>
+<section class="slide vid" id="s1"><div class="fade"></div>
 <div class="num" style="color:#fff">1 / 20</div>
 <div class="ticket"><div class="trow"><span>팔로워 3만 감사 이벤트</span><span>~ 12/6(일)</span></div>
 <div class="hook1">이 10문제 다 맞히면,</div><div class="hook2">오마카세 쏩니다</div>

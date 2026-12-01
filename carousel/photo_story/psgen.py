@@ -24,6 +24,8 @@ CSS = '''<!doctype html><html lang="ko"><head><meta charset="utf-8">
   .bx.g { background:#ffcb3d; color:#151515; font-weight:700; }
   .bx.q { background:#f4f1ea; color:#151515; border-left:10px solid #f0c674; font-weight:700; }
   .bx.W { background:#fff; color:#151515; border:2px solid #151515; font-size:62px; font-weight:700; }
+  /* 12/1 점검: 마지막 장 맨 위 "보낼 사람" 한 줄 (공유율 0.15% → 0.4% 목표) */
+  .bx.S { background:#fff; color:#151515; font-size:44px; font-weight:900; border-radius:999px; padding:14px 34px; border:4px solid #ffcb3d; box-shadow:0 6px 18px rgba(0,0,0,.35); }
   .bx.G { background:#ffcb3d; color:#151515; font-size:76px; font-weight:900; letter-spacing:-0.03em; line-height:1.25; }
   .num { position:absolute; right:40px; top:40px; font-size:28px; color:#fff; background:rgba(0,0,0,.45); border-radius:999px; padding:6px 18px; }
   .hd { position:absolute; left:40px; bottom:36px; font-size:28px; color:rgba(255,255,255,.75); text-shadow:0 1px 6px rgba(0,0,0,.6); }
@@ -44,7 +46,7 @@ def build(slides, no=None, accent=None, point=None):
     out = CSS; n = len(slides)
     if accent or point:
         c = ACCENT.get(accent or 'yellow', accent)
-        out = out.replace('</style>', f'.bx.g,.bx.G{{background:{c}}}.bx.q{{border-left-color:{c}}}' + (POINT_CSS if point else '') + '</style>', 1)
+        out = out.replace('</style>', f'.bx.g,.bx.G{{background:{c}}}.bx.q{{border-left-color:{c}}}.bx.S{{border-color:{c}}}' + (POINT_CSS if point else '') + '</style>', 1)
     for i, (bg, desc, boxes) in enumerate(slides, 1):
         cls = 'slide'
         if isinstance(bg, dict) and bg.get('video'):  # 영상 장: 글 상자만 투명하게 그려서 영상 위에 얹어요 (vidgen.py)
@@ -65,5 +67,8 @@ def build(slides, no=None, accent=None, point=None):
         if point == i: cls += ' pt'
         out += f'<section class="{cls}" id="s{i}">{b}{bx}<div class="num">{i}/{n}</div><div class="hd">@mszexc</div><div class="ser">{ser}</div></section>\n'
     return out + '</body></html>'
+
+def SEND(who):  # 마지막 장 맨 위 · 영상 · 사진 위에서도 보이게 · 장 위치 이동(SHIFT)을 받지 않아요
+    return ('S', f'{who}에게 보내주세요 ↗', 4.5, 6)
 
 EBOOK = ('k', '남자가 하는 말의 뜻은 전자책 1·2권에 · 프로필 링크에서 무료로 받아보세요', 82, 'r')

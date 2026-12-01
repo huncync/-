@@ -34,7 +34,7 @@ if __name__ == '__main__':
         sl = []
         for i, boxes in enumerate(c, 1):
             sh = SHIFT14.get(no, 0) if i == 14 else SHIFT.get(i, 0)
-            boxes = [(k, x, top + sh if top < 80 else top, l) for k, x, top, l in boxes]
+            boxes = [(k, x, top + sh if top < 80 and k != 'S' else top, l) for k, x, top, l in boxes]
             if (no, i) in VIDEO:
                 bg = {'video': True}
             elif i in PLAN[no]:

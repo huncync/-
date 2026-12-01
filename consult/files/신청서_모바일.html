@@ -1,0 +1,473 @@
+<title>남자 심리 분석 신청서</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@700;900&display=swap">
+<style>
+/* 레이아웃: 한 줄로 내려가는 휴대폰 신청서 · 섹션은 얇은 선으로만 나누고, 아래에 고정된 "복사하기" 바 */
+:root {
+  --bg: #ffffff;
+  --ink: #17161a;
+  --muted: #6b6672;
+  --line: #e6e2dc;
+  --field: #f6f4f1;
+  --gold: #a87a2e;
+  --gold-soft: #f3ead9;
+  --ok: #2f7d4f;
+  --warn: #b3412f;
+  --display: 'Noto Serif KR', 'Apple SD Gothic Neo', serif;
+  --body: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141316; --ink: #f1eee9; --muted: #a49eaa; --line: #2c2a30; --field: #1d1c21;
+    --gold: #d6aa5c; --gold-soft: #2a2317; --ok: #6fc28f; --warn: #ef8a78; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141316; --ink: #f1eee9; --muted: #a49eaa; --line: #2c2a30; --field: #1d1c21;
+  --gold: #d6aa5c; --gold-soft: #2a2317; --ok: #6fc28f; --warn: #ef8a78; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 140px; word-break: keep-all;
+}
+.wrap { max-width: 560px; margin: 0 auto; display: grid; gap: 28px; }
+header { padding-top: 28px; display: grid; gap: 10px; }
+.eyebrow { font-size: 12px; letter-spacing: .12em; color: var(--gold); font-weight: 700; }
+h1 { font-family: var(--display); font-size: 28px; line-height: 1.3; margin: 0; text-wrap: balance; }
+.lead { margin: 0; color: var(--muted); font-size: 15px; }
+.notes { margin: 0; padding: 14px 16px; background: var(--field); border-radius: 12px; display: grid; gap: 6px; font-size: 14px; color: var(--muted); }
+.notes p { margin: 0; }
+.notes b { color: var(--ink); font-weight: 700; }
+section { display: grid; gap: 18px; padding-top: 22px; border-top: 1px solid var(--line); }
+h2 { margin: 0; font-size: 19px; font-weight: 900; display: flex; gap: 10px; align-items: baseline; }
+h2 .no { font-family: var(--display); color: var(--gold); font-size: 17px; }
+h2 small { font-size: 13px; font-weight: 500; color: var(--muted); }
+.q { display: grid; gap: 8px; }
+.q > label, .q > .lab { font-weight: 700; font-size: 15px; }
+.q .hint { font-size: 13px; color: var(--muted); margin: -2px 0 0; }
+.q ul.hint { padding-left: 18px; margin: 0; display: grid; gap: 2px; }
+.req { color: var(--warn); font-size: 12px; font-weight: 700; margin-left: 4px; }
+input[type=text], textarea, select {
+  width: 100%; font: inherit; font-size: 16px; color: var(--ink); background: var(--field);
+  border: 1.5px solid transparent; border-radius: 10px; padding: 12px 14px; outline: none; min-width: 0;
+}
+textarea { min-height: 110px; resize: vertical; line-height: 1.6; }
+input:focus, textarea:focus, select:focus { border-color: var(--gold); background: var(--bg); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pair > div { display: grid; gap: 4px; min-width: 0; }
+.pair span { font-size: 13px; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips input { position: absolute; opacity: 0; pointer-events: none; }
+.chips label {
+  display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 999px;
+  border: 1.5px solid var(--line); font-size: 15px; cursor: pointer; user-select: none; background: var(--bg);
+}
+.chips label b { font-weight: 900; color: var(--gold); }
+.chips input:checked + label { border-color: var(--gold); background: var(--gold-soft); font-weight: 700; }
+.chips input:focus-visible + label { outline: 2px solid var(--gold); outline-offset: 2px; }
+.prod { display: grid; gap: 8px; }
+.prod input { position: absolute; opacity: 0; pointer-events: none; }
+.prod label { display: grid; grid-template-columns: 34px 1fr; gap: 2px 10px; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 12px; cursor: pointer; }
+.prod label .k { grid-row: span 2; font-family: var(--display); font-size: 22px; color: var(--gold); line-height: 1.2; }
+.prod label .n { font-weight: 700; }
+.prod label .d { font-size: 13px; color: var(--muted); }
+.prod input:checked + label { border-color: var(--gold); background: var(--gold-soft); }
+.prod input:focus-visible + label { outline: 2px solid var(--gold); outline-offset: 2px; }
+.sub { display: grid; gap: 10px; padding: 12px 14px; border-left: 3px solid var(--gold); background: var(--field); border-radius: 0 10px 10px 0; }
+.qs { display: grid; gap: 8px; counter-reset: q; }
+.qs div { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: center; }
+.qs div::before { counter-increment: q; content: counter(q); font-weight: 700; color: var(--gold); text-align: right; }
+.consent { display: grid; gap: 10px; }
+.consent label { display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: start; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 12px; cursor: pointer; font-size: 14px; }
+.consent input[type=checkbox] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--gold); }
+.consent label.on { border-color: var(--gold); background: var(--gold-soft); }
+.tag { font-size: 12px; font-weight: 700; }
+.tag.r { color: var(--warn); } .tag.o { color: var(--muted); }
+.photo { font-size: 13px; color: var(--muted); display: grid; gap: 4px; margin: 0; padding-left: 18px; }
+.bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: var(--bg); border-top: 1px solid var(--line);
+  padding: 12px max(16px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+}
+.bar .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
+.bar .st { font-size: 13px; color: var(--muted); line-height: 1.4; }
+.bar .st b { color: var(--ink); }
+.btn { font: inherit; font-weight: 900; font-size: 16px; border: 0; border-radius: 12px; padding: 14px 18px; cursor: pointer; background: var(--gold); color: #fff; }
+.btn.ghost { background: transparent; color: var(--muted); border: 1.5px solid var(--line); font-weight: 700; font-size: 14px; padding: 10px 14px; }
+.btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.out { display: grid; gap: 10px; padding: 16px; border: 1.5px solid var(--gold); border-radius: 14px; }
+.out h3 { margin: 0; font-size: 16px; }
+.out p { margin: 0; font-size: 14px; color: var(--muted); }
+.out textarea { min-height: 220px; font-size: 14px; }
+.msg { font-size: 14px; font-weight: 700; }
+.msg.ok { color: var(--ok); } .msg.bad { color: var(--warn); }
+.foot { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; font-size: 13px; color: var(--muted); padding-top: 8px; border-top: 1px solid var(--line); }
+.confirm { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+@media (prefers-reduced-motion: no-preference) { .chips label, .prod label, .consent label { transition: border-color .15s, background .15s; } }
+</style>
+
+<form class="wrap" id="f" novalidate>
+  <header>
+    <div class="eyebrow">남자들끼리 하는 말 · 1:1</div>
+    <h1>남자 심리 분석 신청서</h1>
+    <p class="lead">칸을 눌러 채우고, 맨 아래 <b>복사하기</b>를 누른 다음 카톡 채널 채팅방에 붙여 넣어 주세요.</p>
+    <div class="notes">
+      <p>다 못 채워도 괜찮아요. <b>아는 만큼만</b> 적어주시면 나머지는 제가 여쭤볼게요.</p>
+      <p>쓰던 내용은 <b>이 휴대폰에만</b> 잠깐 저장돼요. 다른 곳으로 보내지지 않고, 맨 아래 "다 지우기"로 지울 수 있어요.</p>
+      <p>남자 입장에서 상황을 해석해 드리는 서비스예요. 의료 · 치료 목적이 아니고, 재회 같은 결과를 100% 장담하지 않아요.</p>
+    </div>
+  </header>
+
+  <section aria-labelledby="h0">
+    <h2 id="h0"><span class="no">0</span>신청 정보</h2>
+    <div class="q">
+      <span class="lab" id="prodLab">신청 상품<span class="req">필수</span></span>
+      <div class="prod" role="radiogroup" aria-labelledby="prodLab">
+        <input type="radio" name="prod" id="p-A" value="A"><label for="p-A"><span class="k">A</span><span class="n">남자 심리 분석</span><span class="d">서면 리포트 · 질문 5개 · 추가 질문 2회</span></label>
+        <input type="radio" name="prod" id="p-B" value="B"><label for="p-B"><span class="k">B</span><span class="n">심리 분석 + 보낼 말 대본</span><span class="d">A 전부 + 상황별 대본 4종 · 7일 대본 무제한</span></label>
+        <input type="radio" name="prod" id="p-C" value="C"><label for="p-C"><span class="k">C</span><span class="n">재회 · 관계 회복 4주 플랜</span><span class="d">B 전부 + 4주 주 1회 점검 · 4주 대본 무제한</span></label>
+        <input type="radio" name="prod" id="p-T" value="T"><label for="p-T"><span class="k">T</span><span class="n">실시간 분석</span><span class="d">미리 분석한 뒤, 전화나 카톡으로 30분 · 60분</span></label>
+      </div>
+    </div>
+    <div class="sub" id="tBox" hidden>
+      <div class="q">
+        <span class="lab" id="tWayLab">방법</span>
+        <div class="chips" role="radiogroup" aria-labelledby="tWayLab">
+          <input type="radio" name="tway" id="tw-1" value="전화"><label for="tw-1">전화</label>
+          <input type="radio" name="tway" id="tw-2" value="카톡"><label for="tw-2">카톡</label>
+        </div>
+      </div>
+      <div class="q">
+        <span class="lab" id="tTimeLab">시간</span>
+        <div class="chips" role="radiogroup" aria-labelledby="tTimeLab">
+          <input type="radio" name="ttime" id="tt-1" value="30분"><label for="tt-1">30분</label>
+          <input type="radio" name="ttime" id="tt-2" value="60분"><label for="tt-2">60분</label>
+        </div>
+      </div>
+    </div>
+    <div class="q">
+      <label for="payer">입금자명<span class="req">필수</span></label>
+      <input type="text" id="payer" autocomplete="off" placeholder="입금 확인용 이름">
+    </div>
+    <div class="q">
+      <label for="opt">추가 옵션</label>
+      <input type="text" id="opt" autocomplete="off" placeholder="첨삭 · 추가 질문 등 · 없으면 비워두세요">
+    </div>
+  </section>
+
+  <section aria-labelledby="h1s">
+    <h2 id="h1s"><span class="no">1</span>기본 정보</h2>
+    <div class="q">
+      <label for="name">1) 이름</label>
+      <input type="text" id="name" autocomplete="off" placeholder="불리고 싶은 이름도 괜찮아요">
+    </div>
+    <div class="q">
+      <span class="lab">2) 나이 · MBTI</span>
+      <div class="pair">
+        <div><span>나</span><input type="text" id="ageMe" autocomplete="off" placeholder="예: 28 · INFP"></div>
+        <div><span>그</span><input type="text" id="ageHim" autocomplete="off" placeholder="예: 31 · 모름"></div>
+      </div>
+      <p class="hint">MBTI는 모르면 비워두세요.</p>
+    </div>
+    <div class="q">
+      <span class="lab" id="relLab">3) 지금 관계</span>
+      <div class="chips" role="radiogroup" aria-labelledby="relLab">
+        <input type="radio" name="rel" id="r-1" value="연애 중"><label for="r-1">연애 중</label>
+        <input type="radio" name="rel" id="r-2" value="썸"><label for="r-2">썸</label>
+        <input type="radio" name="rel" id="r-3" value="헤어짐"><label for="r-3">헤어짐</label>
+        <input type="radio" name="rel" id="r-4" value="재회 고민"><label for="r-4">재회 고민</label>
+        <input type="radio" name="rel" id="r-5" value="기타"><label for="r-5">기타</label>
+      </div>
+    </div>
+    <div class="q">
+      <label for="period">4) 만난 기간</label>
+      <input type="text" id="period" autocomplete="off" placeholder="예: 1년 2개월 · 헤어진 지 3주">
+      <p class="hint">헤어졌다면 사귄 기간과 헤어진 지 얼마나 됐는지 같이 적어주세요.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="h2s">
+    <h2 id="h2s"><span class="no">2</span>관상 <small>선택</small></h2>
+    <div class="q">
+      <span class="lab" id="phLab">5) · 6) 보낼 얼굴 사진</span>
+      <div class="chips" role="radiogroup" aria-labelledby="phLab">
+        <input type="radio" name="photo" id="ph-1" value="본인 1장 + 상대 1~2장"><label for="ph-1">둘 다 보낼게요</label>
+        <input type="radio" name="photo" id="ph-2" value="상대 1~2장만"><label for="ph-2">상대만</label>
+        <input type="radio" name="photo" id="ph-3" value="본인 1장만"><label for="ph-3">나만</label>
+        <input type="radio" name="photo" id="ph-4" value="안 보낼게요"><label for="ph-4">안 보낼게요</label>
+      </div>
+      <ul class="photo">
+        <li>사진은 신청서를 보낸 다음, 채팅방에 따로 보내주세요.</li>
+        <li>1년 안에 찍은, 필터 · 보정 없는 정면 사진이면 좋아요.</li>
+        <li>분석에만 쓰고 끝나면 바로 지워요. 안 보내셔도 이야기와 카톡으로 분석해 드려요.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section aria-labelledby="h3s">
+    <h2 id="h3s"><span class="no">3</span>둘의 이야기</h2>
+    <div class="q">
+      <label for="story">7) 처음 만난 날부터 지금까지</label>
+      <ul class="hint">
+        <li>어디서, 어떻게 만났는지 · 누가 먼저 다가가고 고백했는지</li>
+        <li>그는 술 · 담배를 하는지, 평소 뭘 좋아하는지 (취미 · 일 · 친구)</li>
+        <li>주로 무엇 때문에 싸웠고, 싸우면 그는 어떻게 하는지</li>
+        <li>(헤어졌다면) 누가, 어떤 말로 헤어지자고 했는지</li>
+        <li>지금 연락 상태 (잘 됨 / 뜸함 / 읽고 답 없음 / 차단 / 내가 끊음)</li>
+      </ul>
+      <textarea id="story" placeholder="순서는 상관없어요. 모르는 건 빼도 돼요."></textarea>
+    </div>
+    <div class="q">
+      <label for="talk">8) 그는 만났을 때와 카톡 · DM 할 때 어떻게 달라요?</label>
+      <p class="hint">말투, 표현, 누가 먼저 연락하는지, 답장이 얼마 만에 오는지 · 예전과 지금이 다르면 같이</p>
+      <textarea id="talk"></textarea>
+    </div>
+  </section>
+
+  <section aria-labelledby="h4s">
+    <h2 id="h4s"><span class="no">4</span>지금 고민</h2>
+    <div class="q">
+      <label for="worry">9) 지금 제일 고민되는 것</label>
+      <p class="hint">무엇이 걱정되는지, 왜 그런 생각이 드는지 · 길어도 괜찮아요</p>
+      <textarea id="worry"></textarea>
+    </div>
+    <div class="q">
+      <label for="words">10) 해석받고 싶은 그의 말이나 행동</label>
+      <p class="hint">그가 한 말은 들은 그대로 적어주시면 더 정확해요.</p>
+      <textarea id="words" placeholder="예: &quot;요즘 좀 바빠, 나중에 얘기하자&quot;"></textarea>
+    </div>
+    <div class="q">
+      <label for="tried">11) 지금까지 내가 해본 것과 그의 반응</label>
+      <p class="hint">이미 해본 걸 다시 권하지 않으려고 여쭤봐요. 없으면 비워두세요.</p>
+      <textarea id="tried"></textarea>
+    </div>
+    <div class="q">
+      <span class="lab">12) 카톡 캡처 (최대 10장)</span>
+      <p class="hint">신청서를 보낸 다음 채팅방에 사진으로 보내주세요. 가장 최근 대화와, 분위기가 바뀐 때의 대화를 섞어서 보내주시면 좋아요.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="h5s">
+    <h2 id="h5s"><span class="no">5</span>내가 원하는 것</h2>
+    <div class="q">
+      <span class="lab" id="goalLab">13) 원하는 방향</span>
+      <div class="chips" role="radiogroup" aria-labelledby="goalLab">
+        <input type="radio" name="goal" id="g-1" value="재회"><label for="g-1">재회</label>
+        <input type="radio" name="goal" id="g-2" value="관계 회복"><label for="g-2">관계 회복</label>
+        <input type="radio" name="goal" id="g-3" value="그의 속마음만 알고 싶음"><label for="g-3">속마음만 알고 싶어요</label>
+        <input type="radio" name="goal" id="g-4" value="깔끔하게 정리"><label for="g-4">깔끔하게 정리</label>
+        <input type="radio" name="goal" id="g-5" value="아직 모르겠음"><label for="g-5">아직 모르겠어요</label>
+      </div>
+    </div>
+    <div class="q">
+      <span class="lab">14) 꼭 답받고 싶은 질문 <small style="color:var(--muted);font-weight:500">최대 5개</small></span>
+      <div class="qs">
+        <div><input type="text" id="qq1" autocomplete="off" placeholder="예: 그는 아직 저를 좋아하나요?"></div>
+        <div><input type="text" id="qq2" autocomplete="off"></div>
+        <div><input type="text" id="qq3" autocomplete="off"></div>
+        <div><input type="text" id="qq4" autocomplete="off"></div>
+        <div><input type="text" id="qq5" autocomplete="off"></div>
+      </div>
+    </div>
+    <div class="q">
+      <label for="due">언제까지 답이 필요한가요?</label>
+      <input type="text" id="due" autocomplete="off" placeholder="예: 이번 주말에 만나기로 함 · 급하지 않음">
+    </div>
+  </section>
+
+  <section aria-labelledby="h6s">
+    <h2 id="h6s"><span class="no">6</span>확인 및 개인정보 동의</h2>
+    <div class="consent">
+      <label for="c15"><input type="checkbox" id="c15"><span><span class="tag r">필수</span><br>15) 만 19세 이상입니다.</span></label>
+      <label for="c16"><input type="checkbox" id="c16"><span><span class="tag r">필수</span><br>16) 재회 · 관계 회복 등 원하는 결과를 100% 장담하지 않으며, 결과를 이유로 한 환불은 어렵다는 점을 확인했습니다.</span></label>
+      <label for="c17"><input type="checkbox" id="c17"><span><span class="tag r">필수</span><br>17) 이름, 나이, 사진, 대화 내용을 분석 목적으로만 수집 · 이용하는 데 동의합니다. 사진은 분석이 끝나면 바로, 나머지 정보는 30일 후 지웁니다.</span></label>
+      <label for="c18"><input type="checkbox" id="c18"><span><span class="tag o">선택</span><br>18) 후기를 남기면, 이름과 세부 내용을 바꿔서 소개해도 됩니다.</span></label>
+    </div>
+  </section>
+
+  <section aria-labelledby="h7s" id="outSec" hidden>
+    <div class="out">
+      <h3 id="h7s">완성된 신청서</h3>
+      <p>복사가 안 됐다면 아래 글을 길게 눌러 전체 선택 → 복사해서 카톡 채널 채팅방에 붙여 넣어 주세요.</p>
+      <textarea id="outText" readonly aria-label="완성된 신청서 글"></textarea>
+    </div>
+  </section>
+
+  <div class="foot">
+    <span>사진 · 캡처는 신청서를 보낸 다음 채팅방에 따로 보내주세요.</span>
+    <span class="confirm" id="clearWrap">
+      <button type="button" class="btn ghost" id="clearBtn">다 지우기</button>
+    </span>
+  </div>
+
+  <div class="bar" role="region" aria-label="신청서 보내기">
+    <div class="in">
+      <div class="st" id="status" aria-live="polite">필수 <b id="cnt">0/5</b> · 상품 · 입금자명 · 동의 3개</div>
+      <button type="submit" class="btn" id="copyBtn">복사하기</button>
+    </div>
+  </div>
+</form>
+
+<script>
+(function () {
+  var KEY = 'mszexc-form-v1';
+  var f = document.getElementById('f');
+  var $ = function (id) { return document.getElementById(id); };
+  var TEXT_IDS = ['payer', 'opt', 'name', 'ageMe', 'ageHim', 'period', 'story', 'talk', 'worry', 'words', 'tried', 'qq1', 'qq2', 'qq3', 'qq4', 'qq5', 'due'];
+  var RADIOS = ['prod', 'tway', 'ttime', 'rel', 'photo', 'goal'];
+  var CHECKS = ['c15', 'c16', 'c17', 'c18'];
+
+  function radio(name) { var el = f.querySelector('input[name="' + name + '"]:checked'); return el ? el.value : ''; }
+  function v(id) { return $(id).value.trim(); }
+
+  function state() {
+    var s = {};
+    TEXT_IDS.forEach(function (id) { s[id] = $(id).value; });
+    RADIOS.forEach(function (n) { s[n] = radio(n); });
+    CHECKS.forEach(function (id) { s[id] = $(id).checked; });
+    return s;
+  }
+  function restore(s) {
+    TEXT_IDS.forEach(function (id) { if (typeof s[id] === 'string') $(id).value = s[id]; });
+    RADIOS.forEach(function (n) {
+      if (!s[n]) return;
+      var el = f.querySelector('input[name="' + n + '"][value="' + CSS.escape(s[n]) + '"]');
+      if (el) el.checked = true;
+    });
+    CHECKS.forEach(function (id) { $(id).checked = !!s[id]; });
+  }
+  var timer;
+  function save() {
+    clearTimeout(timer);
+    timer = setTimeout(function () { try { localStorage.setItem(KEY, JSON.stringify(state())); } catch (e) {} }, 300);
+  }
+  try { var raw = localStorage.getItem(KEY); if (raw) restore(JSON.parse(raw)); } catch (e) {}
+
+  function grow(t) { t.style.height = 'auto'; t.style.height = Math.max(t.scrollHeight + 2, 110) + 'px'; }
+  Array.prototype.forEach.call(f.querySelectorAll('textarea:not([readonly])'), function (t) { grow(t); t.addEventListener('input', function () { grow(t); }); });
+
+  function refresh() {
+    $('tBox').hidden = radio('prod') !== 'T';
+    CHECKS.forEach(function (id) { $(id).closest('label').classList.toggle('on', $(id).checked); });
+    var n = (radio('prod') ? 1 : 0) + (v('payer') ? 1 : 0) + ['c15', 'c16', 'c17'].filter(function (id) { return $(id).checked; }).length;
+    $('cnt').textContent = n + '/5';
+  }
+  f.addEventListener('input', function () { refresh(); save(); });
+  f.addEventListener('change', function () { refresh(); save(); });
+  refresh();
+
+  function line(label, val) { return '· ' + label + ': ' + (val || ''); }
+  function block(label, val) { return label + '\n→ ' + (val || ''); }
+  function compose() {
+    var prod = radio('prod');
+    if (prod === 'T') prod += ' (' + [radio('tway'), radio('ttime')].filter(Boolean).join(' · ') + ')';
+    var qs = ['qq1', 'qq2', 'qq3', 'qq4', 'qq5'].map(v).filter(Boolean).map(function (q, i) { return '   ' + (i + 1) + '. ' + q; });
+    return [
+      '[남자들끼리 하는 말 · 남자 심리 분석 신청서]',
+      '',
+      line('신청 상품', prod),
+      line('입금자명', v('payer')),
+      line('추가 옵션', v('opt') || '없음'),
+      '',
+      '■ 1. 기본 정보',
+      line('이름', v('name')),
+      line('나이 · MBTI', '나 ' + (v('ageMe') || '-') + ' / 그 ' + (v('ageHim') || '-')),
+      line('지금 관계', radio('rel')),
+      line('만난 기간', v('period')),
+      '',
+      '■ 2. 관상 (선택)',
+      line('보낼 사진', radio('photo') || '아직 안 정함'),
+      '',
+      '■ 3. 둘의 이야기',
+      block('7) 처음 만난 날부터 지금까지', v('story')),
+      '',
+      block('8) 만났을 때와 카톡 · DM 할 때', v('talk')),
+      '',
+      '■ 4. 지금 고민',
+      block('9) 지금 제일 고민되는 것', v('worry')),
+      '',
+      block('10) 해석받고 싶은 그의 말 · 행동', v('words')),
+      '',
+      block('11) 내가 해본 것과 그의 반응', v('tried') || '없음'),
+      '',
+      '12) 카톡 캡처는 이어서 사진으로 보낼게요.',
+      '',
+      '■ 5. 내가 원하는 것',
+      line('원하는 방향', radio('goal')),
+      '· 꼭 답받고 싶은 질문:',
+      qs.length ? qs.join('\n') : '   (없음)',
+      line('언제까지 답이 필요한지', v('due')),
+      '',
+      '■ 6. 확인 및 동의',
+      '15) 만 19세 이상 → ' + ($('c15').checked ? '동의' : ''),
+      '16) 결과 100% 장담 없음 · 결과 이유 환불 어려움 확인 → ' + ($('c16').checked ? '동의' : ''),
+      '17) 분석 목적 개인정보 수집 · 이용 (사진 바로 · 나머지 30일 후 삭제) → ' + ($('c17').checked ? '동의' : ''),
+      '18) (선택) 후기 소개 → ' + ($('c18').checked ? '동의' : '비동의')
+    ].join('\n');
+  }
+
+  function missing() {
+    var m = [];
+    if (!radio('prod')) m.push('신청 상품');
+    if (!v('payer')) m.push('입금자명');
+    if (!$('c15').checked || !$('c16').checked || !$('c17').checked) m.push('필수 동의 3개');
+    return m;
+  }
+
+  function say(msg, ok) {
+    var st = $('status');
+    st.innerHTML = '';
+    var s = document.createElement('span');
+    s.className = 'msg ' + (ok ? 'ok' : 'bad');
+    s.textContent = msg;
+    st.appendChild(s);
+  }
+
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var m = missing();
+    if (m.length) {
+      say(m.join(' · ') + '을(를) 채워주세요.', false);
+      var first = !radio('prod') ? $('p-A') : !v('payer') ? $('payer') : $('c15');
+      first.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      return;
+    }
+    var text = compose();
+    $('outSec').hidden = false;
+    $('outText').value = text;
+    grow($('outText'));
+    var done = function () { say('복사했어요. 카톡 채널 채팅방에 붙여 넣어 주세요.', true); };
+    var fallback = function () {
+      $('outText').focus(); $('outText').select();
+      say('아래 글을 길게 눌러 복사해 주세요.', false);
+      $('outSec').scrollIntoView({ block: 'start', behavior: 'smooth' });
+    };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+      else fallback();
+    } catch (err) { fallback(); }
+  });
+
+  var wrap = $('clearWrap');
+  function askClear() {
+    wrap.innerHTML = '<span>정말 지울까요?</span><button type="button" class="btn ghost" id="yes">지우기</button><button type="button" class="btn ghost" id="no">취소</button>';
+    $('yes').addEventListener('click', function () {
+      f.reset();
+      try { localStorage.removeItem(KEY); } catch (e) {}
+      Array.prototype.forEach.call(f.querySelectorAll('textarea'), grow);
+      $('outSec').hidden = true; $('outText').value = '';
+      resetClear(); refresh();
+      say('다 지웠어요.', true);
+    });
+    $('no').addEventListener('click', resetClear);
+  }
+  function resetClear() {
+    wrap.innerHTML = '<button type="button" class="btn ghost" id="clearBtn">다 지우기</button>';
+    $('clearBtn').addEventListener('click', askClear);
+  }
+  $('clearBtn').addEventListener('click', askClear);
+})();
+</script>

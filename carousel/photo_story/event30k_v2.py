@@ -115,8 +115,8 @@ def sec(n, body, bg=None, head=True):
 
 
 S = []
-# 1 표지 · 초대장 · 12/1 표지를 영상으로(pev/IMG_3437.mov · 우산 셀카 · 지훈님 요청) → node render_ov.js cev 1 → python3 videv.py
-S.append(f'''<section class="slide vid" id="s1"><div class="fade"></div>
+# 1 표지 · 초대장 · 12/2 표지를 지훈님 새 사진(pev/01n.jpg · 엘리베이터 셀카)으로 · 글 상자는 영상 때 줄인 크기 그대로(얼굴이 위에 보이게) · (이전: 12/1 영상(pev/IMG_3437.mov · 우산 셀카 · 지훈님 요청) → node render_ov.js cev 1 → python3 videv.py
+S.append(f'''<section class="slide vid" id="s1"><img class="photo" src="pev/01n.jpg"><div class="fade"></div>
 <div class="num" style="color:#fff">1 / 20</div>
 <div class="ticket"><div class="trow"><span>팔로워 3만 감사 이벤트</span><span>~ 12/6(일)</span></div>
 <div class="hook1">이 10문제 다 맞히면,</div><div class="hook2">오마카세 쏩니다</div>

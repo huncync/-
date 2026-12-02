@@ -173,7 +173,7 @@ for i in range(10):
 S.append(sec(17, '''<div class="in"><div class="eyebrow">RANKING · 순서 정하는 법</div>
 <div class="big" style="font-size:96px">많이 맞힌 순<br><span class="gold">→ 먼저 쓴 순</span></div>
 <div class="mid">정답 개수가 같으면<br><span class="gold">댓글 시간</span>이 빠른 분이 앞서요.</div>
-<div class="sm">1등부터 5등까지 9분 모두 이 순서대로 · 추첨 없음.<br>마감 직후 댓글 전체를 화면 녹화해서 그대로 채점해요.</div></div>'''))
+<div class="sm">1등부터 5등까지 9분 모두 이 순서대로 · 추첨 없음.<br>댓글을 최신순으로 보면, 누가 먼저 썼는지 누구나 볼 수 있어요.</div></div>'''))
 # 18 답안지
 cells = ''.join(f'<div class="cell"><span>{k}</span></div>' for k in range(1, 11))
 S.append(sec(18, f'''<div class="in"><div class="eyebrow">ANSWER SHEET · 댓글로</div><div class="sheet">

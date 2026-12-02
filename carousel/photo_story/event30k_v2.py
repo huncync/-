@@ -142,14 +142,14 @@ S.append(sec(4, '''<div class="in"><div class="eyebrow">GIFTS · 4~5등</div><di
 # 5 참여 방법
 S.append(sec(5, '''<div class="in"><div class="eyebrow">HOW TO JOIN</div>
 <div class="step"><div class="k">① 팔로우</div><div class="t">@mszexc 팔로우</div><div class="s">→ 발표 때까지 유지해 주세요</div></div>
-<div class="step"><div class="k">② 댓글</div><div class="t">이 게시물 댓글에<br>정답 번호 10개</div><div class="s">→ 예) 1-2-3-4-1-2-3-4-1-2 · 이게 응모 끝</div></div>
+<div class="step"><div class="k">② 댓글</div><div class="t">댓글 하나에<br>번호 10개 + 주관식 한 줄</div><div class="s">→ 예) 1-2-3-4-1-2-3-4-1-2 / 요즘 바빠 = ○○○</div></div>
 </div>'''))
 # 6 등수
 S.append(sec(6, '''<div class="in"><div class="eyebrow">HOW TO WIN</div><div class="rank">
-<div class="rk"><div class="medal m1">1</div><div class="p" style="font-size:38px">가장 많이 맞힌 분 중<br>가장 먼저 쓴 1명</div></div>
-<div class="rk"><div class="medal m2">2</div><div class="p" style="font-size:38px">그다음 순서 1명</div></div>
+<div class="rk"><div class="medal m1">1</div><div class="p" style="font-size:38px">만점자 중<br>주관식 답이 가장 좋은 1명</div></div>
+<div class="rk"><div class="medal m2">2</div><div class="p" style="font-size:38px">많이 맞힌 순 → 먼저 쓴 순<br>첫 번째 1명</div></div>
 <div class="rk"><div class="medal m3">3</div><div class="p" style="font-size:38px">그다음 순서 1명</div></div>
-</div><div class="sm">맞힌 개수가 같으면, 댓글을 먼저 쓴 분이 앞서요.<br>4 · 5등도 추첨 없이 이 순서대로 이어져요.</div></div>'''))
+</div><div class="sm">2등부터는 맞힌 개수 → 같으면 댓글을 먼저 쓴 분이 앞서요.<br>4 · 5등도 추첨 없이 이 순서대로 이어져요.</div></div>'''))
 # 7~16 퀴즈
 for i in range(10):
     n = i + 1
@@ -169,16 +169,16 @@ for i in range(10):
                 '<div class="opts2">' + ''.join(f'<div class="opt"><b>{"①②③④"[k]}</b><span>{e(p)}</span></div>' for k, p in enumerate(prs)) + '</div>')
     body += '<div class="qhint">정답은 이 계정 게시물 안에 있어요 · 답은 댓글로</div>'
     S.append(sec(6 + n, f'<div class="in" style="gap:26px">{body}</div>', bg=BG[i % len(BG)]))
-# 17 순서 정하는 법 (12/2 주관식 삭제 · 많이 맞힌 순 → 먼저 쓴 순)
-S.append(sec(17, '''<div class="in"><div class="eyebrow">RANKING · 순서 정하는 법</div>
-<div class="big" style="font-size:96px">많이 맞힌 순<br><span class="gold">→ 먼저 쓴 순</span></div>
-<div class="mid">정답 개수가 같으면<br><span class="gold">댓글 시간</span>이 빠른 분이 앞서요.</div>
-<div class="sm">1등부터 5등까지 9분 모두 이 순서대로 · 추첨 없음.<br>댓글을 최신순으로 보면, 누가 먼저 썼는지 누구나 볼 수 있어요.</div></div>'''))
+# 17 주관식 (12/2 9차 · 1등을 가리는 한 문제 · 댓글로)
+S.append(sec(17, '''<div class="in"><div class="eyebrow">주관식 · 1등을 가리는 문제</div>
+<div class="big" style="font-size:110px">"요즘 좀<br>바빠."</div>
+<div class="mid">남자 입장에서 한 줄로 번역해서<br><span class="gold">번호와 같은 댓글에</span> 적어주세요.</div>
+<div class="sm">예) 1-2-3-4-1-2-3-4-1-2 / 요즘 바빠 = ○○○<br>1등은 만점자 중 이 답이 가장 좋은 분 · 비슷하면 먼저 쓴 분.<br>안 써도 2~5등은 그대로 도전할 수 있어요.</div></div>'''))
 # 18 답안지
 cells = ''.join(f'<div class="cell"><span>{k}</span></div>' for k in range(1, 11))
 S.append(sec(18, f'''<div class="in"><div class="eyebrow">ANSWER SHEET · 댓글로</div><div class="sheet">
 <h3>답안지</h3><div class="cells">{cells}</div>
-<p>정답 번호 10개를 댓글 하나에.<br>예) 1-2-3-4-1-2-3-4-1-2</p></div>
+<p>번호 10개 + 주관식 한 줄을 댓글 하나에.<br>예) 1-2-3-4-1-2-3-4-1-2 / 요즘 바빠 = ○○○</p></div>
 <div class="sm">한 사람당 처음 쓴 댓글 하나만 세요.<br>지우고 다시 쓰면 다시 쓴 시간이 기준이에요.</div></div>'''))
 # 19 규칙
 S.append(sec(19, '''<div class="in"><div class="eyebrow">꼭 확인하세요</div><div class="rules">

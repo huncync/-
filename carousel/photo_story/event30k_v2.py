@@ -138,7 +138,7 @@ S.append(sec(3, '''<div class="in"><div class="eyebrow">GIFTS · 1~3등</div><di
 S.append(sec(4, '''<div class="in"><div class="eyebrow">GIFTS · 4~5등</div><div class="rank">
 <div class="rk"><div class="medal m4">4</div><div><div class="t">1명</div><div class="p">스타벅스 3만 원권</div></div></div>
 <div class="rk"><div class="medal m4">5</div><div><div class="t">5명</div><div class="p">스타벅스 아메리카노</div></div></div>
-</div><div class="sm">8개 이상 맞힌 분 중 추첨 · 처음 뽑힌 1명 4등, 다음 5명 5등.<br>한 분당 한 가지 상품만 받을 수 있어요.</div></div>'''))
+</div><div class="sm">3등 다음 순서 1명이 4등, 그다음 5명이 5등이에요.<br>한 분당 한 가지 상품만 받을 수 있어요.</div></div>'''))
 # 5 참여 방법
 S.append(sec(5, '''<div class="in"><div class="eyebrow">HOW TO JOIN</div>
 <div class="step"><div class="k">① 팔로우</div><div class="t">@mszexc 팔로우</div><div class="s">→ 발표 때까지 유지해 주세요</div></div>
@@ -149,7 +149,7 @@ S.append(sec(6, '''<div class="in"><div class="eyebrow">HOW TO WIN</div><div cla
 <div class="rk"><div class="medal m1">1</div><div class="p" style="font-size:38px">가장 많이 맞힌 분 중<br>가장 먼저 쓴 1명</div></div>
 <div class="rk"><div class="medal m2">2</div><div class="p" style="font-size:38px">그다음 순서 1명</div></div>
 <div class="rk"><div class="medal m3">3</div><div class="p" style="font-size:38px">그다음 순서 1명</div></div>
-</div><div class="sm">맞힌 개수가 같으면, 댓글을 먼저 쓴 분이 앞서요.<br>4 · 5등은 8개 이상 맞힌 분 중 추첨해요.</div></div>'''))
+</div><div class="sm">맞힌 개수가 같으면, 댓글을 먼저 쓴 분이 앞서요.<br>4 · 5등도 추첨 없이 이 순서대로 이어져요.</div></div>'''))
 # 7~16 퀴즈
 for i in range(10):
     n = i + 1
@@ -173,7 +173,7 @@ for i in range(10):
 S.append(sec(17, '''<div class="in"><div class="eyebrow">RANKING · 순서 정하는 법</div>
 <div class="big" style="font-size:96px">많이 맞힌 순<br><span class="gold">→ 먼저 쓴 순</span></div>
 <div class="mid">정답 개수가 같으면<br><span class="gold">댓글 시간</span>이 빠른 분이 앞서요.</div>
-<div class="sm">1~3등은 이 순서대로 · 4 · 5등은 8개 이상 맞힌 분 중 추첨.<br>마감 직후 댓글 전체를 화면 녹화해서 그대로 채점해요.</div></div>'''))
+<div class="sm">1등부터 5등까지 9분 모두 이 순서대로 · 추첨 없음.<br>마감 직후 댓글 전체를 화면 녹화해서 그대로 채점해요.</div></div>'''))
 # 18 답안지
 cells = ''.join(f'<div class="cell"><span>{k}</span></div>' for k in range(1, 11))
 S.append(sec(18, f'''<div class="in"><div class="eyebrow">ANSWER SHEET · 댓글로</div><div class="sheet">

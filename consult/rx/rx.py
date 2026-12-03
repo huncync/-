@@ -1,4 +1,4 @@
-# 남자심리 처방전 (1:1 분석 결과물 PDF) — python3 rx.py <내용.txt> <출력.html>
+# 남자심리 처방전 (1:1 분석 결과물 PDF · 12/3부터 발행처 히즈모션) — python3 rx.py <내용.txt> <출력.html>
 # 내용 파일 형식 (손님 개인정보가 들어가므로 저장소 밖 .work/rx/ 에 둬요):
 #   #patient 이름 / #plan 상품 / #date 발행일 / #no 처방 번호 / #label 3 FINDINGS|소견 / #qa 6 / #rx 7 (문진 · 처방 섹션 번호)
 #   ■ 섹션 제목 · ①~⑨ 또는 Q1. 항목 제목 · "근거"/"논리" 한 줄 · "· " 근거 줄 · "→ " 결론
@@ -151,23 +151,32 @@ table.pt th { width:30mm; background:rgba(217,168,91,.12); color:var(--goldl); f
 .quote { font-family:'Noto Serif KR', serif; font-weight:700; font-size:14pt; color:var(--green); text-align:center; margin-top:6mm; padding-top:5mm; border-top:1px solid var(--line); line-height:1.6; }
 .disc { margin-top:9mm; font-size:8.6pt; color:var(--mut); text-align:center; line-height:1.6; }
 .sign { margin-top:7mm; display:flex; justify-content:flex-end; align-items:center; gap:6mm; }
+.end { break-inside:avoid; padding-top:2mm; }
+.tight .rx { font-size:44pt; margin-top:4mm; } .tight h1.t { font-size:27pt; margin-top:4mm; } .tight .sub { margin-top:2mm; }
+.tight table.pt { margin-top:6mm; } .tight table.pt th, .tight table.pt td { padding:2mm 4mm; }
+.tight .dx { margin-top:5mm; padding:5mm 7mm; } .tight .dx p { font-size:11.2pt; line-height:1.66; } .tight .dx p:last-child { font-size:12.2pt; }
+.tight .stamp { width:26mm; height:26mm; } .tight .foot { padding-top:4mm; }
 '''
 
 def build(path):
     meta, intro, secs = parse(path)
     dx = next((s for s in secs if s['key'] == '먼저 한 줄 결론'), None)
     pt = meta.get('patient', '')
-    stamp = '<div class="stamp">남자들끼리<br><b>處方</b>하는 말</div>'
-    cover = f'''<section class="cover">
-  <div class="brand"><b>남자들끼리 하는 말 · 1:1 남자 심리 분석</b><span>No. {e(meta.get('no',''))}</span></div>
+    stamp = '<div class="stamp">히즈모션<br><b>處方</b>박지훈</div>'
+    dxlen = sum(len(x[1]) for x in dx['blocks']) if dx else 0
+    tight = ' tight' if dxlen > 280 else ''  # 진단이 길면 표지를 조금 줄여서 서명 · 도장이 카드 안에 들어오게
+    cover = f'''<section class="cover{tight}">
+  <div class="brand"><b>히즈모션 · 1:1 남자 심리 분석</b><span>No. {e(meta.get('no',''))}</span></div>
   <div class="rx"><i>Rx</i><small>PRESCRIPTION</small></div>
   <h1 class="t">남자심리 처방전</h1>
   <div class="sub">그 사람이 왜 그랬는지, 남자 입장에서 진단하고 처방합니다.</div>
   <table class="pt"><tr><th>환자명</th><td>{e(pt)} 님</td></tr><tr><th>처방 구분</th><td>{e(meta.get('plan',''))}</td></tr>
-  <tr><th>발행일</th><td>{e(meta.get('date',''))}</td></tr><tr><th>처방</th><td>박지훈 (@mszexc)</td></tr></table>
+  <tr><th>발행일</th><td>{e(meta.get('date',''))}</td></tr><tr><th>처방</th><td>박지훈 · 히즈모션 대표 (@mszexc)</td></tr></table>
   <div class="dx"><div class="tag">DIAGNOSIS · 진단</div>{''.join(f'<p>{q(x[1])}</p>' for x in dx['blocks']) if dx else ''}</div>
-  <div class="foot"><div class="doc">처방 · <b>박지훈</b><br>남자가 직접 말하는 남자 심리<br>카카오채널 「남자가 말하는 남자심리」</div>{stamp}</div>
+  <div class="foot"><div class="doc">처방 · <b>박지훈</b><br>히즈모션 대표 · 남자가 말하는 남자심리<br>카카오채널 「남자가 말하는 남자심리」</div>{stamp}</div>
 </section>'''
+    endhtml = ('<div class="end"><div class="sign"><div class="doc" style="text-align:right">처방 · <b>박지훈</b><br>히즈모션 대표</div>' + stamp + '</div>'
+                '<p class="disc">남자 입장에서 해석해 드린 내용입니다. 그의 마음과 선택은 그 사람에게 달려 있어서 100% 장담할 수는 없습니다.<br>의료 · 치료 목적의 처방이 아닙니다. 이 처방전은 히즈모션이 ' + e(pt) + ' 님만을 위해 작성했습니다.</p></div>')
     body = [f'<div class="intro">{"".join(f"<p>{q(x)}</p>" for x in intro)}</div>']
     for s in secs:
         if s is dx: continue
@@ -177,12 +186,12 @@ def build(path):
         head = f'<div class="sh"><span class="num">{num if num != "✦" else "✦"}</span><div><span class="eb">{e(eb)} · {e(kr)}</span><h2>{e(s["title"])}</h2></div></div>'
         inner = blocks_html(s['blocks'])
         items = ''.join(f'<div class="item"><div class="it">{q(it["title"])}</div>{blocks_html(it["blocks"])}</div>' for it in s['items'])
-        if s['key'] == '마지막으로':
-            inner = f'<div class="last">{inner}</div>'
+        if s['key'] == '마지막으로':  # 마무리 · 서명 · 안내를 한 덩어리로 (서명만 다음 장으로 떨어지지 않게)
+            inner = f'<div class="last">{inner}</div>{endhtml}'; cls += '" style="break-inside:avoid'; endhtml = ''
         body.append(f'<section class="{cls}">{head}{inner}{items}</section>')
-    body.append('<div class="sign"><div class="doc" style="text-align:right">처방 · <b>박지훈</b><br>남자들끼리 하는 말</div>' + stamp + '</div>')
-    body.append('<p class="disc">남자 입장에서 해석해 드린 내용입니다. 그의 마음과 선택은 그 사람에게 달려 있어서 100% 장담할 수는 없습니다.<br>의료 · 치료 목적의 처방이 아닙니다. 이 처방전은 ' + e(pt) + ' 님만을 위해 작성되었습니다.</p>')
-    return f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>남자심리 처방전 · {e(pt)}</title>
+    if endhtml: body.append(endhtml)
+
+    return f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>남자심리 처방전 · 히즈모션 · {e(pt)}</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@500;700&display=block">
 <style>{CSS}</style></head><body>{cover}{"".join(body)}</body></html>'''
 

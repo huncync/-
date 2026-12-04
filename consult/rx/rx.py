@@ -156,6 +156,8 @@ table.pt th { width:30mm; background:rgba(217,168,91,.12); color:var(--goldl); f
 .tight table.pt { margin-top:6mm; } .tight table.pt th, .tight table.pt td { padding:2mm 4mm; }
 .tight .dx { margin-top:5mm; padding:5mm 7mm; } .tight .dx p { font-size:11.2pt; line-height:1.66; } .tight .dx p:last-child { font-size:12.2pt; }
 .tight .stamp { width:26mm; height:26mm; } .tight .foot { padding-top:4mm; }
+.tighter .rx { font-size:38pt; margin-top:3mm; } .tighter .rx small { margin-top:2mm; } .tighter h1.t { font-size:24pt; } .tighter table.pt { margin-top:5mm; font-size:10pt; }
+.tighter .dx p { font-size:10.6pt; line-height:1.6; margin-top:1.5mm; } .tighter .dx p:last-child { font-size:11.4pt; } .tighter .stamp { width:24mm; height:24mm; }
 '''
 
 def build(path):
@@ -164,7 +166,7 @@ def build(path):
     pt = meta.get('patient', '')
     stamp = '<div class="stamp">히즈모션<br><b>處方</b>박지훈</div>'
     dxlen = sum(len(x[1]) for x in dx['blocks']) if dx else 0
-    tight = ' tight' if dxlen > 280 else ''  # 진단이 길면 표지를 조금 줄여서 서명 · 도장이 카드 안에 들어오게
+    tight = ' tight tighter' if dxlen > 420 else (' tight' if dxlen > 280 else '')  # 진단이 길면 표지를 조금 줄여서 서명 · 도장이 카드 안에 들어오게
     cover = f'''<section class="cover{tight}">
   <div class="brand"><b>히즈모션 · 1:1 남자 심리 분석</b><span>No. {e(meta.get('no',''))}</span></div>
   <div class="rx"><i>Rx</i><small>PRESCRIPTION</small></div>

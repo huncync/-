@@ -184,7 +184,7 @@ def build(path):
         if s is dx: continue
         eb, kr = meta.get('labels', {}).get(s['key']) or LABEL.get(s['key'], ('', ''))
         num = s['key'] if s['key'].isdigit() else '✦'
-        cls = 'sec' + (' rxsec' if s['key'] == meta.get('rx', '9') else '') + (' qa' if s['key'] == meta.get('qa', '5') else '')
+        cls = 'sec' + (' rxsec' if s['key'] in meta.get('rx', '9').replace(' ', '').split(',') else '') + (' qa' if s['key'] == meta.get('qa', '5') else '')
         head = f'<div class="sh"><span class="num">{num if num != "✦" else "✦"}</span><div><span class="eb">{e(eb)} · {e(kr)}</span><h2>{e(s["title"])}</h2></div></div>'
         inner = blocks_html(s['blocks'])
         items = ''.join(f'<div class="item"><div class="it">{q(it["title"])}</div>{blocks_html(it["blocks"])}</div>' for it in s['items'])

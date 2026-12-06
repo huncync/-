@@ -152,6 +152,8 @@ table.pt th { width:30mm; background:rgba(217,168,91,.12); color:var(--goldl); f
 .disc { margin-top:9mm; font-size:8.6pt; color:var(--mut); text-align:center; line-height:1.6; }
 .sign { margin-top:7mm; display:flex; justify-content:flex-end; align-items:center; gap:6mm; }
 .end { break-inside:avoid; padding-top:2mm; }
+.samp { font-style:normal; color:#141a2e; background:var(--goldl); border-radius:99px; padding:0.6mm 3mm; margin-right:3mm; font-weight:700; letter-spacing:0; }
+.sampbar { background:#fff8e8; border:1px dashed var(--gold); border-radius:2mm; padding:3mm 5mm; margin-bottom:5mm; font-size:9.6pt; color:#6b5427; }
 .tight .rx { font-size:44pt; margin-top:4mm; } .tight h1.t { font-size:27pt; margin-top:4mm; } .tight .sub { margin-top:2mm; }
 .tight table.pt { margin-top:6mm; } .tight table.pt th, .tight table.pt td { padding:2mm 4mm; }
 .tight .dx { margin-top:5mm; padding:5mm 7mm; } .tight .dx p { font-size:11.2pt; line-height:1.66; } .tight .dx p:last-child { font-size:12.2pt; }
@@ -167,8 +169,9 @@ def build(path):
     stamp = '<div class="stamp">히즈모션<br><b>處方</b>박지훈</div>'
     dxlen = sum(len(x[1]) for x in dx['blocks']) if dx else 0
     tight = ' tight tighter' if dxlen > 420 else (' tight' if dxlen > 280 else '')  # 진단이 길면 표지를 조금 줄여서 서명 · 도장이 카드 안에 들어오게
+    samp = '<em class="samp">예시 · 가상 사례</em>' if meta.get('sample') else ''  # #sample 1 → 홍보용 예시 처방전 표시
     cover = f'''<section class="cover{tight}">
-  <div class="brand"><b>히즈모션 · 1:1 남자 심리 분석</b><span>No. {e(meta.get('no',''))}</span></div>
+  <div class="brand"><b>히즈모션 · 1:1 남자 심리 분석</b><span>{samp}No. {e(meta.get('no',''))}</span></div>
   <div class="rx"><i>Rx</i><small>PRESCRIPTION</small></div>
   <h1 class="t">남자심리 처방전</h1>
   <div class="sub">그 사람이 왜 그랬는지, 남자 입장에서 진단하고 처방합니다.</div>
@@ -179,7 +182,8 @@ def build(path):
 </section>'''
     endhtml = ('<div class="end"><div class="sign"><div class="doc" style="text-align:right">처방 · <b>박지훈</b><br>히즈모션 대표</div>' + stamp + '</div>'
                 '<p class="disc">남자 입장에서 해석해 드린 내용입니다. 그의 마음과 선택은 그 사람에게 달려 있어서 100% 장담할 수는 없습니다.<br>의료 · 치료 목적의 처방이 아닙니다. 이 처방전은 히즈모션이 ' + e(pt) + ' 님만을 위해 작성했습니다.</p></div>')
-    body = [f'<div class="intro">{"".join(f"<p>{q(x)}</p>" for x in intro)}</div>']
+    banner = ('<div class="sampbar">이 처방전은 실제 손님이 아닌 <b>가상의 사례</b>로 만든 예시예요. 실제 처방전도 같은 구성으로, 손님마다 따로 씁니다.</div>' if meta.get('sample') else '')
+    body = [banner + f'<div class="intro">{"".join(f"<p>{q(x)}</p>" for x in intro)}</div>']
     for s in secs:
         if s is dx: continue
         eb, kr = meta.get('labels', {}).get(s['key']) or LABEL.get(s['key'], ('', ''))

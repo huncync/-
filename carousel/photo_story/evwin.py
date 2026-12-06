@@ -1,4 +1,5 @@
 # 3만 이벤트 당첨자 발표 피드 (12/7 · 5장) — event30k_v2.py 디자인(검정 + 금색) 그대로 · 아이디는 일부만
+# 렌더 결과(cwin.html · cwin_slide_*.png)엔 정답이 들어가서 저장소에 안 올려요
 # python3 evwin.py → node render66.js cwin → ../cwin_slide_01~05.png
 import os, ast, html
 D = os.path.dirname(os.path.abspath(__file__)); os.chdir(D)
@@ -22,7 +23,9 @@ def sec(n, body, bg=None):
     return f'<section class="slide" id="s{n}">{b}{body}{frame(n)}</section>\n'
 W = [('🥇', '1', '오마카세 런치 식사권 · 20만 원 상당', 'jja***g'), ('🥈', '2', '오뎅바 식사권 · 10만 원 상당', 'seo***g'), ('🥉', '3', '와인바 이용권 · 5만 원 상당', 'goc***_')]
 FIVE = ['hs***u', 'two***e', 'sim***t', 'uki***8', 'ter***c']
-KEY = [2, 1, 4, 2, 4, 2, 3, 3, 3, 2]
+import re  # 정답은 저장소에 없음 → 비공개 .work/event/answers.txt 에서 읽어요
+KEY = [int(m) for m in re.findall(r'^Q\d+ .*?→ (\d)', open(os.path.join(D, '../../.work/event/answers.txt'), encoding='utf-8').read(), re.M)]
+assert len(KEY) == 10, KEY
 S = []
 S.append(f'''<section class="slide vid" id="s1"><img class="photo" src="pev/01n.jpg"><div class="fade"></div>
 <div class="num" style="color:#fff">1 / {N}</div>
@@ -32,7 +35,7 @@ S.append(f'''<section class="slide vid" id="s1"><img class="photo" src="pev/01n.
 <div class="next">넘겨보세요 →</div></section>
 ''')
 cells = ''.join(f'<div><small>Q{i}</small><b>{k}</b></div>' for i, k in enumerate(KEY, 1))
-S.append(sec(2, f'''<div class="in"><div class="eyebrow">ANSWER · 정답</div><div class="big" style="font-size:72px">2-1-4-2-4-2-3-3-3-2</div>
+S.append(sec(2, f'''<div class="in"><div class="eyebrow">ANSWER · 정답</div><div class="big" style="font-size:72px">{"-".join(map(str, KEY))}</div>
 <div class="ans">{cells}</div>
 <div class="sm">10문제를 전부 맞힌 분은 <b class="gold">딱 한 분</b>이었어요.<br>9개 맞힌 분이 다섯 분, 한 문제 차이로 순위가 갈렸어요.</div></div></div>''', bg='pev/05.jpg'))
 rk = ''.join(f'<div class="rk"><div class="medal m{n}">{n}</div><div><div class="wid">{w} 님</div><div class="pz">{n}등 · {p}</div></div></div>' for m, n, p, w in W)

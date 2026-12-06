@@ -120,12 +120,28 @@ def pitch_block():
                   f'<div class="sl"><b>형식</b> {e(fmt)}</div><div class="sl"><b>EP.1 첫 3초</b> "{e(hook)}"</div>'
                   f'<ol class="plan subplan">{el}</ol>'
                   f'<div class="sl"><b>제작</b> {e(prod)}</div><div class="sn">위험 → 대책: {e(risk)}</div></div></details>')
+    lv = {'상': '#7fd8c8', '중상': '#b5d68f', '중': '#e0b46a', '중하': '#d6a08f', '하': '#d68f8f'}
+    byn = {p[0]: p for p in M.P}
+    frows = ''.join(f'<tr><td>{n}</td><td><b>{e(byn[n][2])}</b></td>' + ''.join(f'<td style="color:{lv[v]}">{v}</td>' for v in M.FC[n][:5]) + '</tr>' for n in M.FC_RANK)
+    fwhy = ''.join(f'<li><span class="n">{n}</span><span class="t"><b>{e(byn[n][2])}</b><br><span class="dim">{e(M.FC[n][5])}</span></span><span></span></li>' for n in M.FC_RANK)
+    base = ''.join(f'<li><span class="n">{e(a)}</span><span class="t">{e(b)}</span><span></span></li>' for a, b in M.BASE)
+    note = ''.join(f'<li><span class="n">{i}</span><span class="t"><b>{e(a)}</b><br><span class="dim">{e(b)}</span></span><span></span></li>' for i, (a, b) in enumerate(M.FC_NOTE, 1))
+    fc = f"""
+    <h2>반응 검토<small>조회 · 공유 · 댓글 · 저장 · 이어보기 · 계정 기록에 견준 상 · 중 · 하</small></h2>
+    <p class="lead">AI 드라마 · 시리즈는 이 계정에 아직 기록이 없어서 숫자 예측은 하지 않았어요. 아래 기준에 견준 판단이에요.</p>
+    <ol class="topics">{base}</ol>
+    <div class="hxw"><table class="hx"><tr><th>#</th><th>기획 (반응 예상 순)</th><th>조회</th><th>공유</th><th>댓글</th><th>저장</th><th>이어보기</th></tr>{frows}</table></div>
+    <details class="pc"><summary><b>기획별 근거</b></summary><div style="padding:0 12px 12px"><ol class="topics">{fwhy}</ol></div></details>
+    <h3>짚어 둘 것</h3><ol class="topics">{note}</ol>
+    <div class="note"><div>{e(M.FC_TEST)}</div></div>
+"""
     return f"""
     <style>#p-series table.hx{{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0 14px}}#p-series .hx th,#p-series .hx td{{border-bottom:1px solid var(--line,#333);padding:6px 4px;text-align:center}}#p-series .hx td:nth-child(2){{text-align:left}}#p-series .hx tr.top td{{background:rgba(224,180,106,.10)}}#p-series .hxw{{overflow-x:auto}}</style>
     <div class="tip"><b>힉스필드 시리즈 기획 공모 · 12/6</b> — 인스타 크리에이터 10명(전문 분야가 다른 가상의 기획자)이 각자 시선으로 낸 시즌 1 기획안이에요. 모두 6화 · 매 화 끝은 궁금증 · AI 영상이라 올릴 때 AI 라벨 필수. 점수는 조회수 예측이 아니라 기획 판단이에요.</div>
     <h2>한눈에 비교<small>5점 × 4 = 20점</small></h2>
     <div class="hxw"><table class="hx"><tr><th>#</th><th>기획</th>{head}<th>합계</th></tr>{rows}</table></div>
     <div class="note"><div>{e(M.PICK)}</div></div>
+    {fc}
     <h2>기획안 10개<small>번호를 고르면 그 기획으로 인물 시트 · 컷별 프롬프트 · 대본을 만들어요</small></h2>
     {cards}
 """

@@ -1,0 +1,114 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600;700;900&display=block">
+<style>
+:root { --bg:#0f0e0c; --card:#191713; --line:rgba(217,177,102,.38); --gold:#d9b166; --deep:#a87a2e; --ivory:#f4ecdc; --muted:#b3a993;
+  --serif:'Noto Serif KR',serif; --sans:'Noto Sans KR',sans-serif; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:#333; font-family:var(--sans); word-break:keep-all; color:var(--ivory); }
+.slide { width:1080px; height:1350px; position:relative; overflow:hidden; margin-bottom:20px; background:var(--bg); }
+.bgimg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:saturate(.7) brightness(.32); }
+.photo { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:saturate(.85) brightness(.92); }
+.slide.vid { background:transparent; }
+.vid .fade { height:42%; }
+.vid .ticket { bottom:84px; padding:30px 44px 28px; }
+.vid .ticket:before, .vid .ticket:after { top:148px; }
+.vid .hook1 { font-size:52px; margin-top:14px; } .vid .hook2 { font-size:84px; }
+.vid .perf { margin:18px -10px 16px; } .vid .prize { font-size:32px; } .vid .prize b { font-size:38px; }
+.vid .ticket .sm { display:none; } .vid .next { bottom:34px; }
+.fade { position:absolute; left:0; right:0; bottom:0; height:70%; background:linear-gradient(transparent, rgba(10,9,8,.92) 62%); }
+.frame { position:absolute; inset:34px; border:1.5px solid var(--line); border-radius:8px; pointer-events:none; }
+.num { position:absolute; right:58px; top:58px; font-size:26px; color:var(--muted); letter-spacing:.06em; }
+.hd { position:absolute; left:64px; top:58px; font-size:24px; font-weight:700; color:var(--gold); letter-spacing:.12em; }
+.ft { position:absolute; left:64px; right:64px; bottom:58px; display:flex; justify-content:space-between; font-size:24px; color:var(--muted); }
+.in { position:absolute; left:92px; right:92px; top:150px; bottom:150px; display:flex; flex-direction:column; justify-content:center; gap:30px; }
+.serif { font-family:var(--serif); }
+.gold { color:var(--gold); }
+.eyebrow { font-size:28px; font-weight:700; color:var(--gold); letter-spacing:.14em; }
+.big { font-family:var(--serif); font-weight:900; font-size:84px; line-height:1.18; letter-spacing:-.02em; }
+.mid { font-size:46px; font-weight:700; line-height:1.42; }
+.sm { font-size:32px; color:var(--muted); line-height:1.55; }
+/* 표지 초대장 */
+.ticket { position:absolute; left:64px; right:64px; bottom:120px; background:rgba(15,14,12,.94); border:3px solid var(--gold); border-radius:22px; padding:44px 52px 40px; }
+.ticket:before, .ticket:after { content:''; position:absolute; top:186px; width:44px; height:44px; border-radius:50%; background:#0f0e0c; border:3px solid var(--gold); }
+.ticket:before { left:-25px; clip-path:inset(0 0 0 50%); } .ticket:after { right:-25px; clip-path:inset(0 50% 0 0); }
+.trow { display:flex; justify-content:space-between; font-size:28px; font-weight:700; color:var(--gold); letter-spacing:.06em; }
+.hook1 { font-family:var(--serif); font-weight:700; font-size:64px; line-height:1.2; margin-top:22px; }
+.hook2 { font-family:var(--serif); font-weight:900; font-size:96px; line-height:1.1; color:var(--gold); letter-spacing:-.03em; }
+.perf { border-top:3px dashed var(--line); margin:30px -10px 26px; }
+.prize { display:flex; justify-content:space-between; align-items:baseline; font-size:36px; }
+.prize b { font-size:44px; font-weight:900; }
+.next { position:absolute; right:64px; bottom:56px; font-size:26px; color:var(--ivory); text-shadow:0 1px 8px rgba(0,0,0,.7); }
+/* 순위 */
+.rank { display:grid; gap:22px; }
+.rk { display:grid; grid-template-columns:110px 1fr; align-items:center; gap:28px; background:var(--card); border:1.5px solid var(--line); border-radius:20px; padding:30px 36px; }
+.medal { width:96px; height:96px; border-radius:50%; display:grid; place-items:center; font-family:var(--serif); font-weight:900; font-size:50px; color:#1a1610; }
+.m1 { background:linear-gradient(145deg,#f3d48a,#b8862f); } .m2 { background:linear-gradient(145deg,#eceae4,#a8a59c); } .m3 { background:linear-gradient(145deg,#e7b48a,#9a5f33); }
+.m4 { background:var(--bg); border:2px solid var(--gold); color:var(--gold); }
+.rk .t { font-size:28px; color:var(--muted); } .rk .p { font-size:42px; font-weight:900; line-height:1.3; } .rk .v { font-size:30px; color:var(--gold); font-weight:700; }
+/* 단계 카드 */
+.step { background:var(--card); border:1.5px solid var(--line); border-radius:22px; padding:36px 40px; display:grid; gap:12px; }
+.step .k { font-size:28px; font-weight:900; color:var(--gold); letter-spacing:.08em; }
+.step .t { font-size:44px; font-weight:900; line-height:1.35; }
+.step .s { font-size:30px; color:var(--muted); }
+/* 퀴즈 카드 */
+.qtop { display:flex; justify-content:space-between; align-items:center; }
+.qno { font-family:var(--serif); font-weight:900; font-size:76px; color:var(--gold); line-height:1; }
+.qno small { font-size:36px; color:var(--muted); font-weight:700; }
+.chip { font-size:26px; font-weight:900; padding:10px 22px; border-radius:999px; border:2px solid var(--gold); color:var(--gold); }
+.chip.hard { background:var(--gold); color:#14110c; }
+.bar { display:grid; grid-template-columns:repeat(10,1fr); gap:8px; }
+.bar i { height:8px; border-radius:4px; background:rgba(244,236,220,.16); } .bar i.on { background:var(--gold); }
+.premise { align-self:flex-start; font-size:28px; color:var(--ivory); background:rgba(217,177,102,.16); border-radius:10px; padding:10px 18px; }
+.ask { font-size:52px; font-weight:900; line-height:1.38; }
+.opts { display:grid; gap:16px; }
+.opt { display:grid; grid-template-columns:64px 1fr; align-items:center; gap:22px; background:rgba(25,23,19,.92); border:1.5px solid var(--line); border-radius:18px; padding:22px 28px; font-size:36px; line-height:1.4; }
+.opt b { width:64px; height:64px; border-radius:50%; border:2px solid var(--gold); color:var(--gold); display:grid; place-items:center; font-family:var(--serif); font-size:34px; }
+.stmts { display:grid; gap:12px; background:rgba(25,23,19,.92); border:1.5px solid var(--line); border-radius:18px; padding:24px 30px; }
+.stmts div { font-size:32px; line-height:1.45; } .stmts b { color:var(--gold); margin-right:12px; }
+.opts2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.opts2 .opt { font-size:34px; padding:18px 22px; grid-template-columns:56px 1fr; } .opts2 .opt b { width:56px; height:56px; font-size:30px; }
+.qhint { font-size:26px; color:var(--muted); }
+/* 답안지 */
+.sheet { background:var(--ivory); color:#1a1610; border-radius:20px; padding:44px 46px; display:grid; gap:26px; }
+.sheet h3 { font-family:var(--serif); font-size:46px; font-weight:900; }
+.cells { display:grid; grid-template-columns:repeat(5,1fr); gap:14px; }
+.cell { border:2px solid #a87a2e; border-radius:12px; height:110px; display:grid; grid-template-rows:auto 1fr; padding:8px 12px; }
+.cell span { font-size:24px; font-weight:900; color:#a87a2e; }
+.sub { font-size:32px; border-bottom:2px solid #a87a2e; padding-bottom:12px; }
+.sheet p { font-size:26px; color:#6d6556; line-height:1.5; }
+/* 규칙 */
+.rules { display:grid; gap:18px; }
+.rules div { display:grid; grid-template-columns:22px 1fr; gap:22px; font-size:36px; line-height:1.45; align-items:baseline; }
+.rules div:before { content:''; width:14px; height:14px; border-radius:50%; background:var(--gold); transform:translateY(-4px); }
+.send { position:absolute; left:64px; top:52px; background:var(--ivory); color:#1a1610; font-size:36px; font-weight:900; border:4px solid var(--gold); border-radius:999px; padding:12px 30px; box-shadow:0 6px 18px rgba(0,0,0,.4); }
+.endcard { position:absolute; left:64px; right:64px; bottom:120px; background:rgba(15,14,12,.94); border:3px solid var(--gold); border-radius:22px; padding:40px 48px; display:grid; gap:16px; }
+.wid { font-family:var(--serif); font-size:52px; font-weight:900; letter-spacing:.02em; }
+.pz { font-size:30px; color:var(--muted); } .rk .p { font-size:40px; }
+.ans { display:grid; grid-template-columns:repeat(5,1fr); gap:16px; }
+.ans div { background:var(--card); border:1.5px solid var(--line); border-radius:16px; padding:18px 0; text-align:center; }
+.ans small { display:block; font-size:24px; color:var(--muted); } .ans b { font-family:var(--serif); font-size:60px; color:var(--gold); line-height:1.1; }
+.five { display:grid; grid-template-columns:1fr 1fr; gap:16px; } .five div { background:var(--card); border:1.5px solid var(--line); border-radius:16px; padding:22px 26px; font-family:var(--serif); font-size:40px; font-weight:900; text-align:center; }
+.rules p { font-size:34px; line-height:1.55; padding:14px 0; border-bottom:1.5px dashed var(--line); }
+</style></head><body>
+<section class="slide vid" id="s1"><img class="photo" src="pev/01n.jpg"><div class="fade"></div>
+<div class="num" style="color:#fff">1 / 5</div>
+<div class="ticket"><div class="trow"><span>팔로워 3만 감사 이벤트</span><span>결과 발표</span></div>
+<div class="hook1">남자어 번역 퀴즈 10</div><div class="hook2">당첨자 발표</div>
+<div class="perf"></div><div class="prize"><span>1등 · 오마카세 런치</span><b class="gold">jja***g 님</b></div></div>
+<div class="next">넘겨보세요 →</div></section>
+<section class="slide" id="s2"><img class="bgimg" src="pev/05.jpg"><div class="in"><div class="eyebrow">ANSWER · 정답</div><div class="big" style="font-size:72px">2-1-4-2-4-2-3-3-3-2</div>
+<div class="ans"><div><small>Q1</small><b>2</b></div><div><small>Q2</small><b>1</b></div><div><small>Q3</small><b>4</b></div><div><small>Q4</small><b>2</b></div><div><small>Q5</small><b>4</b></div><div><small>Q6</small><b>2</b></div><div><small>Q7</small><b>3</b></div><div><small>Q8</small><b>3</b></div><div><small>Q9</small><b>3</b></div><div><small>Q10</small><b>2</b></div></div>
+<div class="sm">10문제를 전부 맞힌 분은 <b class="gold">딱 한 분</b>이었어요.<br>9개 맞힌 분이 다섯 분, 한 문제 차이로 순위가 갈렸어요.</div></div></div><div class="frame"></div><div class="num">2 / 5</div><div class="hd">팔로워 3만 감사 이벤트 · 당첨자 발표</div><div class="ft"><span>@mszexc</span><span>남자어 번역 퀴즈 10</span></div></section>
+<section class="slide" id="s3"><img class="bgimg" src="pev/09.jpg"><div class="in"><div class="eyebrow">WINNERS · 1~3등</div><div class="rank"><div class="rk"><div class="medal m1">1</div><div><div class="wid">jja***g 님</div><div class="pz">1등 · 오마카세 런치 식사권 · 20만 원 상당</div></div></div><div class="rk"><div class="medal m2">2</div><div><div class="wid">seo***g 님</div><div class="pz">2등 · 오뎅바 식사권 · 10만 원 상당</div></div></div><div class="rk"><div class="medal m3">3</div><div><div class="wid">goc***_ 님</div><div class="pz">3등 · 와인바 이용권 · 5만 원 상당</div></div></div></div>
+<div class="sm">1등은 10개 만점 중 "요즘 좀 바빠" 번역이 가장 좋은 분이에요.</div></div><div class="frame"></div><div class="num">3 / 5</div><div class="hd">팔로워 3만 감사 이벤트 · 당첨자 발표</div><div class="ft"><span>@mszexc</span><span>남자어 번역 퀴즈 10</span></div></section>
+<section class="slide" id="s4"><img class="bgimg" src="pev/07.jpg"><div class="in"><div class="eyebrow">WINNERS · 4~5등</div>
+<div class="rk"><div class="medal m4">4</div><div><div class="wid">hel***e 님</div><div class="pz">4등 · 스타벅스 3만 원권</div></div></div>
+<div class="mid" style="font-size:38px">5등 · 스타벅스 아메리카노</div><div class="five"><div>hs***u 님</div><div>two***e 님</div><div>sim***t 님</div><div>uki***8 님</div><div>ter***c 님</div></div></div><div class="frame"></div><div class="num">4 / 5</div><div class="hd">팔로워 3만 감사 이벤트 · 당첨자 발표</div><div class="ft"><span>@mszexc</span><span>남자어 번역 퀴즈 10</span></div></section>
+<section class="slide" id="s5"><img class="photo" src="pev/20.jpg"><div class="fade"></div>
+<div class="num" style="color:#fff">5 / 5</div>
+<div class="endcard"><div class="eyebrow">이렇게 정했어요</div><div class="rules">
+<p>많이 맞힌 순 → 같으면 댓글을 먼저 쓴 순</p>
+<p>비공개 계정 · 수정한 댓글은 공정하게 제외했어요</p>
+<p>당첨되신 분께는 DM으로 연락드릴게요</p></div>
+<div class="big gold" style="font-size:60px;margin-top:6px">3만 명, 정말 고마워요.</div></div></section>
+</body></html>

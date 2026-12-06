@@ -2,7 +2,16 @@
 import html, sys, importlib.util
 e = html.escape
 sp = importlib.util.spec_from_file_location('sv', '/home/user/-/reels/subvid/topics.py'); M = importlib.util.module_from_spec(sp); sp.loader.exec_module(M)
+sp = importlib.util.spec_from_file_location('n1', '/home/user/-/reels/subvid/v01/narration.py'); N1 = importlib.util.module_from_spec(sp); sp.loader.exec_module(N1)
 DATES = ['12/13 (일)', '12/20 (일)', '12/27 (일)', '1/3 (일)']
+
+def narr():
+    script = '\n'.join(a + ('\n' + b if b else '') + '\n' for t, a, b in N1.LINES).strip()
+    rows = ''.join(f'<li><span class="d">{e(t)}</span><span class="m"><b>{e(a)}</b>' + (f'<em>{e(b)}</em>' if b else '') + '</span></li>' for t, a, b in N1.LINES)
+    how = ''.join(f'<li><span class="n">{e(a)}</span><span class="t">{e(b)}</span><span></span></li>' for a, b in N1.HOW)
+    return (f'<h3>V01 내레이션 · 지훈님 목소리<small> 약 200자 · 40초 안팎</small></h3>'
+            f'<div class="row"><button class="btn gold" data-ct="v01n">대본 복사 (녹음용)</button></div><pre id="v01n" hidden>{e(script)}</pre>'
+            f'<ol class="plan subplan">{rows}</ol><ol class="topics">{how}</ol>')
 
 def build():
     spec = ''.join(f'<li><span class="n">{e(a)}</span><span class="t">{e(b)}</span><span></span></li>' for a, b in M.SPEC)
@@ -17,6 +26,7 @@ def build():
     return f"""<!--subvid-->
     <h2>구독 전용 · 1분 모션그래픽<small>12/6 · 주제 12개 · 공개 3 + 구독 9 · 주 1편</small></h2>
     <div class="tip"><b>미니멀 모션그래픽 1분</b> — 무료 피드에 없는 "쓰는 법 · 순서 · 기준"만 영상으로. 도형 하나가 1분 동안 변하면서 설명해요. 공개 3편(V01 · V02 · V08)은 누구나 보는 맛보기, 나머지 9편은 구독자 전용이에요. <b>V01 「남자의 연락 배터리」 영상 완성(43초)</b> — 아래 「구독 콘텐츠 이미지」에서 가입 선물 바로 다음에 있어요.</div>
+    {narr()}
     <h3>만드는 틀</h3><ol class="topics">{spec}</ol>
     <h3>12월 순서 제안</h3><ol class="plan subplan">{first}</ol>
     <h3>주제 12개</h3>{cards}

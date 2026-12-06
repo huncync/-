@@ -58,11 +58,11 @@ const L=[
  [1.75,3.25,'<span class="gold">식은 걸까요?</span>',800,'serif h1','pop','point'],
  [3.7,6.4,'<span class="tag">연애 초반</span>',330,'','drop','left'],
  [4.3,6.4,'연락 배터리 <b class="gold">100%</b>',1580,'cap','up','left'],
- [6.6,8.0,'이때 연락은<br><b>노력</b>이 아니라',1560,'cap','up','up'],
+ [6.6,7.65,'이때 연락은<br><b>노력</b>이 아니라',1560,'cap','up','up'],
  [8.0,9.55,'<b class="gold">설렘</b>으로 채워져요',1600,'serif h3','up','fade'],
  [11.0,14.3,'<span class="tag">3개월 후</span>',330,'','drop','up'],
  [12.4,14.3,'연락이 줄었다.',1580,'serif h3','up','up'],
- [14.55,16.6,'마음이<br>줄어든 걸까?',420,'serif h2','up','up'],
+ [14.55,16.25,'마음이<br>줄어든 걸까?',420,'serif h2','up','up'],
  [16.6,18.6,'아니요. 줄어든 건',420,'cap','up','up'],
  [17.0,18.6,'<span class="gold">연락에 쓰는 힘</span>',510,'serif h2','pop','up'],
  [19.3,22.2,'줄어든 배터리',1470,'cap','up','fade',{left:-270}],
@@ -100,7 +100,7 @@ const BK=[[3.25,540,960,0,0],[3.75,540,960,1,0],[4.6,540,960,1,1],[9.5,540,960,1
 function bk(t){let i=0;while(i<BK.length-1&&t>BK[i+1][0])i++;const a=BK[i],b=BK[Math.min(i+1,BK.length-1)];if(t<=a[0]||a===b)return a.slice(1);const p=eio(seg(t,a[0],b[0]));return a.slice(1).map((v,j)=>lerp(v,b[j+1],j===3&&b[4]<a[4]?ei(seg(t,a[0],b[0])):p));}
 const BUB=[['ㅋㅋㅋㅋ',-200,560],['보고 싶어',1150,700],['자?',-200,1260],['뭐 해?',1150,1150],['잘 자 🌙',-200,820],['도착!',1150,1420]];
 let BE;
-function render(t){
+function render(t,tv,TVV){if(tv===undefined){tv=t;TVV=T;}
  const day=!(t>=9.55&&t<10.9)&&t<40.0;
  $('night').style.opacity=(t>=9.55&&t<10.9)||t>=40.0?1:0;
  lay(L,EL,t);lay(N,EN,t);
@@ -119,12 +119,12 @@ function render(t){
  // 줄어드는 시기의 말풍선 하나("응")
  const u=$('ung');const pu=seg(t,12.0,13.6);u.style.opacity=t>12&&t<14.2?(1-seg(t,13.6,14.2)):0;u.style.transform=`translate(${lerp(-220,300,eo(pu))}px,${560}px)`;
  // 취소선
- const st=$('strike');const ps=eo(seg(t,15.9,16.35));st.style.left='300px';st.style.top='575px';st.style.width=480*ps+'px';st.style.opacity=t>15.9&&t<16.7?1:0;
+ const st=$('strike');const ps=eo(seg(t,15.9,16.35));st.style.left='300px';st.style.top='575px';st.style.width=480*ps+'px';st.style.opacity=t>15.9&&t<16.25?1:t>=16.25&&t<16.55?1-seg(t,16.25,16.55):0;
  // 장면 전환 번쩍
  const fl=[[3.2,.18],[9.5,.12],[10.85,.16],[22.45,.16],[36.05,.12]];let f=0;fl.forEach(([a,d])=>{if(t>=a&&t<a+d)f=Math.max(f,1-seg(t,a,a+d));});$('flash').style.opacity=f*.85;
  // 3개월 후 밤 화면 흔들림
  $('nightL').style.transform=(t>9.6&&t<9.9)?`translate(${Math.sin(t*140)*10}px,0)`:'none';
- $('bar').style.width=(t/T*1080)+'px';$('bar').style.opacity=t<40?1:0;
+ $('bar').style.width=(tv/TVV*1080)+'px';$('bar').style.opacity=t<40?1:0;
 }
 window.addEventListener('load',()=>{EL=mk(L,$('layers'));EN=mk(N,$('nightL'));N.forEach((a,i)=>EN[i].style.color='#f1ebe0');EN[1].style.color='#f1ebe0';EN[2].style.color='#c9a46a';EN[3].style.color='#b8ad9c';
  BE=BUB.map(([txt])=>{const d=document.createElement('div');d.className='bub';d.textContent=txt;$('stage').insertBefore(d,$('layers'));return d;});

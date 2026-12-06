@@ -1,4 +1,5 @@
-# 작업실 시리즈 탭 (11/12 · 2판) — 시리즈는 예전 릴스를 묶지 않고 EP.1부터 새로 · 시즌 1 = 3개 시리즈 × 8화 · python3 series.py <index.html>
+# 작업실 힉스필드 탭 (12/6 이름 변경 · 예전 '시리즈' 탭) — 맨 위 = 크리에이터 10명 기획 공모(reels/higgs/pitch10.py) · 아래 접힌 칸 = 11/12 릴스 시리즈 기획
+# (11/12 · 2판) — 시리즈는 예전 릴스를 묶지 않고 EP.1부터 새로 · 시즌 1 = 3개 시리즈 × 8화 · python3 series.py <index.html>
 import html, sys
 e = html.escape
 
@@ -104,6 +105,31 @@ def shots_block():
     <h3>하지 않을 것</h3><ol class="pc-notes">{dont}</ol>
 """
 
+def pitch_block():
+    sp = _iu.spec_from_file_location('pitch10', '/home/user/-/reels/higgs/pitch10.py'); M = _iu.module_from_spec(sp); sp.loader.exec_module(M)
+    rank = sorted(M.P, key=lambda x: -sum(x[-1]))
+    head = ''.join(f'<th>{e(c)}</th>' for c in M.CRIT)
+    rows = ''.join(f'<tr{" class=top" if p[0] in M.TOP else ""}><td>{p[0]}</td><td><b>{e(p[2])}</b><br><span class="dim">{e(p[1])}</span></td>'
+                   + ''.join(f'<td>{v}</td>' for v in p[-1]) + f'<td><b>{sum(p[-1])}</b></td></tr>' for p in rank)
+    cards = ''
+    for n, who, title, one, why, fmt, eps, hook, prod, risk, sc in M.P:
+        el = ''.join(f'<li><span class="d">{e(a)}</span><span class="m"><b>{e(b)}</b><em style="color:#7fd8c8">끝 → {e(c)}</em></span></li>' for a, b, c in eps)
+        star = ' ⭐' if n in M.TOP else ''
+        cards += (f'<details class="pc"{" open" if n == M.TOP[0] else ""}><summary><b>{n}번 · {e(title)}</b>{star} <span class="dim">{e(who)} · {sum(sc)}점</span></summary><div style="padding:0 12px 12px">'
+                  f'<p class="lead"><b>{e(one)}</b><br>{e(why)}</p>'
+                  f'<div class="sl"><b>형식</b> {e(fmt)}</div><div class="sl"><b>EP.1 첫 3초</b> "{e(hook)}"</div>'
+                  f'<ol class="plan subplan">{el}</ol>'
+                  f'<div class="sl"><b>제작</b> {e(prod)}</div><div class="sn">위험 → 대책: {e(risk)}</div></div></details>')
+    return f"""
+    <style>#p-series table.hx{{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0 14px}}#p-series .hx th,#p-series .hx td{{border-bottom:1px solid var(--line,#333);padding:6px 4px;text-align:center}}#p-series .hx td:nth-child(2){{text-align:left}}#p-series .hx tr.top td{{background:rgba(224,180,106,.10)}}#p-series .hxw{{overflow-x:auto}}</style>
+    <div class="tip"><b>힉스필드 시리즈 기획 공모 · 12/6</b> — 인스타 크리에이터 10명(전문 분야가 다른 가상의 기획자)이 각자 시선으로 낸 시즌 1 기획안이에요. 모두 6화 · 매 화 끝은 궁금증 · AI 영상이라 올릴 때 AI 라벨 필수. 점수는 조회수 예측이 아니라 기획 판단이에요.</div>
+    <h2>한눈에 비교<small>5점 × 4 = 20점</small></h2>
+    <div class="hxw"><table class="hx"><tr><th>#</th><th>기획</th>{head}<th>합계</th></tr>{rows}</table></div>
+    <div class="note"><div>{e(M.PICK)}</div></div>
+    <h2>기획안 10개<small>번호를 고르면 그 기획으로 인물 시트 · 컷별 프롬프트 · 대본을 만들어요</small></h2>
+    {cards}
+"""
+
 def build():
     facts = ''.join(f'<li><span class="n">{e(a)}</span><span class="t">{e(b)}</span><span></span></li>' for a, b in FACTS)
     ser = ''
@@ -117,7 +143,8 @@ def build():
     st = ''.join(f'<li>{e(x)}</li>' for x in SETUP)
     me = ''.join(f'<li><span class="n">{i}</span><span class="t"><b>{e(a)}</b><br><span class="dim">{e(b)}</span></span><span></span></li>' for i, (a, b) in enumerate(MEASURE, 1))
     dont = ''.join(f'<li>{e(x)}</li>' for x in DONT)
-    return f"""
+    return pitch_block() + f"""
+    <details class="pc" style="margin-top:22px"><summary><b>예전 기획 · 11/12 릴스 시리즈 3개</b> <span class="dim">헤어진 남자의 1년 EP.1 힉스필드 장면 목록 포함</span></summary><div style="padding:0 12px 12px">
     <div class="tip">{TIP}</div>
     <h2>정한 것<small>11/12 · 시리즈는 EP.1부터 새로</small></h2>
     <ol class="topics">{dec}</ol>
@@ -136,6 +163,7 @@ def build():
     <h2>하지 않을 것</h2>
     <ol class="pc-notes">{dont}</ol>
     <div class="note"><div><b>정해 주세요:</b> 시리즈를 지금 릴스 일정(R8 · R27 · R9 …)과 바꿀지, 따로 더할지. 바꾸면 11/15부터 위 순서로 릴스 탭을 다시 짜요.</div></div>
+    </div></details>
 """
 
 if __name__ == '__main__':
@@ -144,10 +172,11 @@ if __name__ == '__main__':
     if 'id="tab-series"' not in t:
         a = '    <button class="tab" role="tab" id="tab-consult"'
         assert t.count(a) == 1
-        t = t.replace(a, '    <button class="tab" role="tab" id="tab-series" aria-controls="p-series" aria-selected="false">시리즈</button>\n' + a)
+        t = t.replace(a, '    <button class="tab" role="tab" id="tab-series" aria-controls="p-series" aria-selected="false">힉스필드</button>\n' + a)
         a = '  <section class="panel" id="p-consult"'
         assert t.count(a) == 1
         t = t.replace(a, '  <section class="panel" id="p-series" role="tabpanel" aria-labelledby="tab-series" hidden>\n  </section>\n' + a)
+    t = t.replace('aria-controls="p-series" aria-selected="false">시리즈</button>', 'aria-controls="p-series" aria-selected="false">힉스필드</button>')
     a = t.index('<section class="panel" id="p-series"'); a2 = t.index('>', a) + 1; b = t.index('</section>', a)
     t = t[:a2] + build() + '  ' + t[b:]
     open(P, 'w', encoding='utf-8').write(t)

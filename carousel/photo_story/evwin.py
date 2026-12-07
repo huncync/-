@@ -1,6 +1,6 @@
-# 3만 이벤트 당첨자 발표 피드 (12/7 · 5장) — event30k_v2.py 디자인(검정 + 금색) 그대로 · 아이디는 일부만
+# 3만 이벤트 당첨자 발표 피드 (12/7 · 3장 · 12/7 5장 → 3장으로 줄임) — event30k_v2.py 디자인(검정 + 금색) 그대로 · 아이디는 일부만
 # 렌더 결과(cwin.html · cwin_slide_*.png)엔 정답이 들어가서 저장소에 안 올려요
-# python3 evwin.py → node render66.js cwin → ../cwin_slide_01~05.png
+# python3 evwin.py → node render66.js cwin → ../cwin_slide_01~03.png
 import os, ast, html
 D = os.path.dirname(os.path.abspath(__file__)); os.chdir(D)
 e = html.escape
@@ -12,9 +12,16 @@ CSS = CSS.replace('</style>', '''.wid { font-family:var(--serif); font-size:52px
 .ans div { background:var(--card); border:1.5px solid var(--line); border-radius:16px; padding:18px 0; text-align:center; }
 .ans small { display:block; font-size:24px; color:var(--muted); } .ans b { font-family:var(--serif); font-size:60px; color:var(--gold); line-height:1.1; }
 .five { display:grid; grid-template-columns:1fr 1fr; gap:16px; } .five div { background:var(--card); border:1.5px solid var(--line); border-radius:16px; padding:22px 26px; font-family:var(--serif); font-size:40px; font-weight:900; text-align:center; }
+.w2 .in { top:120px; bottom:120px; gap:22px; }
+.key { font-family:var(--serif); font-size:64px; font-weight:900; color:var(--gold); letter-spacing:.04em; line-height:1.1; }
+.w2 .sm { font-size:28px; }
+.w2 .rank { gap:12px; } .w2 .rk { grid-template-columns:76px 1fr; gap:22px; padding:16px 26px; border-radius:16px; }
+.w2 .medal { width:68px; height:68px; font-size:36px; } .w2 .wid { font-size:42px; } .w2 .pz { font-size:25px; }
+.w2 .five { grid-template-columns:repeat(3,1fr); gap:10px; } .w2 .five div { font-size:30px; padding:14px 6px; border-radius:12px; }
+.w2 .lab { font-size:28px; font-weight:700; color:var(--muted); margin-bottom:-8px; }
 .rules p { font-size:34px; line-height:1.55; padding:14px 0; border-bottom:1.5px dashed var(--line); }
 </style>''', 1)
-N = 5
+N = 3
 def frame(n):
     return (f'<div class="frame"></div><div class="num">{n} / {N}</div><div class="hd">팔로워 3만 감사 이벤트 · 당첨자 발표</div>'
             '<div class="ft"><span>@mszexc</span><span>남자어 번역 퀴즈 10</span></div>')
@@ -34,19 +41,17 @@ S.append(f'''<section class="slide vid" id="s1"><img class="photo" src="pev/01n.
 <div class="perf"></div><div class="prize"><span>1등 · 오마카세 런치</span><b class="gold">jja***g 님</b></div></div>
 <div class="next">넘겨보세요 →</div></section>
 ''')
-cells = ''.join(f'<div><small>Q{i}</small><b>{k}</b></div>' for i, k in enumerate(KEY, 1))
-S.append(sec(2, f'''<div class="in"><div class="eyebrow">ANSWER · 정답</div><div class="big" style="font-size:72px">{"-".join(map(str, KEY))}</div>
-<div class="ans">{cells}</div>
-<div class="sm">10문제를 전부 맞힌 분은 <b class="gold">딱 한 분</b>이었어요.<br>9개 맞힌 분이 다섯 분, 한 문제 차이로 순위가 갈렸어요.</div></div></div>''', bg='pev/05.jpg'))
 rk = ''.join(f'<div class="rk"><div class="medal m{n}">{n}</div><div><div class="wid">{w} 님</div><div class="pz">{n}등 · {p}</div></div></div>' for m, n, p, w in W)
-S.append(sec(3, f'''<div class="in"><div class="eyebrow">WINNERS · 1~3등</div><div class="rank">{rk}</div>
-<div class="sm">1등은 10개 만점 중 "요즘 좀 바빠" 번역이 가장 좋은 분이에요.</div></div>''', bg='pev/09.jpg'))
+rk += '<div class="rk"><div class="medal m4">4</div><div><div class="wid">hel***e 님</div><div class="pz">4등 · 스타벅스 3만 원권</div></div></div>'
 five = ''.join(f'<div>{x} 님</div>' for x in FIVE)
-S.append(sec(4, f'''<div class="in"><div class="eyebrow">WINNERS · 4~5등</div>
-<div class="rk"><div class="medal m4">4</div><div><div class="wid">hel***e 님</div><div class="pz">4등 · 스타벅스 3만 원권</div></div></div>
-<div class="mid" style="font-size:38px">5등 · 스타벅스 아메리카노</div><div class="five">{five}</div></div>''', bg='pev/07.jpg'))
-S.append(f'''<section class="slide" id="s5"><img class="photo" src="pev/20.jpg"><div class="fade"></div>
-<div class="num" style="color:#fff">5 / {N}</div>
+S.append(f'''<section class="slide w2" id="s2"><img class="bgimg" src="pev/05.jpg"><div class="in">
+<div class="eyebrow">ANSWER · 정답 (Q1 → Q10)</div><div class="key">{"-".join(map(str, KEY))}</div>
+<div class="sm">10개 만점은 <b class="gold">딱 한 분</b> · 9개 맞힌 분이 다섯 분이었어요.</div>
+<div class="eyebrow" style="margin-top:10px">WINNERS · 당첨자</div><div class="rank">{rk}</div>
+<div class="lab">5등 · 스타벅스 아메리카노</div><div class="five">{five}</div></div>{frame(2)}</section>
+''')
+S.append(f'''<section class="slide" id="s3"><img class="photo" src="pev/20.jpg"><div class="fade"></div>
+<div class="num" style="color:#fff">3 / {N}</div>
 <div class="endcard"><div class="eyebrow">이렇게 정했어요</div><div class="rules">
 <p>많이 맞힌 순 → 같으면 댓글을 먼저 쓴 순</p>
 <p>비공개 계정 · 수정한 댓글은 공정하게 제외했어요</p>

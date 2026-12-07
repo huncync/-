@@ -28,8 +28,8 @@ def frame(n):
 def sec(n, body, bg=None):
     b = f'<img class="bgimg" src="{bg}">' if bg else ''
     return f'<section class="slide" id="s{n}">{b}{body}{frame(n)}</section>\n'
-W = [('🥇', '1', '오마카세 런치 식사권 · 20만 원 상당', 'jja***g'), ('🥈', '2', '오뎅바 식사권 · 10만 원 상당', 'seo***g'), ('🥉', '3', '와인바 이용권 · 5만 원 상당', 'goc***_')]
-FIVE = ['hs***u', 'two***e', 'sim***t', 'uki***8', 'ter***c']
+W = [('🥇', '1', '오마카세 런치 식사권 · 20만 원 상당', 'jja***g'), ('🥈', '2', '오뎅바 식사권 · 10만 원 상당', 'qng***a'), ('🥉', '3', '와인바 이용권 · 5만 원 상당', 'seo***g')]  # 12/7 마감 전 만점 댓글(qngela.na) 추가로 한 칸씩 내려감
+FIVE = ['hel***e', 'hs***u', 'two***e', 'sim***t', 'uki***8']
 import re  # 정답은 저장소에 없음 → 비공개 .work/event/answers.txt 에서 읽어요
 KEY = [int(m) for m in re.findall(r'^Q\d+ .*?→ (\d)', open(os.path.join(D, '../../.work/event/answers.txt'), encoding='utf-8').read(), re.M)]
 assert len(KEY) == 10, KEY
@@ -42,11 +42,11 @@ S.append(f'''<section class="slide vid" id="s1"><img class="photo" src="pev/01n.
 <div class="next">넘겨보세요 →</div></section>
 ''')
 rk = ''.join(f'<div class="rk"><div class="medal m{n}">{n}</div><div><div class="wid">{w} 님</div><div class="pz">{n}등 · {p}</div></div></div>' for m, n, p, w in W)
-rk += '<div class="rk"><div class="medal m4">4</div><div><div class="wid">hel***e 님</div><div class="pz">4등 · 스타벅스 3만 원권</div></div></div>'
+rk += '<div class="rk"><div class="medal m4">4</div><div><div class="wid">goc***_ 님</div><div class="pz">4등 · 스타벅스 3만 원권</div></div></div>'
 five = ''.join(f'<div>{x} 님</div>' for x in FIVE)
 S.append(f'''<section class="slide w2" id="s2"><img class="bgimg" src="pev/05.jpg"><div class="in">
 <div class="eyebrow">ANSWER · 정답 (Q1 → Q10)</div><div class="key">{"-".join(map(str, KEY))}</div>
-<div class="sm">10개 만점은 <b class="gold">딱 한 분</b> · 9개 맞힌 분이 다섯 분이었어요.</div>
+<div class="sm">10개 만점은 <b class="gold">두 분</b> · 9개 맞힌 분이 다섯 분이었어요.</div>
 <div class="eyebrow" style="margin-top:10px">WINNERS · 당첨자</div><div class="rank">{rk}</div>
 <div class="lab">5등 · 스타벅스 아메리카노</div><div class="five">{five}</div></div>{frame(2)}</section>
 ''')

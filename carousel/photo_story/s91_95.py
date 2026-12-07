@@ -1,0 +1,51 @@
+# #91 ~ #95 글 상자 (s83_90.py를 복사 · 12/7 · 5편) + 배경 (11/16) — 지훈님 사진 8장(보관함 · 표지와 마지막 장은 얼굴) + 그래픽 6장 · 모자이크 없음(11/16 결정)
+# python3 gfx66_70.py → node render66.js gfx → python3 s64_65.py → node render66.js c64 c65
+import os
+from PIL import Image, ImageOps
+from psgen import build
+from s48_50 import bright
+import stories_91_95 as S
+
+# 장 → ('폴더/src_NN', 자르기 또는 None)
+PLAN = {  # 12/7 · 사진 은행에서 골라요(#87 ~ #90에 쓴 사진은 빼기) · 표지 · 마지막 장 = 한 달 넘게 안 쓴 얼굴 사진(#55 · #62 · #60 · #67 · #52 표지) · 큰 간판 · 로고 · 다른 사람 얼굴 사진은 뺌
+ '91': {1: ('p55s/src_01', (0.12, 0.2, 0.88, 0.913)), 3: ('p59s/src_04', None), 5: ('p43/src_07', None), 7: ('p42/src_14', None), 9: ('p39/src_05', None), 11: ('p50/src_04', None), 13: ('p48/src_06', None), 14: ('p55s/src_01', (0.12, 0.2, 0.88, 0.913))},
+ '92': {1: ('p62n/src_01', (0.05, 0.25, 0.80, 0.953)), 3: ('p40/src_01', None), 5: ('p43/src_11', None), 7: ('p61n/src_05', None), 9: ('p48/src_07', None), 11: ('p60n/src_04', None), 13: ('p65n/src_04', None), 14: ('p62n/src_01', (0.05, 0.25, 0.80, 0.953))},
+ '93': {1: ('p60n/src_01', (0.1, 0.25, 0.9, 1.0)), 3: ('p59s/src_05', None), 5: ('p59s/src_03', None), 7: ('p44/src_02', None), 9: ('p45/src_09', None), 11: ('p56n/src_03', None), 13: ('p79n/src_02', None), 14: ('p60n/src_01', (0.1, 0.25, 0.9, 1.0))},
+ '94': {1: ('p50/src_05', (0.15, 0.2, 0.95, 0.85)), 3: ('p59s/src_06', None), 5: ('p45/src_06', None), 7: ('p63n/src_03', None), 9: ('p74n/src_05', None), 11: ('p64n/src_04', None), 13: ('p73n/src_02', None), 14: ('p50/src_05', (0.15, 0.2, 0.95, 0.85))},
+ '95': {1: ('p52s/src_02', (0.22, 0.28, 0.82, 0.843)), 3: ('p65n/src_02', None), 5: ('p59n/src_07', None), 7: ('p56n/src_04', None), 9: ('p59n/src_06', None), 11: ('p58n/src_03', None), 13: ('p68n/src_04', None), 14: ('p52s/src_02', (0.22, 0.28, 0.82, 0.843))},
+}
+SHIFT = {1: 6}
+NOS = ('91', '92', '93', '94', '95')
+SHIFT14 = {k: 22 for k in NOS}
+ACCENT = {'91': 'yellow', '92': 'mint', '93': 'green', '94': 'coral', '95': 'lavender'}
+POINT = {k: 13 for k in NOS}
+VIDEO = set()
+VIVID = set()
+
+def prep(no, i, src, crop=None):
+    im = ImageOps.exif_transpose(Image.open(f'{src}.jpg')).convert('RGB')
+    w, h = im.size
+    if crop: im = im.crop((int(crop[0] * w), int(crop[1] * h), int(crop[2] * w), int(crop[3] * h)))
+    im = ImageOps.fit(im, (1080, 1350), Image.LANCZOS)
+    out = f'p{no}/{i:02d}.jpg'
+    im.save(out, quality=90)
+    return out
+
+if __name__ == '__main__':
+    for no, (t, c, cap, pin) in S.DATA.items():
+        assert len(c) == 14 and cap.count('#') == 5, no
+        os.makedirs(f'p{no}', exist_ok=True)
+        sl = []
+        for i, boxes in enumerate(c, 1):
+            sh = SHIFT14.get(no, 0) if i == 14 else SHIFT.get(i, 0)
+            boxes = [(k, x, top + sh if top < 80 and k != 'S' else top, l) for k, x, top, l in boxes]
+            if (no, i) in VIDEO:
+                bg = {'video': True}
+            elif i in PLAN[no]:
+                bg = {'src': prep(no, i, *PLAN[no][i]), 'style': 'inset:0;width:100%;height:100%;object-fit:cover' + (';filter:saturate(.85) brightness(.9)' if (no, i) in VIVID else '')}
+            else:
+                g = f'p{no}g/{i:02d}.png'
+                bg = {'src': g, 'noshade': not bright(g), 'style': 'inset:0;width:100%;height:100%;object-fit:cover;filter:none'}
+            sl.append((bg, '', boxes))
+        open(f'c{no}.html', 'w', encoding='utf-8').write(build(sl, no=no, accent=ACCENT.get(no), point=POINT.get(no)))
+    print('ok')

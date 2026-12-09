@@ -31,7 +31,7 @@ def parse(path):
             secs.append(cur); item = None; continue
         if cur is None: intro.append(l); continue
         tgt = item['blocks'] if item else cur['blocks']
-        if re.match(r'^[①②③④⑤⑥⑦⑧⑨]\s', l) or re.match(r'^Q\d\.', l):
+        if re.match(r'^[①②③④⑤⑥⑦⑧⑨]\s', l) or re.match(r'^Q\d+\.', l):
             item = {'title': l, 'blocks': []}; cur['items'].append(item); continue
         if l in ('근거', '논리'): tgt.append(('label', l)); continue
         m = re.match(r'^(근거|논리):\s*(.+)', l)

@@ -15,6 +15,7 @@ PLAN = {  # 12/7 · 사진 은행에서 골라요(#87 ~ #90에 쓴 사진은 빼
  '95': {1: ('p52s/src_02', (0.22, 0.28, 0.82, 0.843)), 3: ('p65n/src_02', None), 5: ('p59n/src_07', None), 7: ('p56n/src_04', None), 9: ('p59n/src_06', None), 11: ('p58n/src_03', None), 13: ('p68n/src_04', None), 14: ('p52s/src_02', (0.22, 0.28, 0.82, 0.843))},
 }
 SHIFT = {1: 6}
+SHIFTN = {('92', 1): -12, ('92', 13): 6}  # 12/11 #92 화보 장(1 · 13) · 글 상자를 옮겨 가슴이 가려지게
 NOS = ('91', '92', '93', '94', '95')
 SHIFT14 = {k: 22 for k in NOS}
 ACCENT = {'91': 'yellow', '92': 'mint', '93': 'green', '94': 'coral', '95': 'lavender'}
@@ -37,7 +38,7 @@ if __name__ == '__main__':
         os.makedirs(f'p{no}', exist_ok=True)
         sl = []
         for i, boxes in enumerate(c, 1):
-            sh = SHIFT14.get(no, 0) if i == 14 else SHIFT.get(i, 0)
+            sh = SHIFTN[(no, i)] if (no, i) in SHIFTN else SHIFT14.get(no, 0) if i == 14 else SHIFT.get(i, 0)
             boxes = [(k, x, top + sh if top < 80 and k != 'S' else top, l) for k, x, top, l in boxes]
             if (no, i) in VIDEO:
                 bg = {'video': True}

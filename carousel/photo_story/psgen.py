@@ -42,7 +42,7 @@ ACCENT = {'yellow': '#ffcb3d', 'coral': '#ff8a7a', 'green': '#5fd68a', 'mint': '
 POINT_CSS = ('.slide.pt .bx.G{background:#151515;color:#ffcb3d;border:3px solid #ffcb3d}.slide.pt .bx.g{background:#151515;color:#ffcb3d}'
              '.slide.pt .bx.W,.slide.pt .bx.w{background:#ffcb3d;border-color:#ffcb3d}')
 
-def build(slides, no=None, accent=None, point=None):
+def build(slides, no=None, accent=None, point=None, formal=False):  # formal: 12/12 #94부터 지훈님 말투(~입니다 · ~입니까)
     out = CSS; n = len(slides)
     if accent or point:
         c = ACCENT.get(accent or 'yellow', accent)
@@ -63,7 +63,7 @@ def build(slides, no=None, accent=None, point=None):
         for kind, text, top, left in boxes:
             pos = f'top:{top}%;' + ('right:6%;' if left == 'r' else f'left:{left}%;')
             bx += f'<div class="bx {kind}" style="{pos}">{e(text)}</div>'
-        ser = ('넘겨보세요 →' if i == 1 else f'남자들끼리 하는 말 #{no}') if no else ''
+        ser = (('넘겨 보십시오 →' if formal else '넘겨보세요 →') if i == 1 else f'남자들끼리 하는 말 #{no}') if no else ''
         if point == i: cls += ' pt'
         out += f'<section class="{cls}" id="s{i}">{b}{bx}<div class="num">{i}/{n}</div><div class="hd">@mszexc</div><div class="ser">{ser}</div></section>\n'
     return out + '</body></html>'
@@ -72,3 +72,9 @@ def SEND(who):  # 마지막 장 맨 위 · 영상 · 사진 위에서도 보이�
     return ('S', f'{who}에게 보내주세요 ↗', 4.5, 6)
 
 EBOOK = ('k', '남자가 하는 말의 뜻은 전자책 1·2권에 · 프로필 링크에서 무료로 받아보세요', 82, 'r')
+
+# 12/12 #94부터 지훈님 말투(~입니다 · ~입니까)
+def SEND2(who):
+    return ('S', f'{who}에게 보내십시오 ↗', 4.5, 6)
+
+EBOOK2 = ('k', '남자가 하는 말의 뜻은 전자책 1·2권에 · 프로필 링크에서 무료로 받아 보십시오', 82, 'r')

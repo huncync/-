@@ -48,5 +48,5 @@ if __name__ == '__main__':
                 g = f'p{no}g/{i:02d}.png'
                 bg = {'src': g, 'noshade': not bright(g), 'style': 'inset:0;width:100%;height:100%;object-fit:cover;filter:none'}
             sl.append((bg, '', boxes))
-        open(f'c{no}.html', 'w', encoding='utf-8').write(build(sl, no=no, accent=ACCENT.get(no), point=POINT.get(no)))
+        open(f'c{no}.html', 'w', encoding='utf-8').write(build(sl, no=no, accent=ACCENT.get(no), point=POINT.get(no), formal=int(no) >= 94))
     print('ok')

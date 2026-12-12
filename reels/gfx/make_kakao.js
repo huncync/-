@@ -13,7 +13,11 @@ const items = {
   R30_him: [['him', '지금 좀 바빠.\n끝나고 바로 연락할게.']],
   R30_her: [['her', '늦는 건 괜찮아.\n늦는다고만 말해줘.']],
   R13_solution: [['him', '밥 먹었어?'], ['me', '응 먹었어.\n이따 어제 얘기 잠깐 하자.']],
+  R23_solution: [['me', '어제 새벽에 연락했던데,\n무슨 할 말 있었어?']],
+  R29_him: [['him', '오늘 너무 피곤해서 길게는 못 해.\n목소리만 듣고 잘게.']],
+  R29_her: [['her', '길게 안 해도 돼.\n잘 자, 한마디만 듣고 싶어.']],
 };
+const FORMAL = k => /^R(23|29)_/.test(k);  // 12/12 R23 · R29부터 지훈님 말투(~입니다 · ~입니까)
 const only = process.argv.slice(2);
 const css = `body{margin:0;background:transparent;font-family:'Noto Sans KR',sans-serif}
 .wrap{width:1080px;height:1920px;position:relative}
@@ -28,7 +32,7 @@ const css = `body{margin:0;background:transparent;font-family:'Noto Sans KR',san
   for (const [k, rows] of Object.entries(items)) {
     if (only.length && !only.includes(k)) continue;
     const h = rows.map(([w, t]) => (w === 'me' || (w === 'him' && k === 'R9_lastwords' && rows.indexOf(rows.find(r => r[1] === t)) > 0) ? '' : `<div class="who ${w === 'her' ? 'r' : ''}">${w === 'her' ? '그녀' : '그'}</div>`) + `<div class="b ${w}">${t}</div>`).join('');
-    await p.setContent(`<html><head><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@700&display=block"><style>${css}</style></head><body><div class="wrap"><div class="box">${h}${(k.endsWith('_solution') || k === 'R10_her' || k === 'R10_him') ? '<div class="save">📌 저장해두세요</div>' : ''}</div></div></body></html>`, { waitUntil: 'networkidle' });
+    await p.setContent(`<html><head><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@700&display=block"><style>${css}</style></head><body><div class="wrap"><div class="box">${h}${(k.endsWith('_solution') || k === 'R10_her' || k === 'R10_him') ? (FORMAL(k) ? '<div class="save">📌 저장해 두십시오</div>' : '<div class="save">📌 저장해두세요</div>') : ''}</div></div></body></html>`, { waitUntil: 'networkidle' });
     await p.evaluate(() => document.fonts.ready);
     await p.screenshot({ path: k + '.png', omitBackground: true });
     console.log(k);

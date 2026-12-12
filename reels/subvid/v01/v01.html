@@ -1,0 +1,134 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- 구독 영상 V01 「남자의 연락 배터리」 · 43초 · 1080×1920 · render(t)로 프레임마다 그려요 (node render.js) -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600;700;900&display=block">
+<style>
+:root{--paper:#f4eee3;--ink:#1d1a16;--dim:#7a7064;--gold:#9a6a1f;--line:#ddd2bf;--night:#17140f}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1920px;overflow:hidden;background:var(--paper);font-family:'Noto Sans KR',sans-serif;color:var(--ink);word-break:keep-all}
+#stage{position:absolute;inset:0;overflow:hidden;background:var(--paper)}
+#grain{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.55),rgba(0,0,0,0) 60%),radial-gradient(circle at 50% 120%,rgba(154,106,31,.10),rgba(0,0,0,0) 55%)}
+.L{position:absolute;left:0;width:1080px;text-align:center;will-change:transform,opacity}
+.serif{font-family:'Noto Serif KR',serif;font-weight:900;letter-spacing:-.03em}
+.h1{font-size:104px;line-height:1.2}.h2{font-size:84px;line-height:1.25}.h3{font-size:64px;line-height:1.3}
+.cap{font-size:50px;font-weight:500;line-height:1.45;color:var(--ink)}
+.tag{display:inline-block;font-size:38px;font-weight:700;letter-spacing:.12em;color:var(--gold);border:3px solid var(--gold);border-radius:999px;padding:8px 30px}
+.gold{color:var(--gold)}.dim{color:var(--dim)}
+#bat{position:absolute;left:0;top:0;width:360px;height:700px;transform-origin:50% 50%}
+#bat svg{position:absolute;left:0;top:0;overflow:visible}
+#pct{position:absolute;left:0;top:640px;width:360px;text-align:center;font-weight:900;font-size:92px;letter-spacing:-.03em}
+#bat2{position:absolute;left:0;top:0;width:360px;height:700px;transform-origin:50% 50%}
+.bub{position:absolute;padding:20px 34px;border-radius:40px 40px 40px 10px;background:#fff;border:3px solid var(--line);font-size:44px;font-weight:700;white-space:nowrap;box-shadow:0 6px 0 rgba(29,26,22,.06)}
+.chip{display:inline-block;padding:22px 40px;border-radius:40px 40px 10px 40px;background:#fff;border:3px solid var(--line);font-size:52px;font-weight:700}
+.num{font-family:'Noto Serif KR',serif;font-weight:900;font-size:220px;color:var(--gold);line-height:1}
+#bar{position:absolute;left:0;top:0;height:10px;background:var(--gold)}
+#strike{position:absolute;height:10px;background:var(--gold);border-radius:5px}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#night{position:absolute;inset:0;background:var(--night);opacity:0}
+.wm{position:absolute;bottom:70px;left:0;width:1080px;text-align:center;font-size:32px;color:var(--dim);letter-spacing:.08em}
+</style></head><body>
+<div id="stage">
+ <div id="grain"></div>
+ <div id="bat2"><svg width="360" height="620" viewBox="0 0 360 620"><rect x="120" y="0" width="120" height="44" rx="14" fill="none" stroke="#7a7064" stroke-width="12" stroke-dasharray="22 16"/><rect x="8" y="44" width="344" height="568" rx="52" fill="none" stroke="#7a7064" stroke-width="12" stroke-dasharray="26 18"/></svg><div id="pct2" style="position:absolute;left:0;top:640px;width:360px;text-align:center;font-weight:900;font-size:92px;color:#7a7064">0%</div></div>
+ <div id="bat"><svg width="360" height="620" viewBox="0 0 360 620">
+   <rect id="cap" x="120" y="0" width="120" height="44" rx="14" fill="#1d1a16"/>
+   <rect x="8" y="44" width="344" height="568" rx="52" fill="rgba(255,255,255,.55)" stroke="#1d1a16" stroke-width="14"/>
+   <clipPath id="cl"><rect x="30" y="66" width="300" height="524" rx="34"/></clipPath>
+   <g clip-path="url(#cl)"><rect id="fill" x="30" y="66" width="300" height="524" fill="#9a6a1f"/><rect id="shine" x="30" y="66" width="300" height="10" fill="rgba(255,255,255,.35)"/></g>
+   <path id="bolt" d="M200 170 L120 350 L182 350 L156 470 L246 280 L184 280 Z" fill="#f4eee3" stroke="#1d1a16" stroke-width="10" stroke-linejoin="round" opacity="0"/>
+ </svg><div id="pct">0%</div></div>
+ <div id="layers"></div>
+ <div id="strike"></div>
+ <div id="night"></div>
+ <div id="nightL"></div>
+ <div id="flash"></div>
+ <div id="bar"></div>
+</div>
+<script>
+const T = 43;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const seg=(t,a,b)=>clamp((t-a)/(b-a));
+const eo=x=>1-Math.pow(1-x,3), ei=x=>x*x*x, eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const back=x=>{const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const lerp=(a,b,x)=>a+(b-a)*x;
+const mix=(c1,c2,x)=>{const h=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));const a=h(c1),b=h(c2);return `rgb(${a.map((v,i)=>Math.round(lerp(v,b[i],x))).join(',')})`};
+const $=id=>document.getElementById(id);
+// 글자 층: [시작, 끝, html, top, 클래스, 들어오기, 나가기, 부모(낮/밤)]
+const L=[
+ [0.0,1.75,'연락이<br>줄었어요.',760,'serif h1','mask','zoom'],
+ [1.75,3.25,'<span class="gold">식은 걸까요?</span>',800,'serif h1','pop','point'],
+ [3.7,6.4,'<span class="tag">연애 초반</span>',330,'','drop','left'],
+ [4.3,6.4,'연락 배터리 <b class="gold">100%</b>',1580,'cap','up','left'],
+ [6.6,7.65,'이때 연락은<br><b>노력</b>이 아니라',1560,'cap','up','up'],
+ [8.0,9.55,'<b class="gold">설렘</b>으로 채워져요',1600,'serif h3','up','fade'],
+ [11.0,14.3,'<span class="tag">3개월 후</span>',330,'','drop','up'],
+ [12.4,14.3,'연락이 줄었다.',1580,'serif h3','up','up'],
+ [14.55,16.25,'마음이<br>줄어든 걸까?',420,'serif h2','up','up'],
+ [16.6,18.6,'아니요. 줄어든 건',420,'cap','up','up'],
+ [17.0,18.6,'<span class="gold">연락에 쓰는 힘</span>',510,'serif h2','pop','up'],
+ [19.3,22.2,'줄어든 배터리',1470,'cap','up','fade',{left:-270}],
+ [19.6,22.2,'꺼진 배터리',1470,'cap dim','up','fade',{left:270}],
+ [20.2,22.2,'이 둘은 <span class="gold">달라요</span>',330,'serif h2','pop','up'],
+ [22.6,23.55,'다시 <span class="gold">충전</span>되는<br>신호 3',780,'serif h1','pop','zoom'],
+ [23.7,27.4,'<div class="num">1</div>',250,'','slide','slide'],
+ [23.9,27.4,'먼저 일정을 말한다',1500,'serif h3','slide','slide'],
+ [24.3,27.4,'<span class="chip">이번 주 토요일 어때?</span>',1640,'','pop','slide'],
+ [27.6,31.4,'<div class="num">2</div>',250,'','slide','slide'],
+ [27.8,31.4,'짧아도, 챙기는 말이 남는다',1500,'serif h3','slide','slide'],
+ [28.2,31.4,'<span class="chip">밥은?</span> <span class="chip">집 갔어?</span>',1640,'','pop','slide'],
+ [31.6,35.4,'<div class="num">3</div>',250,'','slide','slide'],
+ [31.8,35.4,'만나면, 그대로다',1500,'serif h3','slide','up'],
+ [32.2,35.4,'연락은 줄어도 눈앞에선 같은 사람',1640,'cap dim','up','up'],
+ [36.2,39.9,'배터리가<br>줄어든 것과,',300,'serif h1','mask','fade'],
+ [37.3,39.9,'<span class="gold">꺼진 것</span>은<br>달라요.',1430,'serif h1','mask','fade'],
+];
+const N=[ // 밤 화면 글자
+ [9.6,10.85,'3개월 후',840,'serif h1','slam','cut'],
+ [40.25,43,'남자의<br>연락 배터리',700,'serif h1','up','none'],
+ [40.7,43,'남자 심리 1분 · 지훈',1000,'cap','up','none'],
+ [41.2,43,'매주 1분, 구독에서 이어져요',1560,'cap','up','none'],
+];
+function mk(arr,parent){return arr.map(a=>{const d=document.createElement('div');d.className='L '+(a[4]||'');d.innerHTML=a[2];d.style.top=a[3]+'px';if(a[7]&&a[7].left)d.style.left=a[7].left+'px';parent.appendChild(d);return d;});}
+let EL,EN;
+function lay(arr,els,t,night){arr.forEach((a,i)=>{const d=els[i],[t0,t1]=a,ind=0.38,outd=0.3;let o=0,tx=0,ty=0,s=1,bl=0,clip=null;
+ if(t>=t0&&t<=t1+outd){const pi=seg(t,t0,t0+ind),po=seg(t,t1,t1+outd);o=1;
+  const k=a[5];if(k==='mask'){const p=eo(pi);ty=(1-p)*80;clip=(1-p)*100;}else if(k==='pop'){s=back(pi)*1||0;o=clamp(pi*3);}else if(k==='up'){ty=(1-eo(pi))*60;o=eo(pi);}else if(k==='drop'){ty=-(1-back(pi))*120;o=clamp(pi*3);}else if(k==='slide'){tx=(1-eo(pi))*700;o=eo(pi);}else if(k==='slam'){s=lerp(2.2,1,eo(pi));o=clamp(pi*4);bl=(1-pi)*8;}
+  if(t>t1){const k2=a[6],q=eio(po);if(k2==='zoom'){s*=1+q*1.6;o*=1-q;bl=q*14;}else if(k2==='point'){s*=1-q*.98;}else if(k2==='left'){tx-=q*900;o*=1-q;}else if(k2==='slide'){tx-=q*900;o*=1-q;}else if(k2==='up'){ty-=q*60;o*=1-q;}else if(k2==='fade'){o*=1-q;}else if(k2==='cut'){o=0;}}
+ }
+ d.style.opacity=o;d.style.transform=`translate(${tx}px,${ty}px) scale(${s})`;d.style.filter=bl?`blur(${bl}px)`:'none';d.style.clipPath=clip!==null?`inset(${clip}% 0 0 0)`:'none';});}
+// 배터리 위치 · 크기 · 잔량 열쇠틀 [t, x, y, scale, level]
+const BK=[[3.25,540,960,0,0],[3.75,540,960,1,0],[4.6,540,960,1,1],[9.5,540,960,1,1],[10.9,540,960,1,1],[11.1,540,960,1,1],[13.6,540,960,1,.38],[14.4,540,960,1,.38],[15.0,540,1250,.78,.38],[18.6,540,1250,.78,.38],[19.2,270,1060,.82,.38],[21.9,270,1060,.82,.38],[22.45,540,1000,.0,.38],[23.6,540,920,.0,.38],[24.0,540,900,.95,.38],[25.6,540,900,.95,.38],[26.2,540,900,.95,.58],[29.6,540,900,.95,.58],[30.2,540,900,.95,.78],[33.6,540,900,.95,.78],[34.2,540,900,.95,.96],[35.4,540,900,.95,.96],[36.1,540,900,1.18,.96],[37.0,540,940,.8,.96],[39.9,540,940,.8,.96],[40.2,540,940,.8,.96]];
+function bk(t){let i=0;while(i<BK.length-1&&t>BK[i+1][0])i++;const a=BK[i],b=BK[Math.min(i+1,BK.length-1)];if(t<=a[0]||a===b)return a.slice(1);const p=eio(seg(t,a[0],b[0]));return a.slice(1).map((v,j)=>lerp(v,b[j+1],j===3&&b[4]<a[4]?ei(seg(t,a[0],b[0])):p));}
+const BUB=[['ㅋㅋㅋㅋ',-200,560],['보고 싶어',1150,700],['자?',-200,1260],['뭐 해?',1150,1150],['잘 자 🌙',-200,820],['도착!',1150,1420]];
+let BE;
+function render(t,tv,TVV){if(tv===undefined){tv=t;TVV=T;}
+ const day=!(t>=9.55&&t<10.9)&&t<40.0;
+ $('night').style.opacity=(t>=9.55&&t<10.9)||t>=40.0?1:0;
+ lay(L,EL,t);lay(N,EN,t);
+ const [x,y,sc,lv]=bk(t);const b=$('bat');b.style.opacity=sc>0.01&&day?1:0;
+ const shake=(t>3.75&&t<4.0)?Math.sin(t*120)*6:0;
+ const pulse=(t>35.4&&t<36.1)?1+Math.sin(seg(t,35.4,36.1)*Math.PI)*.04:1;
+ b.style.transform=`translate(${x-180+shake}px,${y-350}px) scale(${sc*pulse})`;
+ const h=524*lv;$('fill').setAttribute('y',66+524-h);$('fill').setAttribute('height',h);$('shine').setAttribute('y',66+524-h);
+ const col=mix('#7a7064','#9a6a1f',clamp((lv-.3)/.5));$('fill').setAttribute('fill',col);
+ $('pct').textContent=Math.round(lv*100)+'%';$('pct').style.color=lv<.5?'#7a7064':'#1d1a16';
+ const zap=[[25.6,26.3],[29.6,30.3],[33.6,34.3],[4.0,4.6]].some(([a,c])=>t>=a&&t<c);$('bolt').setAttribute('opacity',zap?(Math.floor(t*20)%2?1:.55):0);
+ // 두 번째(꺼진) 배터리
+ const b2=$('bat2');const p2in=eo(seg(t,19.0,19.5)),p2out=eio(seg(t,21.9,22.3));b2.style.opacity=(t>19&&t<22.3)?1:0;b2.style.transform=`translate(${lerp(1200,810,p2in)+p2out*700-180}px,${1060-350}px) scale(.82)`;
+ // 말풍선
+ BE.forEach((d,i)=>{const [txt,sx,sy]=BUB[i];const a=6.4+i*.45,p=seg(t,a,a+1.05);const q=eio(p);const tx=lerp(sx,540,q),ty=lerp(sy,960,q);d.style.opacity=t>=a&&p<1?1:0;d.style.transform=`translate(${tx-120}px,${ty-50}px) scale(${1-Math.max(0,q-.65)/.35*.85}) rotate(${(1-q)*(i%2?8:-8)}deg)`;});
+ // 줄어드는 시기의 말풍선 하나("응")
+ const u=$('ung');const pu=seg(t,12.0,13.6);u.style.opacity=t>12&&t<14.2?(1-seg(t,13.6,14.2)):0;u.style.transform=`translate(${lerp(-220,300,eo(pu))}px,${560}px)`;
+ // 취소선
+ const st=$('strike');const ps=eo(seg(t,15.9,16.35));st.style.left='300px';st.style.top='575px';st.style.width=480*ps+'px';st.style.opacity=t>15.9&&t<16.25?1:t>=16.25&&t<16.55?1-seg(t,16.25,16.55):0;
+ // 장면 전환 번쩍
+ const fl=[[3.2,.18],[9.5,.12],[10.85,.16],[22.45,.16],[36.05,.12]];let f=0;fl.forEach(([a,d])=>{if(t>=a&&t<a+d)f=Math.max(f,1-seg(t,a,a+d));});$('flash').style.opacity=f*.85;
+ // 3개월 후 밤 화면 흔들림
+ $('nightL').style.transform=(t>9.6&&t<9.9)?`translate(${Math.sin(t*140)*10}px,0)`:'none';
+ $('bar').style.width=(tv/TVV*1080)+'px';$('bar').style.opacity=t<40?1:0;
+}
+window.addEventListener('load',()=>{EL=mk(L,$('layers'));EN=mk(N,$('nightL'));N.forEach((a,i)=>EN[i].style.color='#f1ebe0');EN[1].style.color='#f1ebe0';EN[2].style.color='#c9a46a';EN[3].style.color='#b8ad9c';
+ BE=BUB.map(([txt])=>{const d=document.createElement('div');d.className='bub';d.textContent=txt;$('stage').insertBefore(d,$('layers'));return d;});
+ const u=document.createElement('div');u.id='ung';u.className='bub';u.textContent='응';u.style.color='#7a7064';$('stage').insertBefore(u,$('layers'));
+ const w=document.createElement('div');w.className='wm';w.textContent='@mszexc';$('stage').appendChild(w);
+ render(0);window.READY=true;});
+</script></body></html>

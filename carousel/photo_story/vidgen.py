@@ -6,6 +6,6 @@ def make(src, overlay_png, out_mp4, out_jpg, start=0.0, dur=6.0, yoff=285, eq='s
     vf = (f"{base},eq={eq}[v];"
           f"[v][1:v]overlay=0:0,format=yuv420p")
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(start), '-t', str(dur), '-i', src, '-i', overlay_png,
-                    '-filter_complex', vf, '-an', '-r', '30', '-c:v', 'libx264', '-crf', '20', '-preset', 'medium',
+                    '-filter_complex', vf, '-an', '-map_metadata', '-1', '-r', '30', '-c:v', 'libx264', '-crf', '20', '-preset', 'medium',
                     '-movflags', '+faststart', out_mp4], check=True)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(min(1.0, dur / 2)), '-i', out_mp4, '-frames:v', '1', '-q:v', '3', out_jpg], check=True)

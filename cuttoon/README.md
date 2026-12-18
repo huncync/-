@@ -20,3 +20,8 @@
 - ep3_cut5_phone.png — 3편 컷5 준호가 찾아낸 두 달 전 대화 (그림 속 휴대폰에 넣는 용)
 
 `python3 kt_cuts.py && node ../carousel/photo_story/style_samples/render.js $PWD/kt_cuts.html $PWD/kt_out` (출력은 01~05.png → 위 이름으로 바꿈)
+
+## 1편 완성본 (ep1/)
+- `raw/c1~c6.png` AI 그림(캐릭터 시트 참조) → `compose.py`가 말풍선·자막을 얹어 `out/01~06.png` (1080×1350)
+- `python3 ep1/compose.py && node carousel/photo_story/style_samples/render.js $PWD/ep1/ep1.html $PWD/ep1/out`
+- 컷3은 신호 대기 중(차가 멈춘 상태)으로 그림

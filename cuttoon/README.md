@@ -25,3 +25,15 @@
 - `raw/c1~c6.png` AI 그림(캐릭터 시트 참조) → `compose.py`가 말풍선·자막을 얹어 `out/01~06.png` (1080×1350)
 - `python3 ep1/compose.py && node carousel/photo_story/style_samples/render.js $PWD/ep1/ep1.html $PWD/ep1/out`
 - 컷3은 신호 대기 중(차가 멈춘 상태)으로 그림
+
+## 2편 · 3편 완성본
+
+- 공용 CSS·헬퍼: `common.py` (1편 `ep1/compose.py`의 CSS를 그대로 가져다 씀)
+- 2편 「"아무거나"를 고르는 남자」 6컷: `ep2/compose.py` → `ep2/out/01~06.png`
+  - AI 그림 2장: `raw/c1.png`(거리 투샷 → 1·2·5컷 확대), `raw/c6.png`(칼국숫집 앞)
+  - 3·4컷(머릿속 회의실, 화이트보드)은 HTML로 직접 그림. 3컷 얼굴 아바타만 c1을 잘라 씀
+- 3편 「"별거 아니야"의 3시간」 7컷: `ep3/compose.py` → `ep3/out/01~07.png`
+  - AI 그림 1장: `raw/key.png`(카페 선물 상자 → 1컷 전체, 6컷 하린, 7컷 장갑 확대)
+  - 2~4컷은 `kt_out` 카톡 컷, 5컷은 새벽 휴대폰 화면(직접 그림)
+- 「AI 생성 이미지」 표시는 AI 그림이 들어간 컷에만 넣음
+- 렌더: `python3 compose.py && node ../../carousel/photo_story/style_samples/render.js $PWD/epN.html $PWD/out`

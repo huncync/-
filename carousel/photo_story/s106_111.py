@@ -1,0 +1,53 @@
+# #106 ~ #111 글 상자 (s101_105.py를 복사 · 12/21 · 6편 · 지훈님 말투) + 배경 — 표지 · 마지막 장 = 한 달 넘게 안 쓴(또는 안 쓴) 얼굴 사진 · 안쪽 6장 = 한 달 가까이 안 쓴 보관함 사진 + 그래픽 6장
+# python3 gfx106_111.py → node style_samples/render.js $PWD/gfx106_111.html $PWD/gfx106_111_out → python3 gfx106_111.py --copy → python3 s106_111.py → node render66.js c106 c107 c108 c109 c110 c111
+import os
+from PIL import Image, ImageOps
+from psgen import build
+from s48_50 import bright
+import stories_106_111 as S
+
+# 장 → ('폴더/src_NN', 자르기 또는 None) · 크리스마스 트리 · 상표 · 다른 사람 · 간판이 나온 사진은 뺌
+PLAN = {
+ '106': {1: ('p62n/src_01', (0.0, 0.15, 1.0, 1.0)), 3: ('p72n/src_03', None), 5: ('p77n/src_03', None), 7: ('p80n/src_03', None), 9: ('p41/src_04', None), 11: ('p87n/src_01', None), 13: ('p78n/src_01', None), 14: ('p62n/src_01', (0.0, 0.15, 1.0, 1.0))},  # 표지 · 끝장 = #62(11/18) 엘리베이터 셀카
+ '107': {1: ('p56n/src_01', (0.1, 0.12, 0.9, 0.86)), 3: ('p43/src_08', None), 5: ('p40/src_11', None), 7: ('p75n/src_02', None), 9: ('p41/src_02', None), 11: ('p90n/src_03', None), 13: ('p47/src_08', None), 14: ('p56n/src_01', (0.1, 0.12, 0.9, 0.86))},  # 표지 · 끝장 = #57(11/14) 카페 거울 셀카
+ '108': {1: ('p59n/src_01', (0.10, 0.14, 0.95, 1.0)), 3: ('p44/src_01', None), 5: ('p77n/src_04', None), 7: ('p78n/src_02', None), 9: ('p79n/src_06', None), 11: ('p69n/src_06', None), 13: ('p60n/src_04', None), 14: ('p59n/src_01', (0.10, 0.14, 0.95, 1.0))},  # 표지 · 끝장 = #59(11/15) 아치 거울 셀카
+ '109': {1: ('p64n/src_01', (0.0, 0.12, 1.0, 1.0)), 3: ('p87n/src_03', None), 5: ('p42/src_10', None), 7: ('p80n/src_04', None), 9: ('p78n/src_03', None), 11: ('p74n/src_02', None), 13: ('p56n/src_03', None), 14: ('p64n/src_01', (0.0, 0.12, 1.0, 1.0))},  # 표지 · 끝장 = #64(11/19) 헬스장 거울 셀카
+ '110': {1: ('p50/src_01', (0.0, 0.2, 1.0, 1.0)), 3: ('p41/src_05', None), 5: ('p77n/src_02', None), 7: ('p43/src_05', None), 9: ('p45/src_11', None), 11: ('p91n/src_02', None), 13: ('p41/src_01', None), 14: ('p50/src_01', (0.0, 0.2, 1.0, 1.0))},  # 표지 · 끝장 = 아직 안 쓴 헬스장 셀카(위 로고는 잘라 냄)
+ '111': {1: ('p65n/src_01', (0.12, 0.22, 1.0, 1.0)), 3: ('p41/src_14', None), 5: ('p43/src_10', None), 7: ('p49/src_01', None), 9: ('p79n/src_02', None), 11: ('p72n/src_04', None), 13: ('p39/src_02', None), 14: ('p65n/src_01', (0.12, 0.22, 1.0, 1.0))},  # 표지 · 끝장 = #65(11/19) 엘리베이터 셀카
+}
+SHIFT = {1: 6}
+SHIFTN = {}
+NOS = ('106', '107', '108', '109', '110', '111')
+SHIFT14 = {k: 22 for k in NOS}
+ACCENT = {'106': 'yellow', '107': 'coral', '108': 'green', '109': 'lavender', '110': 'mint', '111': 'yellow'}
+POINT = {k: 13 for k in NOS}
+VIDEO = set()
+VIVID = set()
+
+def prep(no, i, src, crop=None):
+    im = ImageOps.exif_transpose(Image.open(f'{src}.jpg')).convert('RGB')
+    w, h = im.size
+    if crop: im = im.crop((int(crop[0] * w), int(crop[1] * h), int(crop[2] * w), int(crop[3] * h)))
+    im = ImageOps.fit(im, (1080, 1350), Image.LANCZOS)
+    out = f'p{no}/{i:02d}.jpg'
+    im.save(out, quality=90)
+    return out
+
+if __name__ == '__main__':
+    for no, (t, c, cap, pin) in S.DATA.items():
+        assert len(c) == 14 and cap.count('#') == 5, no
+        os.makedirs(f'p{no}', exist_ok=True)
+        sl = []
+        for i, boxes in enumerate(c, 1):
+            sh = SHIFTN[(no, i)] if (no, i) in SHIFTN else SHIFT14.get(no, 0) if i == 14 else SHIFT.get(i, 0)
+            boxes = [(k, x, top + sh if top < 80 and k != 'S' else top, l) for k, x, top, l in boxes]
+            if (no, i) in VIDEO:
+                bg = {'video': True}
+            elif i in PLAN[no]:
+                bg = {'src': prep(no, i, *PLAN[no][i]), 'style': 'inset:0;width:100%;height:100%;object-fit:cover' + (';filter:saturate(.85) brightness(.9)' if (no, i) in VIVID else '')}
+            else:
+                g = f'p{no}g/{i:02d}.png'
+                bg = {'src': g, 'noshade': not bright(g), 'style': 'inset:0;width:100%;height:100%;object-fit:cover;filter:none'}
+            sl.append((bg, '', boxes))
+        open(f'c{no}.html', 'w', encoding='utf-8').write(build(sl, no=no, accent=ACCENT.get(no), point=POINT.get(no), formal=True))
+    print('ok')

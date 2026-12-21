@@ -1,0 +1,38 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=block">
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { word-break:keep-all; background:#333; font-family:'Noto Sans KR',sans-serif; }
+  .slide { width:1080px; height:1350px; position:relative; overflow:hidden; margin-bottom:20px; background:#1a1917; }
+  /* 사진은 채도 · 밝기를 눌러 배경으로 물러나게, 상자는 진한 색으로 앞으로 (10/29 시선 점검) */
+  .slide img.bg { position:absolute; filter:saturate(.5) brightness(.82) contrast(.95); }
+  .slide.vid { background:transparent; }
+  .tint { position:absolute; inset:0; }
+  .tint:after { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.07), transparent 60%); }
+  .bx { position:absolute; max-width:84%; font-size:46px; line-height:1.38; font-weight:500; padding:16px 28px; letter-spacing:-0.01em; }
+  .bx.w { background:#fff; color:#151515; border:2px solid #151515; }
+  .bx.k { background:#111; color:#f2f2f2; font-size:38px; }
+  .bx.g { background:#ffcb3d; color:#151515; font-weight:700; }
+  .bx.q { background:#f4f1ea; color:#151515; border-left:10px solid #f0c674; font-weight:700; }
+  .bx.W { background:#fff; color:#151515; border:2px solid #151515; font-size:62px; font-weight:700; }
+  /* 12/1 점검: 마지막 장 맨 위 "보낼 사람" 한 줄 (공유율 0.15% → 0.4% 목표) */
+  .bx.S { background:#fff; color:#151515; font-size:44px; font-weight:900; border-radius:999px; padding:14px 34px; border:4px solid #ffcb3d; box-shadow:0 6px 18px rgba(0,0,0,.35); }
+  .bx.G { background:#ffcb3d; color:#151515; font-size:76px; font-weight:900; letter-spacing:-0.03em; line-height:1.25; }
+  .num { position:absolute; right:40px; top:40px; font-size:28px; color:#fff; background:rgba(0,0,0,.45); border-radius:999px; padding:6px 18px; }
+  .hd { position:absolute; left:40px; bottom:36px; font-size:28px; color:rgba(255,255,255,.75); text-shadow:0 1px 6px rgba(0,0,0,.6); }
+  .ser { position:absolute; right:40px; bottom:36px; font-size:30px; color:rgba(255,255,255,.8); letter-spacing:.03em; text-shadow:0 1px 6px rgba(0,0,0,.6); }
+  .phd { position:absolute; left:0; right:0; bottom:130px; text-align:center; font-size:34px; color:#8a8378; }
+  .phd b { display:block; font-size:30px; color:#6d675e; letter-spacing:.1em; margin-bottom:8px; }
+  .shade { position:absolute; left:0; right:0; bottom:0; height:60%; background:linear-gradient(transparent, rgba(0,0,0,.55)); }
+.bx.g,.bx.G{background:#ffcb3d}.bx.q{border-left-color:#ffcb3d}.bx.S{border-color:#ffcb3d}.slide.pt .bx.G{background:#151515;color:#ffcb3d;border:3px solid #ffcb3d}.slide.pt .bx.g{background:#151515;color:#ffcb3d}.slide.pt .bx.W,.slide.pt .bx.w{background:#ffcb3d;border-color:#ffcb3d}</style></head><body>
+<section class="slide" id="s1"><img class="bg" src="pintro/01.jpg" style="inset:0;width:100%;height:100%;object-fit:cover"><div class="shade"></div><div class="bx W" style="top:63%;left:6%;">남자가 직접 말하는 남자심리,</div><div class="bx G" style="top:71%;left:6%;">박지훈입니다</div><div class="bx k" style="top:84%;right:6%;">(처음 오신 분께, 제 소개부터 하겠습니다.)</div><div class="num">1/10</div><div class="hd">@mszexc</div><div class="ser">넘겨 보십시오 →</div></section>
+<section class="slide" id="s2"><img class="bg" src="pintro/02.jpg" style="inset:0;width:100%;height:100%;object-fit:cover"><div class="shade"></div><div class="bx w" style="top:56%;left:6%;">목숨을 바쳐도 아깝지 않을 여자가 있었습니다.</div><div class="bx w" style="top:68%;left:6%;">수년을 만났고,</div><div class="bx g" style="top:75%;left:6%;">헤어졌습니다.</div><div class="num">2/10</div><div class="hd">@mszexc</div><div class="ser">처음 오신 분께</div></section>
+<section class="slide" id="s3"><img class="bg" src="pintro/03.jpg" style="inset:0;width:100%;height:100%;object-fit:cover"><div class="shade"></div><div class="bx w" style="top:60%;left:6%;">그 뒤로, 여자를 제대로 이해하고 싶었습니다.</div><div class="bx g" style="top:68%;left:6%;">그래서 여성을 깊게 연구하기 시작했습니다.</div><div class="bx k" style="top:80%;right:6%;">(이별이 제 공부의 시작이었습니다.)</div><div class="num">3/10</div><div class="hd">@mszexc</div><div class="ser">처음 오신 분께</div></section>
+<section class="slide" id="s4"><img class="bg" src="pintro/04.jpg" style="inset:0;width:100%;height:100%;object-fit:cover"><div class="shade"></div><div class="bx w" style="top:58%;left:6%;">여성을 위한 사업을 하며, 일로 여성분들을 만났습니다.</div><div class="bx g" style="top:70%;left:6%;">손짓, 행동, 말 한마디의 뜻을 하나하나 분석했습니다.</div><div class="num">4/10</div><div class="hd">@mszexc</div><div class="ser">처음 오신 분께</div></section>
+<section class="slide" id="s5"><img class="bg" src="pintro/05.jpg" style="inset:0;width:100%;height:100%;object-fit:cover"><div class="shade"></div><div class="bx w" style="top:60%;left:6%;">MBTI, 여성심리, 진화심리까지</div><div class="bx g" style="top:68%;left:6%;">깊게 공부했습니다.</div><div class="bx k" style="top:78%;right:6%;">(여자에 대한 제 나름의 철학과 이해를 세우고 싶었습니다.)</div><div class="num">5/10</div><div class="hd">@mszexc</div><div class="ser">처음 오신 분께</div></section>
+<section class="slide pt" id="s6"><img class="bg" src="pintro/06.jpg" style="inset:0;width:100%;height:100%;object-fit:cover"><div class="shade"></div><div class="bx w" style="top:60%;left:6%;">제가 바라는 건 하나입니다.</div><div class="bx g" style="top:68%;left:6%;">남자와 여자가 서로를 이해하는 것.</div><div class="bx k" style="top:80%;right:6%;">(그래서 이 일을 시작했습니다.)</div><div class="num">6/10</div><div class="hd">@mszexc</div><div class="ser">처음 오신 분께</div></section>
+<section class="slide" id="s7"><img class="bg" src="pintro/07.jpg" style="inset:0;width:100%;height:100%;object-fit:cover"><div class="shade"></div><div class="bx w" style="top:60%;left:6%;">그래서 여기서는</div><div class="bx g" style="top:68%;left:6%;">남자가 하는 말과 행동을, 남자 입장에서 번역합니다.</div><div class="bx k" style="top:81%;right:6%;">(매일 캐러셀로, 매주 릴스로.)</div><div class="num">7/10</div><div class="hd">@mszexc</div><div class="ser">처음 오신 분께</div></section>
+<section class="slide" id="s8"><img class="bg" src="pintro/08.jpg" style="inset:0;width:100%;height:100%;object-fit:cover"><div class="shade"></div><div class="bx w" style="top:56%;left:6%;">지키는 것도 있습니다.</div><div class="bx q" style="top:64%;left:6%;">지어낸 사연과 숫자는 쓰지 않습니다.</div><div class="bx q" style="top:73%;left:6%;">남자 편만, 여자 편만 들지 않습니다.</div><div class="num">8/10</div><div class="hd">@mszexc</div><div class="ser">처음 오신 분께</div></section>
+<section class="slide" id="s9"><img class="bg" src="pintro/09.jpg" style="inset:0;width:100%;height:100%;object-fit:cover"><div class="shade"></div><div class="bx w" style="top:52%;left:6%;">더 알고 싶으시다면</div><div class="bx q" style="top:60%;left:6%;">📕 전자책 1·2권 · 프로필 링크에서 무료</div><div class="bx q" style="top:68%;left:6%;">📗 3권 「대체 불가능한 여자가 되어라」</div><div class="bx q" style="top:76%;left:6%;">💬 1:1 남자 심리 분석 · 카카오톡 채널</div><div class="num">9/10</div><div class="hd">@mszexc</div><div class="ser">처음 오신 분께</div></section>
+<section class="slide" id="s10"><img class="bg" src="pintro/10.jpg" style="inset:0;width:100%;height:100%;object-fit:cover"><div class="shade"></div><div class="bx w" style="top:63%;left:6%;">남자들은 이 얘기 여자한테 안 해 줍니다.</div><div class="bx g" style="top:71%;left:6%;">그래서 제가 대신 합니다.</div><div class="bx k" style="top:84%;right:6%;">박지훈 · 히즈모션 대표</div><div class="num">10/10</div><div class="hd">@mszexc</div><div class="ser">처음 오신 분께</div></section>
+</body></html>

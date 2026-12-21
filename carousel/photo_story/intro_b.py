@@ -1,11 +1,11 @@
-# 소개 캐러셀 B안 (12/21 · v2와 글 · 사진은 같고 디자인만 다름 · 장마다 글씨체 · 글자 상자 다르게 · 표지에 히즈모션)
+# 소개 캐러셀 B안 (12/21 · 7 · 8장은 지훈님 요청으로 디자인 · 문구 교체(선언문 · 명함) · v2와 글 · 사진은 같고 디자인만 다름 · 장마다 글씨체 · 글자 상자 다르게 · 표지에 히즈모션)
 # 사진은 intro.py가 만든 pintro/NN.jpg를 그대로 써요 → python3 intro.py 먼저
 # python3 intro_b.py → node render66.js cintro_b → ../cintro_b_slide_NN.png
 import html
 e = html.escape
 
-FONTS = ('Playfair+Display:wght@700;900', 'Noto+Serif+KR:wght@500;900', 'Gowun+Dodum', 'Nanum+Gothic+Coding:wght@400;700',
-         'Diphylleia', 'Jua', 'Nanum+Gothic:wght@400;800', 'Nanum+Brush+Script', 'Song+Myung', 'Gaegu:wght@400;700', 'Sunflower:wght@500;700')
+FONTS = ('Noto+Sans+KR:wght@500;900', 'Playfair+Display:wght@700;900', 'Noto+Serif+KR:wght@500;900', 'Gowun+Dodum', 'Nanum+Gothic+Coding:wght@400;700',
+         'Diphylleia', 'Jua', 'Nanum+Gothic:wght@400;800', 'Song+Myung', 'Sunflower:wght@500;700')
 CSS = '''<!doctype html><html lang="ko"><head><meta charset="utf-8">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?''' + '&'.join('family=' + f for f in FONTS) + '''&display=block">
 <style>
@@ -61,19 +61,24 @@ body { word-break:keep-all; background:#333; }
 #s6 .no { font-size:34px; color:#aaa; text-decoration:line-through; margin-top:6px; }
 #s6 .hd2 { position:absolute; left:6%; top:37%; font:800 40px 'Nanum Gothic'; color:#fff; text-shadow:0 2px 10px rgba(0,0,0,.7); }
 
-/* 7 지키는 것 · 붓글씨 제목 + 송명 본문 + 붉은 도장 */
-#s7 .t { left:7%; right:7%; top:52%; background:#f7f1e3; padding:30px 46px 40px; box-shadow:0 16px 36px rgba(0,0,0,.45); }
-#s7 .a { font:400 88px 'Nanum Brush Script'; line-height:1; }
-#s7 .li { font:400 44px 'Song Myung'; line-height:1.45; margin-top:20px; }
-#s7 .seal { position:absolute; right:40px; bottom:34px; width:130px; height:130px; border:6px solid #c8322b; border-radius:16px; color:#c8322b; font:400 46px/1.1 'Song Myung'; display:flex; align-items:center; justify-content:center; text-align:center; transform:rotate(-8deg); opacity:.9; }
+/* 7 지키는 것 · 선언문 포스터: 상자 없이 큰 흰 글씨 + 노란 세로줄 + 큰 번호(노토산스 900) */
+#s7 img.bg { filter:saturate(.4) brightness(.55); }
+#s7 .t { left:7%; right:7%; top:46%; border-left:10px solid #ffcb3d; padding-left:40px; color:#fff; font-family:'Noto Sans KR'; }
+#s7 .a { font-size:34px; font-weight:500; letter-spacing:.2em; color:#ffcb3d; }
+#s7 .li { margin-top:34px; } #s7 .li i { display:block; font-style:normal; font-size:40px; font-weight:900; color:#ffcb3d; }
+#s7 .li b { display:block; font-size:62px; font-weight:900; line-height:1.25; letter-spacing:-.02em; }
 
-/* 8 마지막 장 · 폴라로이드: 밝은 바탕 + 흰 테두리 사진 + 손글씨 캡션(개구) */
-#s8 { background:#ece7dd; }
-#s8 .pol { position:absolute; left:11%; top:5.5%; width:78%; background:#fff; padding:28px 28px 210px; box-shadow:0 22px 50px rgba(0,0,0,.28); transform:rotate(-2deg); }
-#s8 .pol img { display:block; width:100%; height:640px; object-fit:cover; object-position:50% 30%; filter:saturate(.7); }
-#s8 .pol .cap { position:absolute; left:40px; right:40px; bottom:34px; font:700 44px/1.3 'Gaegu'; }
-#s8 .t { left:9%; right:9%; top:76%; font-family:'Sunflower'; text-align:center; }
-#s8 .a { font-size:38px; font-weight:500; } #s8 .btn { display:inline-block; margin-top:22px; background:#151515; color:#ffcb3d; font-size:34px; font-weight:700; padding:14px 34px; border-radius:999px; }
+/* 8 마지막 장 · 명함: 위 54%는 얼굴 사진, 아래는 미색 명함 면(송명 + 해바라기) */
+#s8 { background:#f6f1e7; }
+#s8 img.bg { height:54%; object-position:50% 0%; filter:saturate(.7); }
+#s8 .shade { display:none; }
+#s8 .q { position:absolute; left:7%; right:7%; top:57.5%; font-family:'Sunflower'; }
+#s8 .q .a { font-size:38px; font-weight:500; color:#6b655b; } #s8 .q .b { font-size:60px; font-weight:700; margin-top:4px; }
+#s8 .card { position:absolute; left:7%; right:7%; top:73%; }
+#s8 .rule { height:2px; background:#151515; margin-bottom:22px; }
+#s8 .nm { font:400 70px/1 'Song Myung'; display:inline-block; } #s8 .ti { font:500 30px 'Sunflower'; color:#6b655b; display:inline-block; margin-left:22px; letter-spacing:.04em; }
+#s8 .cta { font:700 36px 'Sunflower'; margin-top:22px; } #s8 .cta span { background:#ffcb3d; padding:2px 10px; }
+#s8 .fo { font:500 28px 'Sunflower'; color:#6b655b; margin-top:10px; }
 #s8 .hd, #s8 .ser { color:#6b655b; text-shadow:none; }
 </style></head><body>
 '''
@@ -85,14 +90,14 @@ S = [
  '<div class="t"><div class="w">번역<small>飜譯</small></div><div class="pos">박지훈이 하는 일</div><div class="d">여성분들이 보여 준 실제 카톡에서,<br>남자가 보낸 말 한마디의 뜻을<br><b>남자 입장에서</b> 옮겨 드리는 것.</div></div>',
  '<div class="t"><div class="a">제가 바라는 건 하나입니다.</div><div class="b">남자와 여자가<br>서로를 이해하는 것.</div><div class="c">그래서 이 일을 시작했습니다.</div></div>',
  '<div class="hd2">예를 들면, 이런 겁니다.</div><div class="t"><div class="row"><div class="lang">남자의 말</div><div class="q">"괜찮아."</div></div><div class="row"><div class="lang">여자가 듣는 뜻 → 남자의 진짜 뜻</div><div class="no">괜찮구나</div><div class="ans">괜찮은 게 아니라,<br><b>말하는 법을 모르는 겁니다.</b></div></div></div>',
- '<div class="t"><div class="a">약속</div><div class="li">하나, 지어낸 사연과 숫자는<br>쓰지 않습니다.</div><div class="li">둘, 남자 편만, 여자 편만<br>들지 않습니다.</div><div class="seal">박지<br>훈인</div></div>',
- '<div class="pol"><img src="pintro/08.jpg"><div class="cap">남자들은 이 얘기 여자한테 안 해 줍니다.<br>그래서 제가 대신 합니다. — 박지훈</div></div><div class="t"><div class="a">히즈모션 대표 박지훈</div><div class="btn">📕 전자책 1·2권 무료 · 프로필 링크</div></div>',
+ '<div class="t"><div class="a">여기서 지키는 두 가지</div><div class="li"><i>01</i><b>없던 이야기는<br>만들지 않습니다.</b></div><div class="li"><i>02</i><b>한 사람 편이 아니라,<br>두 사람 편입니다.</b></div></div>',
+ '<div class="q"><div class="a">그의 말이 헷갈릴 때,</div><div class="b">제가 번역해 드리겠습니다.</div></div><div class="card"><div class="rule"></div><div class="nm">박지훈</div><div class="ti">히즈모션 대표 · 남자 심리 번역</div><div class="cta">📕 <span>전자책 1·2권 무료</span> · 프로필 링크</div><div class="fo">팔로우해 두시면, 매일 하나씩 번역해 드립니다.</div></div>',
 ]
 
 if __name__ == '__main__':
     out = CSS; n = len(S)
     for i, body in enumerate(S, 1):
-        bg = '' if i == 8 else f'<img class="bg" src="pintro/{i:02d}.jpg"><div class="shade"></div>'
+        bg = f'<img class="bg" src="pintro/{i:02d}.jpg"><div class="shade"></div>'
         ser = '넘겨 보십시오 →' if i == 1 else '처음 오신 분께'
         out += f'<section class="slide" id="s{i}">{bg}{body}<div class="num">{i}/{n}</div><div class="hd">@mszexc</div><div class="ser">{ser}</div></section>\n'
     open('cintro_b.html', 'w', encoding='utf-8').write(out + '</body></html>')

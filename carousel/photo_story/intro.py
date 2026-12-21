@@ -28,6 +28,7 @@ body { word-break:keep-all; background:#333; }
 /* 1 표지 · Black Han Sans · 두꺼운 테두리 포스터 + 어긋난 그림자 */
 #s1 .t { left:6%; top:60%; width:86%; background:#ffcb3d; border:6px solid #151515; box-shadow:16px 16px 0 #151515; padding:30px 38px 34px; font-family:'Black Han Sans'; }
 #s1 .a { font-size:58px; line-height:1.15; } #s1 .b { font-size:104px; line-height:1.05; margin-top:10px; }
+#s1 .brand { position:absolute; left:6%; top:53.2%; background:#151515; color:#ffcb3d; font:900 34px 'Gothic A1'; letter-spacing:.12em; padding:10px 22px; }
 #s1 .c { position:absolute; left:6%; top:88.5%; font:700 34px 'Gothic A1'; color:#fff; }
 
 /* 2 이별 · 나눔명조 · 상자 없이 사진 위 글 + 가는 세로줄 */
@@ -76,7 +77,7 @@ body { word-break:keep-all; background:#333; }
 '''
 
 S = [
- '<div class="t"><div class="a">남자가 직접 말하는 남자심리,</div><div class="b">박지훈입니다</div></div><div class="c">처음 오신 분께, 제 소개부터 하겠습니다.</div>',
+ '<div class="brand">HISMOTION · 히즈모션</div><div class="t"><div class="a">남자가 직접 말하는 남자심리,</div><div class="b">박지훈입니다</div></div><div class="c">처음 오신 분께, 제 소개부터 하겠습니다.</div>',
  '<div class="t"><div class="a">목숨을 바쳐도 아깝지 않을<br>여자가 있었습니다.</div><div class="b">수년을 만났고,<br><em>헤어졌습니다.</em></div></div>',
  '<div class="t"><div class="a">그 뒤로, 여자를 제대로<br>이해하고 싶었습니다.</div><div class="b">그래서 남자와 여자의 심리를<br>깊게 공부했습니다.</div></div>',
  '<div class="t"><div class="who">여성분들이 보여 준 실제 카톡</div><div class="l">남자가 보낸 말 한마디,<br>이게 무슨 뜻일까요?</div><div class="r">그 한마디의 뜻을<br>남자 입장에서 번역해 왔습니다.</div></div>',

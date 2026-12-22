@@ -1,7 +1,7 @@
 # R21 세로(1080x1920) 편집 · 썸네일 틀: 위 제목 · 가운데 가로 영상 · 아래 짧은 자막 · 싸만코체 · 공백 최소
 import json, os, subprocess, wave, numpy as np
 from PIL import Image
-SRC = os.environ.get('SRC', 'src.mp4'); OUT = os.environ.get('OUT', 'R21_v2.mp4')
+SRC = os.environ.get('SRC', 'src.mp4'); OUT = os.environ.get('OUT', 'R21_v3.mp4')
 FD = '/tmp/claude-0/s/882268951603/scratchpad/fonts/samanco'
 src = open('edit.py').read(); g = {}; exec(src[src.index('C = ['):src.index('KAKAO = ')], g); C = g['C']
 d = json.load(open('tr_medium.json')); W = [list(w) for s in d for w in s['w']]
@@ -36,8 +36,11 @@ for i, (rngs, ss) in enumerate(C):
         if i == 38: r0 = 297.3
         scene.append((r0 - 0.3, min(DUR, r1 + 0.4)))
 clips = []
+END = float(os.environ.get('END', 0.12))
 for a, b in scene:
-    for r in voiced(a, b):
+    vs = voiced(a, b)
+    if vs: vs[-1][1] = min(b, vs[-1][1] + END)
+    for r in vs:
         if clips and r[0] < clips[-1][1]: clips[-1][1] = max(clips[-1][1], r[1])
         else: clips.append(r)
 # 3) 편집 시간표 (잘린 쉼 안의 시각은 다음 조각 시작으로)
@@ -77,14 +80,17 @@ for sc, line in enumerate(CH):
         chunks.append((js[k], part, words[js[0]][3])); got += len(part.replace(' ', ''))
     assert got == cum[-1], (sc, line, [words[j][2] for j in js])
 def ts(x): return f'{int(x//3600)}:{int(x%3600//60):02d}:{x%60:05.2f}'
-ev = []
+ev = []; QO = [False]
 for n, (j, txt, st) in enumerate(chunks):
     a = max(0, wt[j] - 0.06); b = (wt[chunks[n+1][0]] - 0.06) if n+1 < len(chunks) else total
     if n+1 < len(chunks) and chunks[n+1][0] == j: b = a   # 같은 단어에서 두 조각이면 뒤만 보이게
     if b - a < 0.05: continue
-    show = txt.rstrip('.,') if not txt.endswith('."') else txt[:-2] + '"'
+    show = ''
+    for ch in txt:
+        if ch == '"': show += '”' if QO[0] else '“'; QO[0] = not QO[0]
+        else: show += ch
     col = '\\c&H0042C5F5&' if st == 'gold' else ''
-    ev.append(f'Dialogue: 0,{ts(a)},{ts(b)},Sub,,0,0,0,,{{\\an8\\pos(540,1325){col}}}{show}')
+    ev.append(f'Dialogue: 0,{ts(a)},{ts(b)},Sub,,0,0,0,,{{\\an8\\pos(540,1330)}}{show}')
 ass = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: 1080
@@ -93,38 +99,38 @@ WrapStyle: 2
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Title,Binggrae Samanco,66,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,2,40,40,0,1
-Style: Sub,Binggrae Samanco,88,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,0,0,8,40,40,0,1
+Style: Title,Binggrae Samanco,150,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,2,40,40,0,1
+Style: Sub,Binggrae Samanco,156,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,8,40,40,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
-Dialogue: 0,{ts(0)},{ts(total)},Title,,0,0,0,,{{\\an2\\pos(540,592)}}헤어지고 1년,\\N남자 머릿속
+Dialogue: 0,{ts(0)},{ts(total)},Title,,0,0,0,,{{\\an2\\pos(540,650)}}헤어지고 1년,\\N남자 머릿속
 """ + '\n'.join(ev) + '\n'
-open('r21v.ass', 'w', encoding='utf-8').write(ass)
+open('r21v3.ass', 'w', encoding='utf-8').write(ass)
 # 카톡 그래픽: 「그러니 "잘 지내?"가 오면」 ~ 「진짜 대답입니다」 · 아래 검은 칸
 k0 = next(j for j, w in enumerate(words) if w[2] == '그러니'); k1 = max(j for j, w in enumerate(words) if w[2] == '대답입니다.')
 ka, kb = wt[k0], wt[k1] + 0.6
-im = Image.open('/home/user/-/reels/gfx/R21_solution.png').crop((57, 1084, 1023, 1565)); im = im.resize((int(im.width*.72), int(im.height*.72)), Image.LANCZOS); im.save('kakao_v.png')
-kx, ky = (1080 - im.width)//2, 1445
+im = Image.open('/home/user/-/reels/gfx/R21_solution.png').crop((57, 1084, 1023, 1565)); im = im.resize((int(im.width*.62), int(im.height*.62)), Image.LANCZOS); im.save('kakao_v3.png')
+kx, ky = (1080 - im.width)//2, 1520
 # 조각 자르기 → 붙이기
-os.makedirs('parts2', exist_ok=True); lst = []
+os.makedirs('parts3', exist_ok=True); lst = []
 print('예상 길이', round(total,1), '조각', len(clips), '자막', len(ev), flush=True)
 if os.environ.get('DRY'): raise SystemExit
 for i, (a, b) in enumerate(clips):
-    dd = b - a; p = f'parts2/{i:03d}.mov'
+    dd = b - a; p = f'parts3/{i:03d}.mov'
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{a:.3f}', '-i', SRC, '-t', f'{dd:.3f}', '-vf', 'scale=1080:608:flags=lanczos,setsar=1,fps=30',
                     '-af', f'afade=t=in:d=0.02,afade=t=out:st={max(0, dd-0.03):.3f}:d=0.03', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', '-pix_fmt', 'yuv420p',
                     '-c:a', 'pcm_s16le', '-ar', '48000', '-ac', '2', p], check=True)
     lst.append(f"file '{os.path.basename(p)}'")
-open('parts2/list.txt', 'w').write('\n'.join(lst))
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', 'parts2/list.txt', '-c', 'copy', 'cut2.mov'], check=True)
+open('parts3/list.txt', 'w').write('\n'.join(lst))
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', 'parts3/list.txt', '-c', 'copy', 'cut3.mov'], check=True)
 fc = [f'color=c=black:s=1080x1920:r=30:d={total:.2f}[bg]',
       f'[0:v]setpts=PTS/{SP},tpad=stop_mode=clone:stop_duration={HOLD}[v]',
       '[bg][v]overlay=x=0:y=656:shortest=0[b1]',
       f"[b1][1:v]overlay=x={kx}:y={ky}:enable='between(t,{ka:.2f},{kb:.2f})'[b2]",
-      f'[b2]subtitles=r21v.ass:fontsdir={FD}[ov]',
+      f'[b2]subtitles=r21v3.ass:fontsdir={FD}[ov]',
       f'[0:a]atempo={SP},apad=pad_dur={HOLD},loudnorm=I=-14:TP=-1.5:LRA=11[oa]']
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', 'cut2.mov', '-loop', '1', '-i', 'kakao_v.png', '-filter_complex', ';'.join(fc), '-map', '[ov]', '-map', '[oa]', '-t', f'{total:.2f}',
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', 'cut3.mov', '-loop', '1', '-i', 'kakao_v3.png', '-filter_complex', ';'.join(fc), '-map', '[ov]', '-map', '[oa]', '-t', f'{total:.2f}',
                 '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p', '-r', '30', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-map_metadata', '-1', '-movflags', '+faststart', OUT], check=True)
 print('total', round(total, 1), 'clips', len(clips), 'chunks', len(chunks), 'kakao', round(ka, 1), round(kb, 1))
 

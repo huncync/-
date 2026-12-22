@@ -9,7 +9,7 @@ import stories_106_111 as S
 # 장 → ('폴더/src_NN', 자르기 또는 None) · 크리스마스 트리 · 상표 · 다른 사람 · 간판이 나온 사진은 뺌
 PLAN = {
  '106': {1: ('p106n/src_02', None), 3: ('p72n/src_03', None), 5: ('p77n/src_03', None), 7: ('p106n/src_06', None), 9: ('p41/src_04', None), 11: ('p106n/src_01', (0.18, 0.08, 0.78, 0.643)), 13: ('p78n/src_01', None), 14: ('p106n/src_02', None)},  # 12/22 새 사진: 표지 · 끝장 = 엘리베이터 셀카(가까이) · 7장 사무실에서 일하는 뒷모습 · 11장 신호 기다리는 자전거(지나가는 분 · 차 · 깃발 잘라 냄)
- '107': {1: ('p106n/src_04', (0.0, 0.25, 1.0, 0.955)), 3: ('p43/src_08', None), 5: ('p40/src_11', None), 7: ('p75n/src_02', None), 9: ('p41/src_02', None), 11: ('p90n/src_03', None), 13: ('p47/src_08', None), 14: ('p106n/src_04', (0.0, 0.25, 1.0, 0.955))},  # 12/22 새 사진: 표지 · 끝장 = 사무실 정면 얼굴(얼굴이 글 위로 오게 아래쪽을 살림)
+ '107': {1: ('p107n/src_01', (265/1536, 400/2048, 1385/1536, 1800/2048)), 3: ('p43/src_08', None), 5: ('p40/src_11', None), 7: ('p75n/src_02', None), 9: ('p41/src_02', None), 11: ('p90n/src_03', None), 13: ('p47/src_08', None), 14: ('p107n/src_01', (165/1536, 262/2048, 1445/1536, 1862/2048))},  # 12/22 저녁 새 사진: 표지 · 끝장 = 검은 코트 · 정장, 손으로 가리키며 웃는 사진(옆 사람들은 배경에서 지움)
  '108': {1: ('p106n/src_03', None), 3: ('p44/src_01', None), 5: ('p77n/src_04', None), 7: ('p78n/src_02', None), 9: ('p79n/src_06', None), 11: ('p69n/src_06', None), 13: ('p106n/src_07', (0.0, 0.28, 0.64, 0.88)), 14: ('p106n/src_03', None)},  # 12/22 새 사진: 표지 · 끝장 = 엘리베이터 전신 셀카 · 13장 노트북 일정 칸 + 자판(마우스패드 상표 잘라 냄)
  '109': {1: ('p64n/src_01', (0.0, 0.12, 1.0, 1.0)), 3: ('p87n/src_03', None), 5: ('p42/src_10', None), 7: ('p80n/src_04', None), 9: ('p78n/src_03', None), 11: ('p74n/src_02', None), 13: ('p106n/src_05', None), 14: ('p64n/src_01', (0.0, 0.12, 1.0, 1.0))},  # 표지 · 끝장 = #64(11/19) 헬스장 거울 셀카 그대로 · 12/22 새 사진: 13장 아래를 보는 얼굴(글은 아래로 내림)
  '110': {1: ('p50/src_01', (0.0, 0.2, 1.0, 1.0)), 3: ('p41/src_05', None), 5: ('p77n/src_02', None), 7: ('p43/src_05', None), 9: ('p45/src_11', None), 11: ('p91n/src_02', None), 13: ('p41/src_01', None), 14: ('p50/src_01', (0.0, 0.2, 1.0, 1.0))},  # 표지 · 끝장 = 아직 안 쓴 헬스장 셀카(위 로고는 잘라 냄)
@@ -17,6 +17,7 @@ PLAN = {
 }
 SHIFT = {1: 6}
 SHIFTN = {('109', 13): 36}  # 13장 글 상자를 얼굴 아래로
+DROP = {('107', 14): 5.4}  # 가리키는 손이 보이게 위쪽 글 상자 두 개만 더 내림
 NOS = ('106', '107', '108', '109', '110', '111')
 SHIFT14 = {k: 22 for k in NOS}
 ACCENT = {'106': 'yellow', '107': 'coral', '108': 'green', '109': 'lavender', '110': 'mint', '111': 'yellow'}
@@ -41,6 +42,7 @@ if __name__ == '__main__':
         for i, boxes in enumerate(c, 1):
             sh = SHIFTN[(no, i)] if (no, i) in SHIFTN else SHIFT14.get(no, 0) if i == 14 else SHIFT.get(i, 0)
             boxes = [(k, x, top + sh if top < 80 and k != 'S' else top, l) for k, x, top, l in boxes]
+            if (no, i) in DROP: boxes = [(k, x, top + DROP[(no, i)] if k in 'wgWG' and top < 75 else top, l) for k, x, top, l in boxes]
             if (no, i) in VIDEO:
                 bg = {'video': True}
             elif i in PLAN[no]:

@@ -137,13 +137,17 @@ for i, (a, b) in enumerate(clips):
 aud = np.clip(np.vstack(pieces), -32768, 32767).astype(np.int16)
 wo = wave.open('cut3.wav', 'wb'); wo.setnchannels(2); wo.setsampwidth(2); wo.setframerate(48000); wo.writeframes(aud.tobytes()); wo.close()
 SEL = '+'.join(f'between(n,{round(a*30)},{round(b*30)-1})' for a, b in clips)
+# 아이폰 원본(HDR · HLG)은 일반 화면 색(bt709)으로 바꿈 · 폰이 변환한 색과 가장 비슷한 hable
+HDR = 'arib-std-b67' in subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=color_transfer', '-of', 'csv=p=0', SRC], capture_output=True, text=True).stdout
+SCALE = ('zscale=w=1080:h=608:t=linear:npl=203:f=lanczos,format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p'
+         if HDR else 'scale=1080:608:flags=lanczos')
 fc = [f'color=c=black:s=1080x1920:r=30:d={total:.2f}[bg]',
-      f"[0:v]fps=30:start_time=0,select='{SEL}',setpts=N/30/TB,scale=1080:608:flags=lanczos,setsar=1,setpts=PTS/{SP},tpad=stop_mode=clone:stop_duration={HOLD}[v]",
+      f"[0:v]fps=30:start_time=0,select='{SEL}',setpts=N/30/TB,{SCALE},setsar=1,setpts=PTS/{SP},tpad=stop_mode=clone:stop_duration={HOLD}[v]",
       '[bg][v]overlay=x=0:y=656:shortest=0[b1]',
       f"[b1][1:v]overlay=x={kx}:y={ky}:enable='between(t,{ka:.2f},{kb:.2f})'[b2]",
       f'[b2]subtitles=r21v3.ass:fontsdir={FD}[ov]',
       f'[2:a]atempo={SP},apad=pad_dur={HOLD},loudnorm=I=-14:TP=-1.5:LRA=11[oa]']
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', SRC, '-loop', '1', '-i', 'kakao_v3.png', '-i', 'cut3.wav', '-filter_complex', ';'.join(fc), '-map', '[ov]', '-map', '[oa]', '-t', f'{total:.2f}',
-                '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p', '-r', '30', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-map_metadata', '-1', '-movflags', '+faststart', OUT], check=True)
+                '-c:v', 'libx264', '-preset', 'medium', '-crf', os.environ.get('CRF', '19'), '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-r', '30', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-map_metadata', '-1', '-movflags', '+faststart', OUT], check=True)
 print('total', round(total, 1), 'clips', len(clips), 'chunks', len(chunks), 'kakao', round(ka, 1), round(kb, 1))
 

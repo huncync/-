@@ -43,6 +43,9 @@ for a, b in scene:
     for r in vs:
         if clips and r[0] < clips[-1][1]: clips[-1][1] = max(clips[-1][1], r[1])
         else: clips.append(r)
+# 영상 프레임(1/30초) 경계에 맞춰 자르기 → 소리와 입모양이 어긋나지 않게
+clips = [[round(a*30)/30, round(b*30)/30] for a, b in clips]
+clips = [c for c in clips if c[1] > c[0]]
 # 3) 편집 시간표 (잘린 쉼 안의 시각은 다음 조각 시작으로)
 offs = []; t = 0
 for a, b in clips: offs.append((a, b, t)); t += b - a
@@ -64,7 +67,7 @@ CH = ["헤어지고 1년,|남자는 다|잊었을까요?", "아닙니다.", "1�
  '"그때 내가|이래서 미안했어."', "이렇게 말하는|남자는,", "1년 동안|생각한 겁니다.", '그러니|"잘 지내?"가 오면,', "길게 답하지|마십시오.", "이 한 줄이면|됩니다.",
  '"응, 잘 지내.|무슨 일 있어?"', "그 다음 문장이,|그 사람의|진짜 대답입니다.", "안부만|돌아오면,", "더 답하지|않아도 됩니다.", "그때 얘기를|꺼내면,",
  "그때|천천히 정하십시오.", "어느 쪽이든,|정하는 건|당신입니다.", "남자들은 이 얘기|여자한테|안 해 줍니다.|그래서|제가 합니다.", "그 사람이|말 안 하는|속마음,",
- "남자 입장에서|번역해 드리겠습니다.", "팔로우해|두십시오."]
+ "남자 입장에서|번역해 드리겠습니다.", "팔로우해 두십시오."]
 assert len(CH) == len(C)
 sc_tok = {}
 for j, w in enumerate(words):
@@ -80,9 +83,13 @@ for sc, line in enumerate(CH):
         chunks.append((js[k], part, words[js[0]][3])); got += len(part.replace(' ', ''))
     assert got == cum[-1], (sc, line, [words[j][2] for j in js])
 def ts(x): return f'{int(x//3600)}:{int(x%3600//60):02d}:{x%60:05.2f}'
+def sub_start(j):
+    if words[j][4]: return next((M(a) for a, b in clips if b > words[j][0]-0.4 and a >= words[j][0]-0.4), M(words[j][0])) / SP
+    return max(0, wt[j] - 0.06)
+ST = [sub_start(c[0]) for c in chunks]; ST[0] = 0.0
 ev = []; QO = [False]
 for n, (j, txt, st) in enumerate(chunks):
-    a = max(0, wt[j] - 0.06); b = (wt[chunks[n+1][0]] - 0.06) if n+1 < len(chunks) else total
+    a = ST[n]; b = ST[n+1] if n+1 < len(chunks) else total
     if n+1 < len(chunks) and chunks[n+1][0] == j: b = a   # 같은 단어에서 두 조각이면 뒤만 보이게
     if b - a < 0.05: continue
     show = ''
@@ -113,24 +120,30 @@ ka, kb = wt[k0], wt[k1] + 0.6
 im = Image.open('/home/user/-/reels/gfx/R21_solution.png').crop((57, 1084, 1023, 1565)); im = im.resize((int(im.width*.62), int(im.height*.62)), Image.LANCZOS); im.save('kakao_v3.png')
 kx, ky = (1080 - im.width)//2, 1520
 # 조각 자르기 → 붙이기
-os.makedirs('parts3', exist_ok=True); lst = []
-print('예상 길이', round(total,1), '조각', len(clips), '자막', len(ev), flush=True)
 if os.environ.get('DRY'): raise SystemExit
+# 소리: 원본 전체를 48kHz로 풀어 놓고, 영상 프레임과 같은 경계에서 샘플 단위로 잘라 붙이기
+if not os.path.exists('a48.wav') or os.environ.get('SRC'):
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', SRC, '-vn', '-ac', '2', '-ar', '48000', '-c:a', 'pcm_s16le', 'a48.wav'], check=True)
+w48 = wave.open('a48.wav'); A48 = np.frombuffer(w48.readframes(w48.getnframes()), dtype=np.int16).reshape(-1, 2).astype(np.float32)
+pieces = []
 for i, (a, b) in enumerate(clips):
-    dd = b - a; p = f'parts3/{i:03d}.mov'
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{a:.3f}', '-i', SRC, '-t', f'{dd:.3f}', '-vf', 'scale=1080:608:flags=lanczos,setsar=1,fps=30',
-                    '-af', f'afade=t=in:d=0.02,afade=t=out:st={max(0, dd-0.03):.3f}:d=0.03', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', '-pix_fmt', 'yuv420p',
-                    '-c:a', 'pcm_s16le', '-ar', '48000', '-ac', '2', p], check=True)
-    lst.append(f"file '{os.path.basename(p)}'")
-open('parts3/list.txt', 'w').write('\n'.join(lst))
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', 'parts3/list.txt', '-c', 'copy', 'cut3.mov'], check=True)
+    nf = round((b - a) * 30)
+    s0 = round(a * 48000); n = nf * 1600
+    seg = A48[s0:s0 + n].copy()
+    if len(seg) < n: seg = np.vstack([seg, np.zeros((n - len(seg), 2), np.float32)])
+    f = min(len(seg)//2, 960); ramp = np.linspace(0, 1, f)[:, None]
+    seg[:f] *= ramp; seg[-f:] *= ramp[::-1]
+    pieces.append(seg)
+aud = np.clip(np.vstack(pieces), -32768, 32767).astype(np.int16)
+wo = wave.open('cut3.wav', 'wb'); wo.setnchannels(2); wo.setsampwidth(2); wo.setframerate(48000); wo.writeframes(aud.tobytes()); wo.close()
+SEL = '+'.join(f'between(n,{round(a*30)},{round(b*30)-1})' for a, b in clips)
 fc = [f'color=c=black:s=1080x1920:r=30:d={total:.2f}[bg]',
-      f'[0:v]setpts=PTS/{SP},tpad=stop_mode=clone:stop_duration={HOLD}[v]',
+      f"[0:v]fps=30:start_time=0,select='{SEL}',setpts=N/30/TB,scale=1080:608:flags=lanczos,setsar=1,setpts=PTS/{SP},tpad=stop_mode=clone:stop_duration={HOLD}[v]",
       '[bg][v]overlay=x=0:y=656:shortest=0[b1]',
       f"[b1][1:v]overlay=x={kx}:y={ky}:enable='between(t,{ka:.2f},{kb:.2f})'[b2]",
       f'[b2]subtitles=r21v3.ass:fontsdir={FD}[ov]',
-      f'[0:a]atempo={SP},apad=pad_dur={HOLD},loudnorm=I=-14:TP=-1.5:LRA=11[oa]']
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', 'cut3.mov', '-loop', '1', '-i', 'kakao_v3.png', '-filter_complex', ';'.join(fc), '-map', '[ov]', '-map', '[oa]', '-t', f'{total:.2f}',
+      f'[2:a]atempo={SP},apad=pad_dur={HOLD},loudnorm=I=-14:TP=-1.5:LRA=11[oa]']
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', SRC, '-loop', '1', '-i', 'kakao_v3.png', '-i', 'cut3.wav', '-filter_complex', ';'.join(fc), '-map', '[ov]', '-map', '[oa]', '-t', f'{total:.2f}',
                 '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p', '-r', '30', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-map_metadata', '-1', '-movflags', '+faststart', OUT], check=True)
 print('total', round(total, 1), 'clips', len(clips), 'chunks', len(chunks), 'kakao', round(ka, 1), round(kb, 1))
 

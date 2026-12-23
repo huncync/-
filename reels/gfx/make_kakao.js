@@ -22,9 +22,12 @@ const items = {
   R26_solution: [['me', '오늘 본 것 중에 제일 웃겼던 거,\n하나만 보여 줘.']],
   R18_him: [['him', '마음에 드는 거 나올 때까지\n찍어 줄게.\n대신 마지막엔 같이 한 장 찍자.']],
   R21_solution: [['him', '잘 지내?'], ['me', '응, 잘 지내.\n무슨 일 있어?']],
+  R31_him: [['him', '솔직히 기억이 안 나.\n그날 너는 어땠는지 얘기해 줘.']],
+  R31_her: [['her', '나 그날 진짜 좋았어.\n너도 기억해 줬으면 해서.']],
+  R15_solution: [['me', '나 오늘은\n그 사람 프로필 안 볼 거야.\n보고 싶어지면 너한테 연락할게.']],
   R18_her: [['her', '딱 다섯 장만 찍어 줘.\n대신 오빠도 한 장 찍어 줄게.']],
 };
-const FORMAL = k => /^R(18|19|21|23|26|28|29)_/.test(k);  // 12/12 R23 · R29부터 지훈님 말투(~입니다 · ~입니까)
+const FORMAL = k => /^R(15|18|19|21|23|26|28|29|31)_/.test(k);  // 12/12 R23 · R29부터 지훈님 말투(~입니다 · ~입니까)
 const only = process.argv.slice(2);
 const css = `body{margin:0;background:transparent;font-family:'Noto Sans KR',sans-serif}
 .wrap{width:1080px;height:1920px;position:relative}

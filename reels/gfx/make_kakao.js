@@ -25,9 +25,14 @@ const items = {
   R31_him: [['him', '솔직히 기억이 안 나.\n그날 너는 어땠는지 얘기해 줘.']],
   R31_her: [['her', '나 그날 진짜 좋았어.\n너도 기억해 줬으면 해서.']],
   R15_solution: [['me', '나 오늘은\n그 사람 프로필 안 볼 거야.\n보고 싶어지면 너한테 연락할게.']],
+  R22_him: [['him', '언제라고는 아직 말 못 하겠는데,\n내 그림에 너는 있어.']],
+  R22_her: [['her', '지금 대답 안 해도 돼.\n너도 나랑 그려 본 적 있는지\n궁금했어.']],
+  R35_him: [['him', '회의 들어가. 끝나면 전화할게.\n너는 뭐 해?']],
+  R35_her: [['her', '그냥 네 생각 나서 보냈어.\n바쁘면 이따 답해.']],
+  R39_solution: [['me', '나 오늘 너 보려고\n일부러 시간 비웠어.\n알아줬으면 해서.']],
   R18_her: [['her', '딱 다섯 장만 찍어 줘.\n대신 오빠도 한 장 찍어 줄게.']],
 };
-const FORMAL = k => /^R(15|18|19|21|23|26|28|29|31)_/.test(k);  // 12/12 R23 · R29부터 지훈님 말투(~입니다 · ~입니까)
+const FORMAL = k => /^R(13|15|18|19|21|22|23|26|28|29|31|35|39)_/.test(k);  // 12/12 R23 · R29부터 지훈님 말투(~입니다 · ~입니까)
 const only = process.argv.slice(2);
 const css = `body{margin:0;background:transparent;font-family:'Noto Sans KR',sans-serif}
 .wrap{width:1080px;height:1920px;position:relative}

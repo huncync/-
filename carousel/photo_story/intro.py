@@ -1,4 +1,5 @@
-# 소개 캐러셀 v2 (12/21 · 팀 검토 반영 · 8장 · 장마다 글씨체 · 글자 상자를 다르게)
+# 소개 캐러셀 v3 (12/24 · 8장에 일상 추가: 일렉트릭 바이크 · 헬스 · 9장)
+# v2 (12/21 · 팀 검토 반영 · 8장 · 장마다 글씨체 · 글자 상자를 다르게)
 # v1(10장)에서 바꾼 것: 3+5장 합침 · MBTI 뺌 · 4장 "일로 여성분들을 만났습니다" → 카톡 번역 · 번역 예시 장 추가(#64 "괜찮아") · 행동 유도는 전자책 하나
 # python3 intro.py → node render66.js cintro → ../cintro_slide_NN.png
 import os, sys, html
@@ -8,10 +9,11 @@ from hashtags import tags
 e = html.escape
 
 T = '남자가 직접 말하는 남자심리, 박지훈입니다'
-PHOTO = ['p101n', 'p96n', 'p72n', 'p82n', 'p91n', 'p61n', 'p73n', 'p101n']  # 1장 = 8장 같은 사진 (표지 · 마지막 장 얼굴)
+CROP = {8: (0.13, 0.19, 0.93, 0.94)}  # 일렉트릭 바이크 거울 셀카 · 왼쪽 간판 빼고
+PHOTO = ['p101n', 'p96n', 'p72n', 'p82n', 'p91n', 'p61n', 'p73n', 'p63n', 'p101n']  # 1장 = 9장 같은 사진 (표지 · 마지막 장 얼굴)
 
 FONTS = ('Black+Han+Sans', 'Nanum+Myeongjo:wght@400;700;800', 'Gowun+Batang:wght@400;700', 'IBM+Plex+Sans+KR:wght@400;600',
-         'Do+Hyeon', 'Nanum+Pen+Script', 'Hahmlet:wght@500;800', 'Gothic+A1:wght@400;700;900')
+         'Do+Hyeon', 'Nanum+Pen+Script', 'Hahmlet:wght@500;800', 'Gothic+A1:wght@400;700;900', 'Jua')
 CSS = '''<!doctype html><html lang="ko"><head><meta charset="utf-8">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?''' + '&'.join('family=' + f for f in FONTS) + '''&display=block">
 <style>
@@ -68,11 +70,18 @@ body { word-break:keep-all; background:#333; }
 #s7 .li { font-size:46px; font-weight:800; line-height:1.4; margin-top:24px; display:flex; gap:22px; }
 #s7 .li i { font-style:normal; color:#b8860b; }
 
-/* 8 마지막 장 · Gothic A1 · 흐린 유리 상자 + 알약 버튼 */
-#s8 .t { left:6%; right:6%; top:58%; padding:40px 44px; border-radius:30px; background:rgba(20,20,20,.42); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); border:1.5px solid rgba(255,255,255,.35); color:#fff; font-family:'Gothic A1'; }
-#s8 .a { font-size:46px; font-weight:400; line-height:1.4; } #s8 .b { font-size:60px; font-weight:900; margin-top:8px; letter-spacing:-.02em; }
-#s8 .btn { display:inline-block; margin-top:30px; background:#ffcb3d; color:#151515; font-size:36px; font-weight:700; padding:16px 34px; border-radius:999px; }
-#s8 .sig { position:absolute; right:6%; top:89%; font:700 32px 'Gothic A1'; color:#fff; letter-spacing:.04em; }
+/* 8 일상 · 주아 · 줄마다 따로 붙인 흰 라벨 스티커 */
+#s8 .t { left:7%; top:61%; font-family:'Jua'; }
+#s8 .a { font-size:42px; color:#fff; text-shadow:0 2px 10px rgba(0,0,0,.8); margin-bottom:18px; }
+#s8 .b span { display:table; background:#fff; color:#151515; font-size:60px; line-height:1.15; padding:16px 30px 14px; border-radius:14px; box-shadow:0 10px 24px rgba(0,0,0,.35); margin-bottom:16px; }
+#s8 .b span:nth-child(2) { margin-left:52px; background:#ffcb3d; }
+#s8 .c { font-size:38px; color:#fff; margin-top:26px; text-shadow:0 2px 10px rgba(0,0,0,.8); }
+
+/* 9 마지막 장 · Gothic A1 · 흐린 유리 상자 + 알약 버튼 */
+#s9 .t { left:6%; right:6%; top:58%; padding:40px 44px; border-radius:30px; background:rgba(20,20,20,.42); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); border:1.5px solid rgba(255,255,255,.35); color:#fff; font-family:'Gothic A1'; }
+#s9 .a { font-size:46px; font-weight:400; line-height:1.4; } #s9 .b { font-size:60px; font-weight:900; margin-top:8px; letter-spacing:-.02em; }
+#s9 .btn { display:inline-block; margin-top:30px; background:#ffcb3d; color:#151515; font-size:36px; font-weight:700; padding:16px 34px; border-radius:999px; }
+#s9 .sig { position:absolute; right:6%; top:89%; font:700 32px 'Gothic A1'; color:#fff; letter-spacing:.04em; }
 </style></head><body>
 '''
 
@@ -84,6 +93,7 @@ S = [
  '<div class="t"><div class="a">제가 바라는 건 하나입니다.</div><div class="b">남자와 여자가<br>서로를 이해하는 것.</div><div class="c">그래서 이 일을 시작했습니다.</div></div>',
  '<div class="hd2">예를 들면, 이런 겁니다.</div><div class="t"><div class="q">"괜찮아."</div><div class="row"><b>여자</b><span class="no">괜찮구나</span></div><div class="row"><b>남자</b>괜찮은 게 아니라,<br>말하는 법을 모르는 겁니다.</div></div>',
  '<div class="t"><div class="a">여기서 지키는 것</div><div class="li"><i>01</i><span>지어낸 사연과 숫자는<br>쓰지 않습니다.</span></div><div class="li"><i>02</i><span>남자 편만, 여자 편만<br>들지 않습니다.</span></div></div>',
+ '<div class="t"><div class="a">글을 안 쓸 때는</div><div class="b"><span>일렉트릭 바이크를 타거나,</span><span>헬스장에 있습니다.</span></div><div class="c">화면 밖에서는, 평범한 남자입니다.</div></div>',
  '<div class="t"><div class="a">남자들은 이 얘기 여자한테 안 해 줍니다.</div><div class="b">그래서 제가 대신 합니다.</div><div class="btn">📕 전자책 1·2권 무료 · 프로필 링크</div></div><div class="sig">박지훈 · 히즈모션 대표</div>',
 ]
 
@@ -101,6 +111,8 @@ CAP = f'''남자가 직접 말하는 남자심리, 박지훈입니다.
 
 여기서는 지어낸 사연과 숫자는 쓰지 않고, 남자 편만 여자 편만 들지 않습니다.
 
+글을 안 쓸 때는 일렉트릭 바이크를 타거나, 헬스장에 있습니다.
+
 📕 전자책 「남자들끼리 하는 말」 1·2권은 프로필 링크에서 무료로 받아 보십시오.
 
 남자들은 이 얘기 여자한테 안 해 줍니다. 그래서 제가 대신 합니다.
@@ -113,7 +125,9 @@ if __name__ == '__main__':
     os.makedirs('pintro', exist_ok=True)
     out = CSS; n = len(S)
     for i, (src, body) in enumerate(zip(PHOTO, S), 1):
-        im = ImageOps.fit(ImageOps.exif_transpose(Image.open(f'{src}/src_01.jpg')).convert('RGB'), (1080, 1350), Image.LANCZOS, centering=(0.5, 0.35))
+        ph = ImageOps.exif_transpose(Image.open(f'{src}/src_01.jpg')).convert('RGB')
+        if i in CROP: ph = ph.crop(tuple(round(v * s) for v, s in zip(CROP[i], ph.size * 2)))
+        im = ImageOps.fit(ph, (1080, 1350), Image.LANCZOS, centering=(0.5, 0.35))
         im.save(f'pintro/{i:02d}.jpg', quality=90)  # 다시 저장하면서 EXIF는 빠져요
         ser = '넘겨 보십시오 →' if i == 1 else '처음 오신 분께'
         out += (f'<section class="slide" id="s{i}"><img class="bg" src="pintro/{i:02d}.jpg"><div class="shade"></div>{body}'

@@ -3,7 +3,7 @@ import json, os, sys, subprocess, wave, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
 cv2.setNumThreads(1)
 FONT = os.environ.get('FONT', '/tmp/claude-0/s/882268951603/scratchpad/fonts/samanco/BinggraeSamanco%s.ttf')
-T = json.load(open('t.json')); SP = 1.1; FPS = 30; W, H = 1080, 1920; PW, PH = 1188, 668
+T = json.load(open('t.json')); SP = 1.0; FPS = 30; W, H = 1080, 1920; PW, PH = 1188, 668
 TOTAL = T['total']; NF = int(round(TOTAL*FPS)); ST = T['ST']; TX = T['TX']
 def at(x, n=0): return ST[[i for i, q in enumerate(TX) if q.startswith(x)][n]]
 P = np.memmap('plate.yuv', np.uint8, 'r').reshape(-1, PH*3//2, PW); NS = len(P)
@@ -199,7 +199,7 @@ LAB = [(sprite(n, 48), sprite(n, 50, GOLD, True)) for n, _ in CH]
 DOT = np.array(rrect(220, 141, 38, (254, 229, 0, 255)))
 ENDSWAP = {i for i, g in enumerate(G) if any(abs(h[3]-g[4]) < .01 and h[1:3] == g[1:3] for h in G)}
 def render(a, b, out):
-    p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', '30', '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-maxrate', '10M', '-bufsize', '20M',
+    p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', '30', '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-maxrate', '14M', '-bufsize', '28M',
         '-pix_fmt', 'yuv420p', '-threads', '1', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', out], stdin=subprocess.PIPE)
     for k in range(a, b): p.stdin.write(frame(k).tobytes())
     p.stdin.close(); assert p.wait() == 0

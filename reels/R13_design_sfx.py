@@ -32,6 +32,6 @@ for j,g in enumerate(D.G):
         if s<D.f1+.15: add(s,ding(),.05)
     elif swap or s in (D.at('할 문장이'),D.at('"내가 좀 심했어"'),D.at('이제 그만')): add(s,ding(),.055)
     else: add(s,pop(430 if s<D.CH[4][1] else 620),.085)
-v=subprocess.run(['ffmpeg','-v','error','-f','f32le','-ar','48000','-ac','2','-i','voice.f32','-af','atempo=1.1,apad=pad_dur=1.5,loudnorm=I=-14.5:TP=-2:LRA=11,aresample=48000','-ac','2','-f','f32le','-'],capture_output=True,check=True).stdout
+v=subprocess.run(['ffmpeg','-v','error','-f','f32le','-ar','48000','-ac','2','-i','voice.f32','-af','apad=pad_dur=1.5,loudnorm=I=-14.5:TP=-2:LRA=11,aresample=48000','-ac','2','-f','f32le','-'],capture_output=True,check=True).stdout
 v=np.frombuffer(v,np.float32).reshape(-1,2); n=int(D.TOTAL*R); o=np.zeros((n,2),np.float32); o[:min(n,len(v))]=v[:n]; m*=.75; o+=m[:n,None]; np.clip(m,-1,1,out=m)
 o.tofile('mix.f32'); (m[:n]).tofile('sfx.f32'); print('voice s',len(v)/R,'peak',np.abs(o).max())

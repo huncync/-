@@ -16,7 +16,7 @@ C=[('a',2.44,3.36,[('싸운 다음 날,',0)]),('a',4.04,4.66,[('남자는',0)]),
 for i in (6,11,17,25,31,41): C[i]=(C[i][0],C[i][1],C[i][2]+.14,C[i][3])
 # R13 자르기: 말 구간만 이어 붙인 소리(voice.f32)와 영상(plate.yuv), 자막 시간(t.json)
 import json,subprocess,numpy as np
-SP=1.1; HOLD=1.4; clips=[]; words=[]; t=0; CLT=[]
+SP=1.0; HOLD=1.4; clips=[]; words=[]; t=0; CLT=[]
 for v,a,b,ch in C:
     a=round(a*30)/30; b=round(b*30)/30; clips.append((v,a,b)); CLT.append(t/SP)
     for tx,s in ch: words.append([max(0,(t+(s-a if s else 0))/SP-(.06 if s else .02)),tx])

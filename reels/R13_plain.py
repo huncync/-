@@ -3,7 +3,7 @@ import json,os,subprocess
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 FONT=os.environ.get('FONT','/tmp/claude-0/s/882268951603/scratchpad/fonts/samanco/BinggraeSamanco.ttf')
 T=json.load(open('t.json')); NF=round(T['total']*30); W,H=1080,1920; BY,BH=640,608; YEL=(255,214,64)
-TITLE=[('싸운 다음 날,',(255,255,255)),('“밥 먹었어?”',YEL)]
+TITLE=[('싸운 다음 날,',(255,255,255)),('“밥 먹었어?”',(255,255,255))]
 F=lambda s:ImageFont.truetype(FONT,int(s))
 def line(im,txt,y,size,col,mx=1000):
     s=size

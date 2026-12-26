@@ -1,0 +1,106 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- 1:1 분석 맛보기 카드 · 1080×1350 · cards.html?c=a|b|s|price · node render.js -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@700;900&display=block">
+<style>
+:root{--bg:#faf7f2;--ink:#1d1b19;--red:#8f2d2d;--red2:#f3e7e4;--line:#e3dbcf;--mute:#7b736a;--card:#fff}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1350px;overflow:hidden;background:var(--bg);font-family:'Noto Sans KR',sans-serif;color:var(--ink);word-break:keep-all}
+.pg{position:absolute;inset:0;padding:74px 80px 0}
+.eb{font:700 26px 'Noto Sans KR';letter-spacing:.22em;color:var(--red)}
+.hd{display:flex;align-items:center;gap:20px;margin-top:22px}
+.cd{width:68px;height:68px;border-radius:12px;background:var(--red);color:#fff;font:900 40px 'Noto Serif KR';display:grid;place-items:center;flex:none}
+.nm{font:900 50px 'Noto Serif KR';letter-spacing:-.03em;line-height:1.2}
+.pr{margin-left:auto;font:900 48px 'Noto Serif KR';letter-spacing:-.02em;white-space:nowrap}
+.pr small{font:700 28px 'Noto Sans KR'}
+.sub{font-size:32px;color:var(--mute);margin-top:16px}
+.rule{height:3px;background:var(--ink);margin:30px 0 0}
+.ex{display:inline-block;font:700 24px 'Noto Sans KR';color:var(--red);border:2px solid var(--red);border-radius:999px;padding:6px 18px;letter-spacing:.06em}
+.sit{margin-top:26px;font-size:32px;line-height:1.5;color:#3d3833}
+.sit b{color:var(--ink)}
+.blk{margin-top:26px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:26px 30px}
+.blk h4{font:700 26px 'Noto Sans KR';letter-spacing:.14em;color:var(--red);margin-bottom:10px}
+.blk p{font-size:34px;line-height:1.5}
+.blk p+p{margin-top:8px}
+.q{font-weight:700}
+.gauge{display:flex;gap:10px;margin-top:6px}
+.gauge span{flex:1;text-align:center;font-size:30px;font-weight:700;padding:14px 0;border-radius:12px;border:2px solid var(--line);color:var(--mute)}
+.gauge.v{flex-direction:column;gap:8px}.gauge.v span{padding:7px 0;font-size:28px}
+.gauge span.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.no{display:block;font-size:34px;line-height:1.45;color:#8a8178;text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:3px}
+.yes{display:inline-block;margin-top:14px;font-size:35px;font-weight:700;line-height:1.45;background:var(--ink);color:#fbf7f0;border-radius:30px 30px 8px 30px;padding:18px 28px}
+.tg{display:inline-block;font:700 26px 'Noto Sans KR';margin-right:10px;color:var(--red)}
+.ft{position:absolute;left:80px;right:80px;bottom:58px;border-top:2px solid var(--line);padding-top:24px;font-size:28px;line-height:1.55;color:#4a443e}
+.ft b{color:var(--ink)}
+.wk{margin-top:24px;border-left:3px solid var(--red);padding-left:26px;display:grid;gap:16px}
+.wk div{display:flex;gap:20px}
+.wk em{font-style:normal;font:900 30px 'Noto Serif KR';color:var(--red);width:90px;flex:none;padding-top:2px}
+.wk p{font-size:30px;line-height:1.45;color:#4a443e}
+.wk p b{font-size:33px;color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.two .blk{margin-top:0}
+/* 가격 한 장 */
+.big{font:900 76px 'Noto Serif KR';letter-spacing:-.04em;line-height:1.18;margin-top:24px}
+.row{display:flex;align-items:center;gap:24px;padding:19px 0;border-bottom:2px solid var(--line)}
+.row .cd{width:76px;height:76px;font-size:44px}
+.row .w{flex:1}
+.row .w b{display:block;font:900 44px 'Noto Serif KR';letter-spacing:-.03em}
+.row .w span{display:block;font-size:30px;color:#4a443e;margin-top:6px;line-height:1.45}
+.row .p{font:900 50px 'Noto Serif KR';white-space:nowrap}
+.row .p small{font:700 28px 'Noto Sans KR'}
+.lad{display:flex;align-items:center;gap:10px;margin-top:26px;font-size:28px;font-weight:700;flex-wrap:wrap}
+.lad span{background:var(--red2);color:var(--red);border-radius:12px;padding:10px 16px}
+.lad i{font-style:normal;color:var(--mute)}
+.ladn{font-size:27px;color:#4a443e;margin-top:12px;line-height:1.55}
+</style></head><body><div class="pg" id="pg"></div>
+<script>
+const P={
+a:`<div class="eb">남자들끼리 하는 말 · 1:1 남자 심리 분석</div>
+<div class="hd"><div class="cd">A</div><div class="nm">남자 심리 분석</div><div class="pr">49,000<small>원</small></div></div>
+<div class="sub">그가 왜 그러는지, 지금 마음이 어디쯤인지</div><div class="rule"></div>
+<div style="margin-top:28px"><span class="ex">리포트 맛보기 · 예시</span></div>
+<div class="sit"><b>이런 상황이면</b> · 만난 지 6개월. 요즘 답장이 하루 두세 번, "요즘 좀 바빠"만 반복해요.</div>
+<div class="blk"><h4>그의 말 번역</h4><p class="q">"요즘 좀 바빠"</p><p>→ 식었다기보다, 연락까지 챙길 여유가 없다는 말에 가까워요. <b>주말 약속은 먼저 잡는지</b>가 진짜 신호예요.</p></div>
+<div class="two" style="margin-top:22px"><div class="blk"><h4>지금 마음 단계</h4><div class="gauge v"><span class="on">지친 중</span><span>흔들리는 중</span><span>정리하는 중</span></div></div>
+<div class="blk"><h4>지금 하지 않을 말</h4><p style="font-size:31px">"나 중요하긴 해?"<br>→ 평가받는다고 느껴서, 대답 대신 거리를 둬요.</p></div></div>
+<div class="ft"><b>받는 것</b> · 관상으로 본 성향 · 그의 말 번역 · 마음 단계 · 갈등이 반복되는 이유 · 질문 5개 답<br><b>72시간 안에 서면으로</b> · 추가 질문 1회 · 실제 사연이 아닌 예시예요</div>`,
+b:`<div class="eb">남자들끼리 하는 말 · 1:1 남자 심리 분석</div>
+<div class="hd"><div class="cd">B</div><div class="nm">분석 + 보낼 말 대본</div><div class="pr">99,000<small>원</small></div></div>
+<div class="sub">"그래서 뭐라고 보내야 해?"까지</div><div class="rule"></div>
+<div style="margin-top:28px"><span class="ex">대본 맛보기 · 예시</span></div>
+<div class="sit"><b>이런 상황이면</b> · 싸우고 3일째, 서로 연락이 없어요.</div>
+<div class="blk"><h4>첫 연락</h4><span class="no">"우리 얘기 좀 해. 언제까지 이럴 건데?"</span><span class="yes">"그날 내가 좀 날카로웠던 것 같아.<br>생각나서 연락했어. 편할 때 답해줘."</span><p style="margin-top:14px;font-size:30px;color:#4a443e">따지는 말엔 숨고, 문을 열어 둔 말엔 돌아와요.</p></div>
+<div class="blk"><h4>그가 이렇게 답하면, 다음 한 줄</h4><p><span class="tg">"나도 미안"</span>→ "고마워. 이번 주에 얼굴 보고 얘기할까?"</p><p><span class="tg">읽고 답 없음</span>→ 사흘은 그대로 두고, 짧은 안부 한 줄만</p></div>
+<div class="ft"><b>받는 것</b> · A 전부 + 대본 4종(첫 연락 · 답장 왔을 때 · 만났을 때 · 반응 없을 때)<br><b>7일 안 피드백 2회</b> · 실제 사연이 아닌 예시예요</div>`,
+s:`<div class="eb">남자들끼리 하는 말 · 1:1 남자 심리 분석</div>
+<div class="hd"><div class="cd">S</div><div class="nm">보내기 전 한 줄 첨삭</div><div class="pr">20,000<small>원</small></div></div>
+<div class="sub">분석까지는 아직, 이 카톡 하나만 확인받고 싶을 때</div><div class="rule"></div>
+<div style="margin-top:28px"><span class="ex">첨삭 맛보기 · 예시</span></div>
+<div class="blk"><h4>보내려던 말 → 고친 말</h4><span class="no">"솔직하게 말해. 너 나 아직 좋아해?"</span><span class="yes">"요즘 네 생각이 자주 나.<br>부담 갖지 말고, 편할 때 밥 한번 먹자."</span></div>
+<div class="two" style="margin-top:22px"><div class="blk"><h4>바꾼 이유</h4><p style="font-size:31px">대답을 요구하는 질문은 남자를 멈추게 해요. 마음은 내 쪽만 말하고, 대답은 열어 둬요.</p></div><div class="blk"><h4>보낼 때 · 다음 한 줄</h4><p style="font-size:31px">그가 여유 있는 시간에.<br>답이 오면 "고마워, 그날 보자"까지만.</p></div></div>
+<div class="ft"><b>받는 것</b> · 고친 문장 · 바꾼 이유 · 보낼 때 · 다음 한 줄 · <b>이틀 안에</b><br><b>7일 안에 A · B를 신청하시면 2만 원을 빼드려요</b> · 실제 사연이 아닌 예시예요</div>`,
+c:`<div class="eb">남자들끼리 하는 말 · 1:1 남자 심리 분석</div>
+<div class="hd"><div class="cd">C</div><div class="nm">재회 · 관계 회복 4주</div><div class="pr">390,000<small>원</small></div></div>
+<div class="sub">혼자 버티지 않고, 4주를 같이 가고 싶을 때 · 한 달 3명까지</div><div class="rule"></div>
+<div style="margin-top:28px"><span class="ex">4주 진행 맛보기 · 예시</span></div>
+<div class="sit"><b>이런 상황이면</b> · 헤어진 지 3주. 마지막 말은 "우리 시간을 좀 갖자"였어요.</div>
+<div class="wk">
+<div><em>1주</em><p><b>B 전부 + 연락 타이밍 설계</b><br>지금은 기다릴 때 · 첫 연락은 언제, 어떤 한 줄로</p></div>
+<div><em>2주</em><p><b>그의 반응 점검 → 다음 대본</b><br>답이 오면 이어갈 말 · 없으면 멈출 때</p></div>
+<div><em>3주</em><p><b>만남 · 통화 준비</b><br>꺼낼 말과 피할 말, 헤어진 이유를 다시 꺼내지 않는 법</p></div>
+<div><em>4주 뒤</em><p><b>정리 리포트</b><br>무엇이 바뀌었고, 다음은 무엇인지</p></div>
+</div>
+<div class="blk" style="padding:20px 28px"><p style="font-size:31px">4주 동안 <b>보내기 전 카톡 첨삭 주 3건</b> · 매주 1회 점검</p></div>
+<div class="ft"><b>재회를 장담하지는 않아요.</b> 그의 선택은 그에게 달려 있어서, 제가 드리는 건 가능성을 높이는 순서와 말이에요.<br>A · B를 받고 30일 안에 C로 바꾸시면 낸 금액을 빼드려요 · 실제 사연이 아닌 예시예요</div>`,
+price:`<div class="eb">남자들끼리 하는 말 · 1:1 남자 심리 분석</div>
+<div class="big">그 사람 마음,<br>남자 입장에서 읽어드려요</div>
+<div style="margin-top:34px;border-top:3px solid var(--ink)">
+<div class="row"><div class="cd">S</div><div class="w"><b>보내기 전 한 줄 첨삭</b><span>보낼 카톡 1개를 고쳐드려요 · 이틀 안</span></div><div class="p">2만<small>원</small></div></div>
+<div class="row"><div class="cd">A</div><div class="w"><b>남자 심리 분석</b><span>그가 왜 그러는지 · 마음 단계 · 질문 5개 · 72시간 안</span></div><div class="p">4.9만<small>원</small></div></div>
+<div class="row"><div class="cd">B</div><div class="w"><b>분석 + 보낼 말 대본</b><span>A 전부 + 대본 4종 · 7일 안 피드백 2회</span></div><div class="p">9.9만<small>원</small></div></div>
+<div class="row"><div class="cd">C</div><div class="w"><b>재회 · 관계 회복 4주</b><span>B 전부 + 주 1회 점검 · 카톡 첨삭 주 3건 · 한 달 3명</span></div><div class="p">39만<small>원</small></div></div></div>
+<div class="lad"><span>S</span><i>→ 2만 빼고</i><span>A</span><i>→ 차액만</i><span>B</span><i>→ 낸 금액 빼고</i><span>C</span></div>
+<div class="ladn">가볍게 시작하고 필요할 때 올리세요 · A·B는 7일 안, C는 30일 안</div>
+<div class="ft"><b>신청</b> · 채팅에 지금 상황을 한 줄 남겨주세요. 맞는 걸 골라드려요.<br>계좌이체 · 히즈모션(개인사업자) · 만 19세 이상</div>`};
+const c=new URLSearchParams(location.search).get('c')||'a';document.getElementById('pg').innerHTML=P[c];
+window.addEventListener('load',async()=>{await document.fonts.ready;window.READY=true;});
+</script></body></html>

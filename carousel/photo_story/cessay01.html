@@ -1,0 +1,40 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=block">
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { word-break:keep-all; background:#333; font-family:'Noto Sans KR',sans-serif; }
+  .slide { width:1080px; height:1350px; position:relative; overflow:hidden; margin-bottom:20px; background:#1a1917; }
+  /* 사진은 채도 · 밝기를 눌러 배경으로 물러나게, 상자는 진한 색으로 앞으로 (10/29 시선 점검) */
+  .slide img.bg { position:absolute; filter:saturate(.5) brightness(.82) contrast(.95); }
+  .slide.vid { background:transparent; }
+  .tint { position:absolute; inset:0; }
+  .tint:after { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.07), transparent 60%); }
+  .bx { position:absolute; max-width:84%; font-size:46px; line-height:1.38; font-weight:500; padding:16px 28px; letter-spacing:-0.01em; }
+  .bx.w { background:#fff; color:#151515; border:2px solid #151515; }
+  .bx.k { background:#111; color:#f2f2f2; font-size:38px; }
+  .bx.g { background:#ffcb3d; color:#151515; font-weight:700; }
+  .bx.q { background:#f4f1ea; color:#151515; border-left:10px solid #f0c674; font-weight:700; }
+  .bx.W { background:#fff; color:#151515; border:2px solid #151515; font-size:62px; font-weight:700; }
+  /* 12/1 점검: 마지막 장 맨 위 "보낼 사람" 한 줄 (공유율 0.15% → 0.4% 목표) */
+  .bx.S { background:#fff; color:#151515; font-size:44px; font-weight:900; border-radius:999px; padding:14px 34px; border:4px solid #ffcb3d; box-shadow:0 6px 18px rgba(0,0,0,.35); }
+  .bx.G { background:#ffcb3d; color:#151515; font-size:76px; font-weight:900; letter-spacing:-0.03em; line-height:1.25; }
+  .num { position:absolute; right:40px; top:40px; font-size:28px; color:#fff; background:rgba(0,0,0,.45); border-radius:999px; padding:6px 18px; }
+  .hd { position:absolute; left:40px; bottom:36px; font-size:28px; color:rgba(255,255,255,.75); text-shadow:0 1px 6px rgba(0,0,0,.6); }
+  .ser { position:absolute; right:40px; bottom:36px; font-size:30px; color:rgba(255,255,255,.8); letter-spacing:.03em; text-shadow:0 1px 6px rgba(0,0,0,.6); }
+  .phd { position:absolute; left:0; right:0; bottom:130px; text-align:center; font-size:34px; color:#8a8378; }
+  .phd b { display:block; font-size:30px; color:#6d675e; letter-spacing:.1em; margin-bottom:8px; }
+  .shade { position:absolute; left:0; right:0; bottom:0; height:60%; background:linear-gradient(transparent, rgba(0,0,0,.55)); }
+.bx.g,.bx.G{background:#ff8a7a}.bx.q{border-left-color:#ff8a7a}.bx.S{border-color:#ff8a7a}.slide.pt .bx.G{background:#151515;color:#ffcb3d;border:3px solid #ffcb3d}.slide.pt .bx.g{background:#151515;color:#ffcb3d}.slide.pt .bx.W,.slide.pt .bx.w{background:#ffcb3d;border-color:#ffcb3d}</style></head><body>
+<section class="slide" id="s1"><img class="bg" src="pessay01/01.jpg" style="inset:0;width:100%;height:100%;object-fit:cover"><div class="shade"></div><div class="bx W" style="top:60%;left:6%;">헤어진 남자가 가장 후회하는 것,</div><div class="bx G" style="top:68%;left:6%;">제 얘기부터 하겠습니다.</div><div class="num">1/12</div><div class="hd">@mszexc</div><div class="ser">넘겨 보십시오 →</div></section>
+<section class="slide" id="s2"><img class="bg" src="pessay01/02.jpg" style="inset:0;width:100%;height:100%;object-fit:cover"><div class="shade"></div><div class="bx w" style="top:56%;left:6%;">수년을 만난 여자가 있었습니다.</div><div class="bx w" style="top:64%;right:6%;">바쁘다는 이유로, 연락도 시간도 줄였습니다.</div><div class="bx k" style="top:75%;left:6%;">(그녀는 늘 곁에 있을 줄 알았습니다.)</div><div class="num">2/12</div><div class="hd">@mszexc</div><div class="ser">에세이 · 저도 그랬습니다</div></section>
+<section class="slide" id="s3"><img class="bg" src="pessay01/03.jpg" style="inset:0;width:100%;height:100%;object-fit:cover"><div class="shade"></div><div class="bx w" style="top:56%;left:6%;">그녀는 서운하다고 말했습니다.</div><div class="bx w" style="top:64%;right:6%;">저는 그 말을 알아듣지 못했습니다.</div><div class="bx k" style="top:74%;left:6%;">(제가 맞다고 생각했으니까요.)</div><div class="num">3/12</div><div class="hd">@mszexc</div><div class="ser">에세이 · 저도 그랬습니다</div></section>
+<section class="slide" id="s4"><img class="bg" src="pessay01/04.jpg" style="inset:0;width:100%;height:100%;object-fit:cover"><div class="shade"></div><div class="bx w" style="top:58%;left:6%;">그리고 헤어지던 날,</div><div class="bx g" style="top:67%;right:6%;">자존심 때문에 잡지 못했습니다.</div><div class="num">4/12</div><div class="hd">@mszexc</div><div class="ser">에세이 · 저도 그랬습니다</div></section>
+<section class="slide" id="s5"><img class="bg" src="pessay01/05.jpg" style="inset:0;width:100%;height:100%;object-fit:cover"><div class="shade"></div><div class="bx w" style="top:58%;left:6%;">그런데 남자는,</div><div class="bx k" style="top:68%;right:6%;">(헤어진 그날이 아니라, 한참 뒤에 무너집니다.)</div><div class="num">5/12</div><div class="hd">@mszexc</div><div class="ser">에세이 · 저도 그랬습니다</div></section>
+<section class="slide" id="s6"><img class="bg" src="pessay01/06.jpg" style="inset:0;width:100%;height:100%;object-fit:cover"><div class="shade"></div><div class="bx g" style="top:56%;left:6%;">자존심이 먼저 오고, 후회는 나중에 옵니다.</div><div class="bx w" style="top:66%;right:6%;">그때 못 잡은 남자가, 뒤늦게 매달립니다.</div><div class="num">6/12</div><div class="hd">@mszexc</div><div class="ser">에세이 · 저도 그랬습니다</div></section>
+<section class="slide" id="s7"><img class="bg" src="pessay01/07.jpg" style="inset:0;width:100%;height:100%;object-fit:cover"><div class="shade"></div><div class="bx w" style="top:58%;left:6%;">저도 그랬습니다.</div><div class="bx w" style="top:66%;right:6%;">시간이 해결해 줄 줄 알았고,</div><div class="bx k" style="top:76%;left:6%;">(말하면 더 멀어질까 봐, 서운한 것도 삼켰습니다.)</div><div class="num">7/12</div><div class="hd">@mszexc</div><div class="ser">에세이 · 저도 그랬습니다</div></section>
+<section class="slide" id="s8"><img class="bg" src="pessay01/08.jpg" style="inset:0;width:100%;height:100%;object-fit:cover"><div class="shade"></div><div class="bx w" style="top:58%;left:6%;">그때 알았습니다.</div><div class="bx g" style="top:67%;right:6%;">그녀는 계속 말하고 있었습니다.</div><div class="bx k" style="top:77%;left:6%;">(제가 못 알아들었을 뿐입니다.)</div><div class="num">8/12</div><div class="hd">@mszexc</div><div class="ser">에세이 · 저도 그랬습니다</div></section>
+<section class="slide" id="s9"><img class="bg" src="pessay01/09.jpg" style="inset:0;width:100%;height:100%;object-fit:cover"><div class="shade"></div><div class="bx w" style="top:56%;left:6%;">그래서 지금은</div><div class="bx w" style="top:64%;right:6%;">바빠도 짧게 연락하고,</div><div class="bx w" style="top:72%;left:6%;">고마운 건 말로 합니다.</div><div class="bx k" style="top:81%;right:6%;">(말보다 속뜻을 먼저 봅니다.)</div><div class="num">9/12</div><div class="hd">@mszexc</div><div class="ser">에세이 · 저도 그랬습니다</div></section>
+<section class="slide" id="s10"><img class="bg" src="pessay01/10.jpg" style="inset:0;width:100%;height:100%;object-fit:cover"><div class="shade"></div><div class="bx w" style="top:58%;left:6%;">그러니 그가 아직 곁에 있다면,</div><div class="bx q" style="top:67%;right:6%;">&quot;나 요즘 좀 서운해. 오늘 10분만 얘기하자.&quot;</div><div class="bx k" style="top:78%;left:6%;">(남자는 돌려 말하면 못 알아듣습니다. 저처럼요.)</div><div class="num">10/12</div><div class="hd">@mszexc</div><div class="ser">에세이 · 저도 그랬습니다</div></section>
+<section class="slide pt" id="s11"><img class="bg" src="pessay01/11.jpg" style="inset:0;width:100%;height:100%;object-fit:cover"><div class="shade"></div><div class="bx w" style="top:60%;left:6%;">남자는 잃고 나서야 압니다.</div><div class="bx g" style="top:69%;right:6%;">그녀가 이미 다 말하고 있었다는 걸.</div><div class="num">11/12</div><div class="hd">@mszexc</div><div class="ser">에세이 · 저도 그랬습니다</div></section>
+<section class="slide" id="s12"><img class="bg" src="pessay01/12.jpg" style="inset:0;width:100%;height:100%;object-fit:cover"><div class="shade"></div><div class="bx w" style="top:58%;left:6%;">후회는 늘 늦게 옵니다.</div><div class="bx g" style="top:67%;right:6%;">그래서 저는, 남자의 말을 번역합니다.</div><div class="bx k" style="top:76%;right:6%;">박지훈</div><div class="bx k" style="top:82%;right:6%;">남자가 하는 말의 뜻은 전자책 1·2권에 · 프로필 링크에서 무료로 받아 보십시오</div><div class="num">12/12</div><div class="hd">@mszexc</div><div class="ser">에세이 · 저도 그랬습니다</div></section>
+</body></html>

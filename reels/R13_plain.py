@@ -3,7 +3,7 @@ import json,os,subprocess
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 FONT=os.environ.get('FONT','/tmp/claude-0/s/882268951603/scratchpad/fonts/samanco/BinggraeSamanco.ttf')
 T=json.load(open('t.json')); NF=round(T['total']*30); W,H=1080,1920; BY,BH=640,608; YEL=(255,214,64)
-TITLE=[('싸운 다음 날,',(255,255,255)),('“밥 먹었어?”',(255,255,255))]
+TITLE=[('싸운 다음 날,',(255,255,255)),('남자가 하는 말, 진짜 뜻',(255,255,255))]
 F=lambda s:ImageFont.truetype(FONT,int(s))
 def line(im,txt,y,size,col,mx=1000):
     s=size
@@ -11,7 +11,7 @@ def line(im,txt,y,size,col,mx=1000):
     d=ImageDraw.Draw(im); d.text((W//2,y),txt,font=F(s),fill=col+(255,),anchor='mm'); return s
 def base():
     im=Image.new('RGBA',(W,H),(0,0,0,0)); s=min(line(Image.new('RGBA',(W,H)),t,0,160,c) for t,c in TITLE)
-    for (t,c),y in zip(TITLE,(372,372+int(s*1.13))): line(im,t,y,s,c)
+    for (t,c),y in zip(TITLE,(396,396+int(s*1.2))): line(im,t,y,s,c)
     return im
 B=base(); q=False; L=[]; fr=[round(s*30) for s in T['ST']]+[NF]
 for i,x in enumerate(T['TX']):

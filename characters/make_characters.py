@@ -7,9 +7,7 @@ from mathutils import Vector
 from skimage.measure import marching_cubes
 from scipy.spatial import cKDTree
 
-SHOT, OUT = sys.argv[1], sys.argv[2]
-W = int(sys.argv[3]) if len(sys.argv) > 3 else 540
-SPP = int(sys.argv[4]) if len(sys.argv) > 4 else 48
+LIDS = []  # 애니메이션용: (오브젝트, 눈 중심, 위쪽 방향)
 rng = np.random.default_rng(7)
 C = lambda h: np.array([((int(h[i:i+2], 16)/255+.055)/1.055)**2.4 for i in (0, 2, 4)])
 V = lambda *a: np.array(a, float)
@@ -154,19 +152,23 @@ def eye(f, x, z, r, parent, lid=0, lidcol=None, tilt=0, look=(0, 0)):
     ball(c, (r, r, r*1.06), EYE, parent)
     for dx, dz, k in ((-.34, .42, .2), (.3, -.32, .09)):
         d = V(dx+nr[0]*.8+look[0], -.86, dz+look[1]); d /= np.linalg.norm(d); ball(c+d*r*.97, (r*k,)*3, GLINT, parent, seg=20)
-    if lid:  # 졸린 눈꺼풀: 눈보다 살짝 큰 껍질의 윗부분만 사용
-        up = rot(0, tilt*np.sign(x), 0) @ V(0, .28, 1); up /= np.linalg.norm(up)
-        u = rng.normal(size=(60000, 3)); u /= np.linalg.norm(u, axis=1, keepdims=True)
-        u = u[(u @ up > lid) & (u[:, 1] < .35)]
-        fur(c+u*r*1.1, u, np.tile(lidcol, (len(u), 1)), np.full(len(u), .026), HAIR, parent, droop=.7, clump=.2)
-        R1 = Vector((0, 0, 1)).rotation_difference(Vector(up)); th = np.linspace(0, math.acos(lid), 14); ph = np.linspace(0, 2*np.pi, 48, False)
-        T, H = np.meshgrid(th, ph, indexing='ij')
-        P = np.stack([np.sin(T)*np.cos(H), np.sin(T)*np.sin(H), np.cos(T)], -1).reshape(-1, 3) @ np.array(R1.to_matrix()).T
-        F = [(i*48+j, (i+1)*48+j, (i+1)*48+(j+1) % 48, i*48+(j+1) % 48) for i in range(13) for j in range(48)]
-        mesh('lid', c+P*r*1.1, F, SKIN, parent, np.tile(lidcol*.8, (len(P), 1)))
-        rim = P[-48:]; rim = rim[rim[:, 1] < .2]; rim = rim[np.argsort(rim[:, 0])]
-        tube(c+rim*r*1.12, .011, MOUTH, parent)
+    if lid: eyelid(c, r, x, parent, lid, lidcol, tilt)
     return c
+
+def eyelid(c, r, x, parent, lid, lidcol, tilt=0):
+    """졸린 눈꺼풀: 눈보다 살짝 큰 껍질의 윗부분만 사용"""
+    up = rot(0, tilt*np.sign(x), 0) @ V(0, .28, 1); up /= np.linalg.norm(up)
+    u = rng.normal(size=(60000, 3)); u /= np.linalg.norm(u, axis=1, keepdims=True)
+    u = u[(u @ up > lid) & (u[:, 1] < .35)]
+    o = [fur(c+u*r*1.1, u, np.tile(lidcol, (len(u), 1)), np.full(len(u), .026), HAIR, parent, droop=.7, clump=.2)]
+    R1 = Vector((0, 0, 1)).rotation_difference(Vector(up)); th = np.linspace(0, math.acos(lid), 14); ph = np.linspace(0, 2*np.pi, 48, False)
+    T, H = np.meshgrid(th, ph, indexing='ij')
+    P = np.stack([np.sin(T)*np.cos(H), np.sin(T)*np.sin(H), np.cos(T)], -1).reshape(-1, 3) @ np.array(R1.to_matrix()).T
+    F = [(i*48+j, (i+1)*48+j, (i+1)*48+(j+1) % 48, i*48+(j+1) % 48) for i in range(13) for j in range(48)]
+    o.append(mesh('lid', c+P*r*1.1, F, SKIN, parent, np.tile(lidcol*.8, (len(P), 1))))
+    rim = P[-48:]; rim = rim[rim[:, 1] < .2]; rim = rim[np.argsort(rim[:, 0])]
+    o.append(tube(c+rim*r*1.12, .011, MOUTH, parent))
+    LIDS.extend((q, c, up) for q in o)
 
 def front_curve(f, pts, r, m, parent, off=.012):
     p = cast(f, [[x, -3, z] for x, z in pts], [0, 1, 0]); tube(p+grad(f, p)*off, r, m, parent)
@@ -256,7 +258,7 @@ def hamster():
         L *= np.clip((ec-.06)/.18, .3, 1)
         return c, L
     f = character(parts, style, 380000, ((-1, -1, -.1), (1, .8, 2)), root)
-    for s in (1, -1): eye(f, s*.255, 1.17, .118, root)
+    root['eyes'] = [float(v) for s in (1, -1) for v in eye(f, s*.255, 1.17, .118, root)]
     s = cast(f, [[0, -3, 1.065]], [0, 1, 0])[0]
     ball(s+V(0, -.012, 0), (.043, .035, .03), mat('nose2', C('ee7f7c'), .3, coat=.5, sss=.3), root)
     front_curve(f, [(0, 1.035), (0, 1.015), (0, .995)], .008, MOUTH, root, .03)
@@ -268,7 +270,7 @@ def hamster():
     idx = lambda i, j: (i % 40)*30+j
     Fs = [(idx(i, j), idx(i+1, j), idx(i+1, j+1), idx(i, j+1)) for i in range(40) for j in range(29)]
     mesh('seed', P.reshape(-1, 3)+c, Fs, sd, root)
-    for k in (24, 27, 30, 33, 36): tube(P[k, 3:27]*V(1.02, 1.06, 1)+c, .0065, st, root)
+    for k in (24, 27, 30, 33, 36): tube(P[k, 3:27]*V(1.02, 1.06, 1)+c, .0065, st, root).name = f'seedline{k}'
     # 귀 옆 해바라기 핀
     hf = build(head); d = V(.56, -.62, .72); d /= np.linalg.norm(d); o = cast(hf, [V(0, 0, 1.13)+d*2], -d)[0]+d*.1
     Q = np.array(Vector((0, 0, 1)).rotation_difference(Vector(d)).to_matrix())
@@ -318,25 +320,31 @@ def light(kind, loc, tgt, e, col, size=1):
     o = bpy.data.objects.new('L', l); S.collection.objects.link(o); o.location = loc
     o.rotation_euler = (Vector(tgt)-Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
 
-room()
-if SHOT != 'hamster': b = bear(); b.location = (0, 0, .05)
-if SHOT != 'bear': h = hamster(); h.location = (0, 0, .05)
-if SHOT == 'duo':
-    b.location = (-.6, .12, .05); b.rotation_euler = (0, math.radians(3), math.radians(10))
-    h.location = (.72, -.12, .05); h.rotation_euler = (0, math.radians(-3), math.radians(-12))
-z = {'bear': 1.2, 'hamster': .95, 'duo': 1.2}[SHOT]; D = {'bear': 7.4, 'hamster': 6.1, 'duo': 7.7}[SHOT]
-light('AREA', (-3.4, -3.6, 4.2), (0, 0, 1), 330, (1, .85, .68), 2.2)
-light('AREA', (3.8, -3.2, 2.2), (0, 0, 1), 150, (1, .9, .82), 3)
-light('AREA', (2.6, 2.8, 3.8), (0, 0, 1.2), 190, (.55, .7, 1), 1.4)
-light('AREA', (-2.6, 2.4, 2.6), (0, 0, 1.4), 170, (1, .62, .3), .9)
-w = bpy.data.worlds.new('w'); S.world = w; w.use_nodes = True
-w.node_tree.nodes['Background'].inputs[0].default_value = (.32, .26, .24, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .35
-cam = bpy.data.cameras.new('c'); co = bpy.data.objects.new('c', cam); S.collection.objects.link(co); S.camera = co
-co.location = (0, -D, z+.75); co.rotation_euler = (Vector((0, 0, z+.18))-co.location).to_track_quat('-Z', 'Y').to_euler()
-cam.sensor_fit = 'HORIZONTAL'; cam.lens = 85; cam.dof.use_dof = True; cam.dof.focus_distance = D-.55; cam.dof.aperture_fstop = .16*4
-S.render.engine = 'CYCLES'; S.cycles.device = 'CPU'; S.cycles.samples = SPP; S.cycles.use_denoising = True
-S.cycles.max_bounces = 18; S.cycles.transmission_bounces = 16; S.cycles.glossy_bounces = 16; S.cycles.sample_clamp_indirect = 4
-S.render.resolution_x = W; S.render.resolution_y = W*16//9; S.render.film_transparent = False
-S.view_settings.view_transform = 'AgX'; S.view_settings.look = 'AgX - Medium High Contrast'; S.view_settings.exposure = .35
-S.render.image_settings.file_format = 'PNG'; S.render.filepath = OUT
-bpy.ops.render.render(write_still=True)
+def setup(SHOT, OUT, W=540, SPP=48):
+    room(); b = h = None
+    if SHOT != 'hamster': b = bear(); b.location = (0, 0, .05)
+    if SHOT != 'bear': h = hamster(); h.location = (0, 0, .05)
+    if SHOT == 'duo':
+        b.location = (-.6, .12, .05); b.rotation_euler = (0, math.radians(3), math.radians(10))
+        h.location = (.72, -.12, .05); h.rotation_euler = (0, math.radians(-3), math.radians(-12))
+    z = {'bear': 1.2, 'hamster': .95, 'duo': 1.2}[SHOT]; D = {'bear': 7.4, 'hamster': 6.1, 'duo': 7.7}[SHOT]
+    light('AREA', (-3.4, -3.6, 4.2), (0, 0, 1), 330, (1, .85, .68), 2.2)
+    light('AREA', (3.8, -3.2, 2.2), (0, 0, 1), 150, (1, .9, .82), 3)
+    light('AREA', (2.6, 2.8, 3.8), (0, 0, 1.2), 190, (.55, .7, 1), 1.4)
+    light('AREA', (-2.6, 2.4, 2.6), (0, 0, 1.4), 170, (1, .62, .3), .9)
+    w = bpy.data.worlds.new('w'); S.world = w; w.use_nodes = True
+    w.node_tree.nodes['Background'].inputs[0].default_value = (.32, .26, .24, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .35
+    cam = bpy.data.cameras.new('c'); co = bpy.data.objects.new('c', cam); S.collection.objects.link(co); S.camera = co
+    co.location = (0, -D, z+.75); co.rotation_euler = (Vector((0, 0, z+.18))-co.location).to_track_quat('-Z', 'Y').to_euler()
+    cam.sensor_fit = 'HORIZONTAL'; cam.lens = 85; cam.dof.use_dof = True; cam.dof.focus_distance = D-.55; cam.dof.aperture_fstop = .16*4
+    S.render.engine = 'CYCLES'; S.cycles.device = 'CPU'; S.cycles.samples = SPP; S.cycles.use_denoising = True
+    S.cycles.max_bounces = 18; S.cycles.transmission_bounces = 16; S.cycles.glossy_bounces = 16; S.cycles.sample_clamp_indirect = 4
+    S.render.resolution_x = W; S.render.resolution_y = W*16//9; S.render.film_transparent = False
+    S.view_settings.view_transform = 'AgX'; S.view_settings.look = 'AgX - Medium High Contrast'; S.view_settings.exposure = .35
+    S.render.image_settings.file_format = 'PNG'; S.render.filepath = OUT
+    return b, h, co
+
+if __name__ == '__main__':
+    a = sys.argv
+    setup(a[1], a[2], int(a[3]) if len(a) > 3 else 540, int(a[4]) if len(a) > 4 else 48)
+    bpy.ops.render.render(write_still=True)

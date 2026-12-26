@@ -199,7 +199,7 @@ LAB = [(sprite(n, 48), sprite(n, 50, GOLD, True)) for n, _ in CH]
 DOT = np.array(rrect(220, 141, 38, (254, 229, 0, 255)))
 ENDSWAP = {i for i, g in enumerate(G) if any(abs(h[3]-g[4]) < .01 and h[1:3] == g[1:3] for h in G)}
 def render(a, b, out):
-    p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', '30', '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-maxrate', '14M', '-bufsize', '28M',
+    p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', '30', '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-maxrate', '18M', '-bufsize', '36M',
         '-pix_fmt', 'yuv420p', '-threads', '1', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', out], stdin=subprocess.PIPE)
     for k in range(a, b): p.stdin.write(frame(k).tobytes())
     p.stdin.close(); assert p.wait() == 0

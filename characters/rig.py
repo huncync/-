@@ -111,7 +111,7 @@ class Char:
                 if tgt is not None:
                     v0, v1 = b-a, V(*tgt)-a; l0, l1 = np.linalg.norm(v0), np.linalg.norm(v1)
                     R = np.array(Vector(v0).rotation_difference(Vector(v1)).to_matrix())
-                    u = np.clip((q-a) @ v0/l0**2, 0, 1); q = (q-a) @ R.T+a+u[:, None]*(v1/l1)*(l1-l0)
+                    u = np.clip((q-a) @ v0/l0**2, 0, 1); n0 = v0/l0; al = ((q-a) @ n0)[:, None]*n0; q = al+(q-a-al)*p.get('thin', 1); q = q @ R.T+a+u[:, None]*(v1/l1)*(l1-l0)
             else:
                 if big or not s.B:
                     q = q+(q-V(0, .1, .6))*(d['b']*p.get('br', 0)*2.2)[:, None]

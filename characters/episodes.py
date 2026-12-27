@@ -60,7 +60,18 @@ if __name__ == '__main__':
         sal = salad(); sal.location = (.86, -1.22, .05); d1, d2 = donut(), donut(True)
         flag = mat('flag', C('ff7d6b'), .7); tube([(.86, -1.2, .3), (.86, -1.2, .5), (.86, -1.2, .74)], .008, mat('st', C('f7efe2'), .6)); 
         mesh('fl', [(.86, -1.2, .74), (.86, -1.2, .6), (1.06, -1.2, .67)], [(0, 1, 2)], flag)
+        ic = mat('ice', C('f27da6'), .22, coat=.6); q0 = next(d['q'] for d in ham.parts if d['o'].name.startswith('body')); g = np.random.default_rng(5); smear = []
+        sp = [mat(f'cs{i}', C(h), .4) for i, h in enumerate(('fff3c4', '8fd6e8', 'ffd23f'))]
+        def stick(x, z, sz, m, off, R=None):  # 볼록이 얼굴 표면에 붙이고 표정과 함께 움직이게 등록
+            y = q0[np.hypot(q0[:, 0]-x, q0[:, 2]-z) < .035][:, 1].min()-off; o = ball((x, y, z), sz, m, ham.root, R, 20); o.name = 'body_icing'; q = pts(o)
+            d = dict(o=o, q=q, arm=None, lid=None, eye=None, seed=False, w=np.ones(len(q)), b=np.zeros(len(q)))
+            for sg in (1, -1): d['c', sg] = np.full(len(q), gauss(q, (sg*.42, -.3, .93), (.27, .3, .25)).mean())
+            ham.parts.append(d); smear.append(o)
+        for x, z, w, h in ((-.125, .985, .05, .036), (-.165, .945, .034, .03), (.115, .955, .042, .032), (.155, .985, .022, .02), (-.05, .895, .036, .024), (.03, .885, .026, .02)):
+            stick(x, z, (w*1.25, .024, h*1.25), ic, .024)
+            for _ in range(2 if w > .03 else 1): stick(x+g.uniform(-.5, .5)*w, z+g.uniform(-.4, .4)*h, (.014, .006, .006), sp[g.integers(3)], .052, rot(0, g.uniform(0, 180), 0))
         def animate(t):
+            for o in smear: o.hide_render = bool(t < 3.28)
             take = key(t, (0, 0), (3.12, 0), (3.36, 1)); bite = key(t, (0, 0), (.95, 0), (1.3, 1), (1.5, 1), (1.85, 0)); ch = lambda a, b: key(t, (0, 0), (a, 0), (a+.15, 1), (b, 1), (b+.2, 0))
             b = dict(nod=key(t, (0, 4), (.95, 4), (1.3, 10), (1.6, 0), (4.0, 0), (4.35, 17), (4.9, 17), (5.2, 2)), yaw=key(t, (0, 0), (4.9, 0), (5.25, 28)), br=.012*sin(t, .5), chew=sin(t, 2.9)*ch(1.6, 3.6))
             b['lid'] = key(t, (0, .95), (1.7, .95), (2.3, 1.72), (3.75, 1.72), (3.95, .6)); b['shut'] = '⌒'; b['open'] = key(t, (0, 0), (1.05, 0), (1.25, 1.3), (1.42, 1.3), (1.52, 0)); b['cheek1'] = b['cheek-1'] = ch(1.55, 3.6)
@@ -69,7 +80,7 @@ if __name__ == '__main__':
             h = dict(br=.012*sin(t+.4, .5), shut='‿'); grab = key(t, (0, 0), (2.95, 0), (3.12, 1), (3.22, 1), (3.42, 0))
             h['angry'] = key(t, (0, 16), (1.9, 16), (2.15, 0), (2.7, 0), (2.85, 16), (3.5, 16), (3.7, 0)); bl = 1.7*blink(t, 4.55, 5.85, 6.05)
             h['lid'] = max(bl, key(t, (0, .95), (1.9, .95), (2.1, .3), (2.65, .3), (2.8, .95), (3.0, .3))); h['yaw'] = key(t, (0, 0), (1.9, 0), (2.15, -32), (2.65, -32), (2.8, 0), (2.93, 0), (3.1, -30), (3.22, -30), (3.42, 0), (5.3, 0), (5.6, 4))
-            h['lean'] = -17*grab; h['open'] = key(t, (0, 0), (3.0, 0), (3.12, 1.7), (3.3, 1.7), (3.42, 0)); h['cheek-1'] = key(t, (0, 0), (3.3, 0), (3.48, 1.0), (3.6, .6)); h['ring'] = key(t, (0, 0), (3.3, 0), (3.5, 1.2), (3.6, 1)); h['cheek1'] = .3*h['cheek-1']
+            h['lean'] = -17*grab; h['open'] = key(t, (0, 0), (3.0, 0), (3.12, 1.7), (3.3, 1.7), (3.42, 0)); h['cheek-1'] = key(t, (0, 0), (3.3, 0), (3.48, 1.75), (3.6, 1.3))+.1*sin(t, 2.6)*key(t, (0, 0), (5.3, 0), (5.4, 1), (6.5, 1)); h['cheek1'] = .3*h['cheek-1']
             h['nod'] = key(t, (0, 3), (3, 3), (3.5, -3))
             for sg in (1, -1): h[f'arm{sg}'] = V(sg*.13, -.73, .66)
             wp = (pos+BX)*(1-take)+ham.mouth_world(h, V(0, .05, 0))*take

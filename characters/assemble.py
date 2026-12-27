@@ -71,7 +71,8 @@ def music(dur):
         i = int(k*b*SR); x[i:i+len(y)] += y; k += 1
     x = x[:int(dur*SR)]; t = np.arange(len(x))/SR; return x*np.minimum(t/.3, 1)*np.minimum((dur-t)/1.2, 1)
 talk = couple.TALK.get(ep, []) if LOVE else []; vd = os.path.join(os.path.dirname(os.path.abspath(__file__)), f'voice{ep:02d}'); v = np.zeros(len(a))
-for n, t, d, w, tx in talk: x = wavfile.read(f'{vd}/{n}.wav')[1]/32768.; i = int(t*SR); rms = np.sqrt((x[np.abs(x) > .03]**2).mean()); v[i:i+len(x)] += x*.17/rms
+MUTE = os.environ.get('VOICE') == 'none'; NAME += '_novoice' if MUTE else ''   # VOICE=none: 목소리만 뺀 판(캡컷 등에서 음성을 입힐 때)
+for n, t, d, w, tx in ([] if MUTE else talk): x = wavfile.read(f'{vd}/{n}.wav')[1]/32768.; i = int(t*SR); rms = np.sqrt((x[np.abs(x) > .03]**2).mean()); v[i:i+len(x)] += x*.17/rms
 fin = lambda x: wavfile.write(f'{tmp}/a.wav', SR, (np.tanh(x*1.1)*.8*32767).astype('int16'))
 n = int(dur*SR); a = a[:n]*(.5 if talk else 1)+v[:n]; fin(a)
 F = ImageFont.truetype(FONT, 78); xy = (540, 400); sh = Image.new('RGBA', (1080, 1920)); dk = (40, 20, 10, 205)

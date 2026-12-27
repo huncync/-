@@ -22,12 +22,9 @@ boing=lambda t,v=.2:add(t,(lambda u:np.sin(2*np.pi*np.cumsum(260+170*np.sin(2*np
 for k in range(13): tick(.25+(e('h1')-.45)*k/13)
 h=q('h2');add(h-.02,noise(.35,200,3200,lambda u:(1-u)**4),.12);thud(h+.02,.6,70);thud(h+.03,.25,140)
 for k in range(13): tick(h+1.35+.55*k/13,.07)
-A=h+2.2;whoosh(h+1.9,.35);thud(A+.35,.55);boing(A+.38,.16);chime(q('b1')+.85,.1)
-t0=q('b2')
+A=h+2.2;whoosh(h+1.9,.35);thud(A+.35,.2);boing(A+.38,.05);chime(q('b1')+1.4,.1)
+t0=q('s1t')-.7
 for i in range(3): thud(t0+i*.16+.2,.4,150+i*22)
-cr=t0+1.0;whoosh(cr,.4,.13);[thud(cr+d,v,130) for d,v in((.25,.4),(.4,.36),(.56,.3))]
-L=q('b3')-.15
-for i in range(3): pop(L+.06+i*.1,440+i*110);pop(q('b3')+.55+i*.17,520+i*130,.16)
 SS=[q('s1t')-.12,q('s2t')-.12,q('s3t')-.12]
 for i,s in enumerate(SS):
     n=i+1;whoosh(s-.25,.45,.09);pop(s+.05,700,.18);pop(q(f's{n}x')-.06,330,.26);crack(q(f's{n}o')-.56);pop(q(f's{n}o')-.04,600,.3);chime(q(f's{n}o')+.02,.1);tick((SS+[q('z1')-.3])[i+1]-.4,.2)

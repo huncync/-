@@ -53,6 +53,21 @@ EV = auto_ev() if SIT else {1: [], 2: [(0, ring(2.42)), (2.62, pop()), (4.42, fl
       5: [(1.75, slide()), (2.25, snore()), (2.45, boing(520, .25)), (3.05, snore()*.7), (3.3, whoosh()), (3.62, pop(500)), (4.2, tink())]}[ep] if not LOVE else {1: [(.3, beep()), (1.15, beep()), (2.0, beep()), (1.98, squish()), (2.88, shutter()), (3.46, boing(300)), (5.0, tink(1318)*.7), (5.25, tink(1760)*.7), (5.96, boing(520, .25)*.9)], 2: [(2.58, whoosh(.2)*.6), (3.3, whoosh(.22)*.7), (4.25, slide_in()), (5.4, pop(360)*.7), (5.98, tink(1318)), (6.1, tink(1760)*.8), (11.3, boing(300)*.8), (14.3, tink(1318)*.7), (14.55, tink(1760)*.7)]}[ep]
 seq = frames(ep) if ep > 1 or LOVE else list(range(10, 140))
 tmp = tempfile.mkdtemp()
+SNOW = SIT and os.path.exists(f'{SRC}/plateA_wide.png'); SUB = {}; PL = {}   # 7화: 배경에 박힌 멈춘 눈을 지우고 내리는 눈으로 바꿈
+def unsnow(o, c):
+    from scipy import ndimage as nd
+    if c not in PL: PL[c] = [np.asarray(Image.open(f'{SRC}/plate{t}_{c}.png').convert('RGB')).astype(float) for t in 'AB']
+    A, B = PL[c]; m = nd.binary_opening(np.abs(o-A).max(2) > 13, iterations=2); m = nd.binary_fill_holes(nd.binary_closing(m, iterations=4, border_value=0)); lb, n = nd.label(m); sz = np.bincount(lb.ravel()); sz[0] = 0; m = sz[lb] > 1500
+    m = np.clip(nd.gaussian_filter(m.astype(float), 1.2), 0, 1); o = o+(B-A)*(1-m)[..., None]
+    return o.clip(0, 255), Image.fromarray((m*255).astype('uint8')).resize((1080, 1920), 3)
+SG = np.random.default_rng(12); FL = [(SG.uniform(0, 1), SG.uniform(0, 1), z, SG.uniform(0, 6.28), SG.uniform(.25, .55)) for z in SG.uniform(.35, 1, 150)**1.3]
+def snowfall(im, sub, t, c):
+    a = np.zeros((1920, 1080)); k = 1.45 if c != 'wide' else 1
+    for x, y, z, ph, f in FL:
+        r = (3+6.5*z)*k; px = (x*1240-80+26*z*np.sin(ph+t*2*np.pi*f)+t*14*z) % 1240-80; py = (y*2000+t*(110+190*z)*k) % 2000-40; R_ = int(r*1.8)+2; x0, y0 = int(px), int(py); xs, ys = slice(max(x0-R_, 0), max(min(x0+R_, 1080), 0)), slice(max(y0-R_, 0), max(min(y0+R_, 1920), 0))
+        if xs.stop <= xs.start or ys.stop <= ys.start: continue
+        yy, xx = np.mgrid[ys, xs]; a[ys, xs] = np.maximum(a[ys, xs], np.clip((r-np.hypot(xx-px, yy-py))/(r*.55)+.3, 0, 1)*(.5+.42*z))
+    a *= 1-np.asarray(sub)/255.; im = np.asarray(im).astype(float); return Image.fromarray((im*(1-a[..., None])+np.array([252, 253, 255.])*a[..., None]).round().astype('uint8'))
 if ep == 1 and not LOVE: pics = {i: f'{SRC}/{i:04d}.png' for i in seq}
 elif SIT:   # 화면(컷)마다 배경이 따로 있음
     load = lambda p: np.asarray(Image.open(p).convert('RGB')).astype(float); pics = {}; BG = {}
@@ -61,7 +76,9 @@ elif SIT:   # 화면(컷)마다 배경이 따로 있음
         if c not in BG:
             bg = load(f'{SRC}/bg_{c}.png'); o0 = round(len(bg)*(.24 if c == 'wide' and ep != 10 else .2)); off = min(range(o0-6, o0+7), key=lambda o: np.abs(bg[o:o+h][:40]-z[:40]).mean() if o+h <= len(bg) else 1e9)
             m = np.ones(h); m[:24] = np.linspace(0, 1, 24); m[-24:] = np.linspace(1, 0, 24) if off+h < len(bg)-8 else 1; BG[c] = bg, off, m[:, None, None]; print('겹침 오차', c, off, len(bg)-off-h, round(np.abs(bg[off:off+40]-z[:40]).mean(), 2))
-        bg, off, m = BG[c]; o = bg.copy(); o[off:off+h] = o[off:off+h]*(1-m)+z*m; pics[i] = f'{tmp}/c{i:04d}.png'; Image.fromarray(o.round().astype('uint8')).resize((1080, 1920), 3).save(pics[i], compress_level=1)
+        bg, off, m = BG[c]; o = bg.copy(); o[off:off+h] = o[off:off+h]*(1-m)+z*m
+        if SNOW: o, SUB[i] = unsnow(o, c)
+        pics[i] = f'{tmp}/c{i:04d}.png'; Image.fromarray(o.round().astype('uint8')).resize((1080, 1920), 3).save(pics[i], compress_level=1)
 else:       # 움직이는 영역을 배경 위에 겹침
     load = lambda p: np.asarray(Image.open(p).convert('RGB')).astype(float)
     bg = load(f'{SRC}/bg.png'); z = load(f'{SRC}/0000.png'); h = len(z); o0 = round(len(bg)*(.24 if LOVE else .26))
@@ -82,6 +99,7 @@ def viewfinder(im, t):
     return Image.blend(im, Image.new('RGBA', im.size, 'white'), .95*fl).convert('RGB')
 for k, i in enumerate(seq):
     if LOVE and ep == 1: viewfinder(Image.open(pics[i]).convert('RGB'), k/24).convert('RGB').save(f'{tmp}/{k:04d}.png')
+    elif SNOW: snowfall(Image.open(pics[i]), SUB[i], k/24, story.cam(ep, i/24)).save(f'{tmp}/{k:04d}.png', compress_level=1)
     else: os.symlink(os.path.abspath(pics[i]), f'{tmp}/{k:04d}.png')
 dur = len(seq)/24; a = np.zeros(int(dur*SR)+SR)
 for t, x in EV: i = int(t*SR); x = x[:len(a)-i]; a[i:i+len(x)] += x

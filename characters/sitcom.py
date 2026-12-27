@@ -96,6 +96,13 @@ if __name__ == '__main__':
     def shoot(name):
         l, tg, lens, b = CAMS[name]; co.location = l; co.rotation_euler = (Vector(tg)-Vector(l)).to_track_quat('-Z', 'Y').to_euler(); co.data.lens = lens; w = W if name == 'wide' else round(W*.875/9)*9; R.resolution_x = w; R.resolution_y = w*16//9; return b
     os.makedirs(OUT, exist_ok=True); todo = [int(x) for x in a[5].split(',')] if len(a) > 5 else sorted(set(frames(ep)))
+    if os.environ.get('PLATE'):   # 7화: 캐릭터 없는 배경 두 장(눈 있음 / 눈 없음). assemble.py가 멈춘 눈을 지우고 내리는 눈을 그림
+        for name in sorted({cam(ep, i/24) for i in todo}):
+            animate(0); shoot(name); cat.root.location = pup.root.location = (0, -60, 0); R.use_border = False; fl = [o for o in bpy.data.objects if o.type == 'MESH' and o.data.materials and o.data.materials[0] and o.data.materials[0].name.startswith('fl')]; print('눈송이', len(fl))
+            for tag in ('A', 'B'):
+                for o in fl: o.hide_render = tag == 'B'
+                R.filepath = f'{OUT}/plate{tag}_{name}.png'; bpy.ops.render.render(write_still=True)
+        sys.exit()
     for i in todo:
         f = os.path.join(OUT, f'{i:04d}.png')
         if os.path.exists(f): continue

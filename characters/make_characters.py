@@ -177,7 +177,14 @@ def empty(name):
     e = bpy.data.objects.new(name, None); S.collection.objects.link(e); return e
 
 # ---------- 캐릭터 1 : 꾸벅이 (겨울잠 못 잔 곰) ----------
-def bear():
+def split_arms(arms, style, n, box, root):
+    for a, sg in zip(arms, (1, -1)):
+        k = len(root.children); before = {o.name for o in root.children}
+        character([a], style, n, box, root)
+        for o in root.children:
+            if o.name not in before: o['arm'] = sg
+
+def bear(split=False, mask_on=True):
     root = empty('bear')
     head = [((0, 0, 1.52), (.74, .62, .6), None, .1)]
     head += mirror((.34, -.28, 1.33), (.34, .3, .27), k=.15)
@@ -185,7 +192,8 @@ def bear():
     parts += [((0, -.6, 1.33), (.235, .19, .165), None, .08)]
     parts += mirror((.545, -.13, 2.06), (.12, .06, .12), (0, 18, 0), -.05)
     parts += [((0, .05, .62), (.6, .52, .64), None, .1), ((0, -.12, .5), (.48, .46, .42), None, .12)]
-    parts += mirror((.52, -.3, .74), (.165, .17, .36), (-38, -20, 0), .06)
+    arms = mirror((.52, -.3, .74), (.165, .17, .36), (-38, -20, 0), .06)
+    if not split: parts += arms
     parts += mirror((.4, -.62, .23), (.215, .25, .235), (8, 0, 12), .07)
     base, cream, dark, pink = C('96694c'), C('fbe6c8'), C('6b452f'), C('f58f80')
     def style(p):
@@ -202,12 +210,14 @@ def bear():
         ec = np.minimum(np.linalg.norm(p-V(.29, -.55, 1.52), axis=1), np.linalg.norm(p-V(-.29, -.55, 1.52), axis=1))
         L *= np.clip((ec-.08)/.2, .3, 1)
         return c, L
-    f = character(parts, style, 420000, ((-1.1, -1.15, -.1), (1.1, .85, 2.5)), root)
+    bx = ((-1.1, -1.15, -.1), (1.1, .85, 2.5)); f = character(parts, style, 420000, bx, root)
+    if split: split_arms(arms, style, 50000, bx, root)
     for s in (1, -1): eye(f, s*.29, 1.52, .13, root, lid=.2, lidcol=base*.95, tilt=10)
     s = cast(f, [[0, -3, 1.405]], [0, 1, 0])[0]
     ball(s+V(0, .005, .01), (.085, .055, .058), mat('nose', C('2a1713'), .25, coat=.6), root)
     front_curve(f, [(0, 1.36), (0, 1.33), (0, 1.29)], .011, MOUTH, root, .035)
     front_curve(f, [(-.1, 1.262), (-.06, 1.245), (-.02, 1.262), (0, 1.29), (.02, 1.262), (.06, 1.245), (.1, 1.262)], .011, MOUTH, root, .035)
+    if not mask_on: return root
     # 이마에 올려둔 수면안대
     hf = build(head); cen = V(0, 0, 1.52)
     def on(az, el, off):
@@ -234,14 +244,15 @@ def bear():
     return root
 
 # ---------- 캐릭터 2 : 볼록이 (볼에 다 저장하는 햄스터) ----------
-def hamster():
+def hamster(split=False):
     root = empty('hamster')
     head = [((0, 0, 1.13), (.62, .54, .5), None, .1)]
     head += mirror((.36, -.22, .94), (.36, .33, .29), k=.12)
     parts = head + mirror((.43, .03, 1.58), (.16, .09, .17), (0, 24, 0), .05)
     parts += mirror((.44, -.07, 1.6), (.095, .05, .1), (0, 24, 0), -.04)
     parts += [((0, -.5, 1.02), (.15, .11, .1), None, .1), ((0, .05, .5), (.6, .53, .52), None, .14)]
-    parts += mirror((.24, -.52, .6), (.1, .22, .1), (15, 0, -48), .05)
+    arms = mirror((.24, -.52, .6), (.1, .22, .1), (15, 0, -48), .05)
+    if not split: parts += arms
     parts += mirror((.29, -.54, .1), (.125, .2, .09), (0, 0, 14), .04)
     gold, white, pink = C('f3a868'), C('fffaf2'), C('ff8f8c')
     def style(p):
@@ -257,7 +268,8 @@ def hamster():
         ec = np.minimum(np.linalg.norm(p-V(.255, -.46, 1.17), axis=1), np.linalg.norm(p-V(-.255, -.46, 1.17), axis=1))
         L *= np.clip((ec-.06)/.18, .3, 1)
         return c, L
-    f = character(parts, style, 380000, ((-1, -1, -.1), (1, .8, 2)), root)
+    bx = ((-1, -1, -.1), (1, .8, 2)); f = character(parts, style, 380000, bx, root)
+    if split: split_arms(arms, style, 26000, bx, root)
     root['eyes'] = [float(v) for s in (1, -1) for v in eye(f, s*.255, 1.17, .118, root)]
     s = cast(f, [[0, -3, 1.065]], [0, 1, 0])[0]
     ball(s+V(0, -.012, 0), (.043, .035, .03), mat('nose2', C('ee7f7c'), .3, coat=.5, sss=.3), root)

@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset="utf-8">
-<!-- HIDDEN 표지 · cover.html?n=1 (1080×1920 · 프로필 격자 3:4 = y240~1680 안에 모두) · ?n=1&story=1 = 공개 스토리 예고(stills/h01_15_5.png 사용) -->
+<!-- HIDDEN 표지 · cover.html?n=1 (1080×1920 · 프로필 격자 3:4 = y240~1680 안에 모두) · ?n=1&story=1 = 공개 스토리 예고(stills/h01_20_54.png 사용) -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&family=Noto+Serif+KR:wght@700;900&display=block">
 <link rel="stylesheet" href="hidden.css">
 <style>
@@ -41,7 +41,7 @@ const q=new URLSearchParams(location.search),n=+(q.get('n')||1),no='No.'+String(
 const r=document.getElementById('root');
 if(q.get('story')){document.getElementById('grain').style.display='none';
  r.innerHTML=`<div class="st"><div class="k">${LK(22,'#c39a55')}&nbsp;&nbsp;<b>HIDDEN</b> · ${no}</div>
- <div class="card"><img src="stills/h01_15_5.png"><img class="bl" src="stills/h01_15_5.png"><div class="lock">${LK(44,'#9a6a1f')}</div></div>
+ <div class="card"><img src="stills/h01_20_54.png"><img class="bl" src="stills/h01_20_54.png"><div class="lock">${LK(44,'#9a6a1f')}</div></div>
  <div class="cap"><div class="a">이번 주 · 구독자 전용 영상</div><div class="b">${EPS[n].replace(/<br>/g,' ').replace(/<[^>]+>/g,'')}</div><div class="c">이렇게 말고, 그럼 뭐라고 보낼까요?<br>일요일 밤 9시 · 프로필 ‘구독’ 탭 · 월 9,900원</div></div></div>`;}
 else r.innerHTML=`<div class="cv"><div class="frame"></div><div class="top">${LK(22,'#7d7366')}&nbsp;&nbsp;<b>HIDDEN</b> · 구독자 전용</div><div class="no">${no}</div><div class="rule"></div><div class="t">${EPS[n]}</div><div class="ic">${IC[n]}</div><div class="ft">지훈 · @mszexc</div></div>`;
 window.addEventListener('load',async()=>{await document.fonts.ready;setTimeout(()=>window.READY=true,300);});

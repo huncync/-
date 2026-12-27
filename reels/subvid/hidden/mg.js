@@ -26,7 +26,7 @@ function bubble(w,h,{fill=C.ink,stroke='none',sw=0,spike=0,tail=null,tl=44,r=46,
     if(tail!==null&&ny>.95){const d=Math.max(0,1-Math.abs(x-tail)/26);Y+=tl*d;X-=d*14;}return n1(X)+' '+n1(Y)});
   return `<path d="M${p.join('L')}Z" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>`;}
 // 캐릭터: (x, 바닥 y) 기준. mood: calm | sad | wide | guard | happy · look = [-1~1,-1~1]
-function who(k,x,y,{s=1,sx=1,sy=1,r=0,mood='calm',look=[0,0],t=0,o=1,sh=1,lift=0,name=false}={}){
+function who(k,x,y,{s=1,sx=1,sy=1,r=0,mood='calm',look=[0,0],t=0,o=1,sh=1,lift=0,name=false,talk=0}={}){
   const me=k==='me',col=me?C.gold:C.ink,R=66,bl=((t*.31+(me?.15:.62))%1)<.028?.12:1;
   let b=me?`<circle cx="0" cy="${-R}" r="${R}" fill="${col}"/>`:`<rect x="${-R}" y="${-2*R}" width="${2*R}" height="${2*R}" rx="30" fill="${col}"/>`;
   const ex=22,ey=-R-6+look[1]*14,dx=look[0]*20,E=C.card;
@@ -38,7 +38,8 @@ function who(k,x,y,{s=1,sx=1,sy=1,r=0,mood='calm',look=[0,0],t=0,o=1,sh=1,lift=0
     if(mood==='guard')q+=`<path d="M${cx-13} ${ey-14+(side<0?-4:5)}L${cx+13} ${ey-14+(side<0?5:-4)}" stroke="${E}" stroke-width="6" stroke-linecap="round"/>`;
     return q;};
   b+=eye(-ex+dx,-1)+eye(ex+dx,1);
-  const id=Math.sin(t*2.6+(me?0:1.3))*.014;sx*=1-id;sy*=1+id;const shd=sh?`<ellipse cx="${n1(x)}" cy="${n1(y+8)}" rx="${n1(62*s*sx*(1-clamp(lift/400)*.5))}" ry="${n1(9*s)}" fill="${C.ink}" opacity="${(.13*o*sh*(1-clamp(lift/400)*.7)).toFixed(3)}"/>`:'';
+  if(talk>.06)b+=`<ellipse cx="${n1(dx)}" cy="${n1(ey+30)}" rx="${n1(9+talk*5)}" ry="${n1(2+talk*13)}" fill="${E}"/>`; // 말할 때 입
+  const id=Math.sin(t*2.6+(me?0:1.3))*.014;sx*=1-id-talk*.03;sy*=1+id+talk*.07;const shd=sh?`<ellipse cx="${n1(x)}" cy="${n1(y+8)}" rx="${n1(62*s*sx*(1-clamp(lift/400)*.5))}" ry="${n1(9*s)}" fill="${C.ink}" opacity="${(.13*o*sh*(1-clamp(lift/400)*.7)).toFixed(3)}"/>`:'';
   return shd+g(b,{x,y:y-lift,r,sx:s*sx,sy:s*sy,o})+(name?txt(me?'나':'그',x,y+58,34,{fill:me?C.gold:C.dim}).replace('<text',`<text opacity="${(+name).toFixed(3)}"`):'');}
 // 블록: 숫자나 낱말이 적힌 네모
 const block=(w,h,label,{fill=C.card,stroke=C.ink,tc=C.gold,sz=64,serif=true,sw=5,rx=18}={})=>`<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`+(label?txt(label,0,sz*.36,sz,{fill:tc,serif,w:serif?900:700}):'');
@@ -49,4 +50,4 @@ function buildText(host,L){TL=L.map(a=>{const d=document.createElement('div');d.
   host.appendChild(d);return{a,d,w:[...d.querySelectorAll('.wd')]}});}
 function layText(t){for(const{a,d,w}of TL){const on=t>=a[0]-.01&&t<=a[1]+.35;d.style.display=on?'block':'none';if(!on)continue;
   const q=eio(seg(t,a[1],a[1]+.3));d.style.opacity=1-q;d.style.transform=`translateY(${-q*36}px)`;
-  w.forEach((e,i)=>{const p=seg(t,a[0]+i*.07,a[0]+i*.07+.45);e.style.transform=`translateY(${((1-eo(p))*105).toFixed(1)}%) rotate(${((1-eo(p))*5).toFixed(2)}deg)`;});}}
+  w.forEach((e,i)=>{const p=seg(t,a[0]+i*(a[5]||.07),a[0]+i*(a[5]||.07)+.38);e.style.transform=`translateY(${((1-eo(p))*105).toFixed(1)}%) rotate(${((1-eo(p))*5).toFixed(2)}deg)`;});}}

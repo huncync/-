@@ -1,7 +1,7 @@
 """tour.py가 그린 캐릭터(투명 배경)를 실사 배경 사진 위에 얹고 눈·초점을 더함. 배경은 tour_bg/<이름>.jpg"""
 import os, numpy as np
 from PIL import Image, ImageFilter, ImageChops
-from scipy.ndimage import gaussian_filter as GF, minimum_filter
+from scipy.ndimage import gaussian_filter as GF, distance_transform_edt, maximum_filter
 from multiprocessing import Pool
 BG = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tour_bg'); G = np.random.default_rng(12); _c = {}
 FL = [(G.uniform(0, 1), G.uniform(0, 1), z, G.uniform(0, 6.28), G.uniform(.25, .55)) for z in G.uniform(.3, 1, 260)**1.3]
@@ -24,8 +24,17 @@ def one(a):
     p = p.copy(); sh = (p[..., :3].mean(2) < 7) & (p[..., 3] < 250); rows = np.where(p[..., 3].max(1) > 3)[0]; r1 = rows[-1] if len(rows) else len(p)-1   # 바닥 그림자: 전체로 깔린 어두움은 빼고 끝은 서서히
     e0 = p[max(r1-3, 0), :, 3]; e0 = e0[e0 > 0]; b0 = float(np.median(e0)) if len(e0) and r1 < len(p)-2 or len(e0) else 0; H_ = len(p); fd = np.clip((r1-np.arange(H_))/(.07*H_), 0, 1)[:, None]
     p[..., 3] = np.where(sh, np.clip(p[..., 3]-.75*b0, 0, None)*255/(255-b0)*fd*1.15, p[..., 3]).clip(0, 255); al = p[..., 3:]/255
-    hard = (al[..., 0] > .97).astype('f4'); N, D_ = GF(p[..., :3]*hard[..., None], (2, 2, 0)), GF(hard, 2); near = N/(D_[..., None]+1e-6)   # 털끝에 섞인 검은 점은 옆 털 색으로
-    bad = (al[..., 0] < .97) & (D_ > .004) & (p[..., 3] > 8) & (minimum_filter(p[..., 3], 9) < 14) & (p[..., :3].mean(2) < .72*near.mean(2)) & (p[..., :3].mean(2) > 6); p = p.copy(); p[..., :3][bad] = near[bad]
+    cols = np.where(al[..., 0].max(0) > .012)[0]; W0 = p.shape[1]
+    if len(cols):   # 그린 영역의 좌우 끝도 네모 자국이 안 남게 서서히
+        c0, c1 = cols[0], cols[-1]; X = np.arange(W0); fx = np.ones(W0, 'f4')
+        if c0 > 1: fx = np.minimum(fx, np.clip((X-c0)/(.11*W0), 0, 1))
+        if c1 < W0-2: fx = np.minimum(fx, np.clip((c1-X)/(.11*W0), 0, 1))
+        fx = fx*fx*(3-2*fx); p[..., 3] = np.where(sh, p[..., 3]*fx, p[..., 3])
+    A = p[..., 3]/255; hard = A > .97; hard &= p[..., :3].mean(2) > 6; dist = distance_transform_edt(~hard)
+    far = (sh & (dist > 2.2)) | ((A < .004) & (dist > 2.2)); fw = GF(far.astype('f4'), 3); S_ = np.where(fw > 1e-4, GF(A*far, 3)/(fw+1e-6), 0)   # 바닥 그림자만의 어두움
+    hf = hard.astype('f4'); N, D_ = GF(p[..., :3]*hf[..., None], (2, 2, 0)), GF(hf, 2); near = N/(D_[..., None]+1e-6)
+    band = ~hard & (dist < 7) & (D_ > .0005); lum = p[..., :3].mean(2); dark = band & (lum < .8*near.mean(2)) & (maximum_filter(np.where(far, A, 0), 11) < .3); H1 = np.clip((A-S_)/(1-S_+1e-4), 0, 1)   # 털끝: 털 몫(옆 털 색) + 그림자 몫(검정)으로 나눠 검은 점 제거
+    T = H1+S_*(1-H1); col = near*(H1/(T+1e-6))[..., None]; p[..., :3][dark] = col[dark]; p[..., 3][dark] = T[dark]*255; al = p[..., 3:]/255
     q = np.concatenate([p[..., :3]*al, p[..., 3:]], -1); up = lambda k: np.stack([np.asarray(Image.fromarray(q[..., j]).resize((1080, 1920), k)) for j in range(4)], -1).clip(0, 255)
     lo, hi = up(Image.BILINEAR), up(Image.BICUBIC); w = np.clip((lo[..., 3:]-245)/9, 0, 1); q = lo*(1-w)+hi*w   # 털끝에 검은 점이 생기지 않게 가장자리는 부드럽게
     sn = D.SNOW.get(n, 0); W_ = Image.new('RGB', (1080, 1920), (248, 250, 255))

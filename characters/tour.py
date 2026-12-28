@@ -9,7 +9,7 @@ def cam_of(c):   # 기본 카메라
 def window(s, t):   # 화면 창: 기본 구도에서 (가로 이동, 세로 이동, 확대). 배경 사진도 같은 창으로 자름
     c = cam_of(s['cam']); x = s['pan'](t) if 'pan' in s else 0; y, z = 0, 1
     if 'close' in s:
-        X, Y, Z, z = s['close']; a = math.atan2(c['tz']-c['z'], -c['y']); dy, dz = Y-c['y'], Z-c['z']; dep = dy*math.cos(a)+dz*math.sin(a); f = c['lens']/36; x, y = (X-c['x'])/dep*f, (-dy*math.sin(a)+dz*math.cos(a))/dep*f
+        X, Y, Z, z = s['close'](t) if callable(s['close']) else s['close']; a = math.atan2(c['tz']-c['z'], -c['y']); dy, dz = Y-c['y'], Z-c['z']; dep = dy*math.cos(a)+dz*math.sin(a); f = c['lens']/36; x, y = x+(X-c['x'])/dep*f, (-dy*math.sin(a)+dz*math.cos(a))/dep*f
     if 'push' in s: z *= s['push'](t)
     y += s.get('dy', 0)
     L = max(0, 8/9*(1-1/z)-.004); return float(x), float(min(max(y, -L), L)), float(z)
@@ -33,7 +33,7 @@ if __name__ == '__main__':
     a = sys.argv; ep = int(a[1]); D = importlib.import_module(f'tour{ep:02d}'); R = S.render
     if a[2] == 'layout':
         out = a[3]; os.makedirs(out, exist_ok=True); lights(DAY, ((.9, .9, .95), .9))
-        for s in D.SC:
+        for s in {s['bg']: s for s in reversed(D.SC)}.values():
             old = set(bpy.data.objects); s['set'](); new = [o for o in bpy.data.objects if o not in old]; c = cam_of(s['cam']); setcam(c, 540, True); S.cycles.samples = 6; S.view_settings.exposure = -.2; R.filepath = f"{out}/lay_{s['bg']}.png"; bpy.ops.render.render(write_still=True)
             for o in new:
                 if o is not S.camera: bpy.data.objects.remove(o)

@@ -149,6 +149,6 @@ def bubble(tx, who, p, close=False):   # 말풍선: 먹구는 회색, 뭉게는 
     s_ = Image.new('RGBA', im.size); shape(ImageDraw.Draw(s_), (60, 40, 20, 110), 5); im = Image.alpha_composite(im, s_.filter(ImageFilter.GaussianBlur(8))); d = ImageDraw.Draw(im); shape(d, fill); d.text((x0+w/2, (y0+y1)/2+2), tx, font=f, fill=ink, anchor='mm'); im.save(p)
 fc = f'[0]{V}[a];[a][2]overlay[v0]'; ins = ['-i', f'{tmp}/cap.png']
 for k, (n_, t, d, w, tx) in enumerate(talk):
-    p = f'{tmp}/b{k}.png'; bubble(tx, w, p, SIT and story.cam(ep, t) == 'cat' and w == 'c'); ins += ['-i', p]; end = min(max(t+d+.45, t+1.0), talk[k+1][1]-.04 if k+1 < len(talk) else 99); fc += f";[v{k}][{k+3}]overlay=enable='between(t,{t-.04:.2f},{end:.2f})'[v{k+1}]"
+    p = f'{tmp}/b{k}.png'; bubble(tx, w, p, bool(TOUR and TOUR.SC[tour.scene_at(TOUR, t)].get('mid')) or (SIT and not TOUR and story.cam(ep, t) == 'cat' and w == 'c')); ins += ['-i', p]; end = min(max(t+d+.45, t+1.0), talk[k+1][1]-.04 if k+1 < len(talk) else 99); fc += f";[v{k}][{k+3}]overlay=enable='between(t,{t-.04:.2f},{end:.2f})'[v{k+1}]"
 if talk: fin(a+music(dur)[:len(a)]*.055)   # 자막 버전에만 배경음악
 subprocess.run(base+au+ins+['-filter_complex', fc, '-map', f'[v{len(talk)}]', '-map', '1:a']+enc+[f'{DST}/{NAME}_caption.mp4'], check=True)

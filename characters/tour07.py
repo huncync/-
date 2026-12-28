@@ -6,34 +6,50 @@ def step(t): return 2 if t < 5.0 or 9.3 <= t < 11.1 or t > 12.6 else 2
 sin = lambda t, f: math.sin(2*math.pi*f*t)
 def flap(t, who): return max([0]+[(.35+.6*abs(math.sin((t-x[1])*2*math.pi*2.6+.6)))*sm(t, x[1]-.04, x[1]+.05)*(1-sm(t, x[1]+x[2]-.05, x[1]+x[2]+.08)) for x in TALK if x[3] == who])
 # ---- 배경 밑그림 ----
+# 크기 기준: 캐릭터 키 2.3 = 실제 50cm(1 = 22cm). 문 높이 9.5, 소파 좌판 2, 가로등 13.5 … 모든 장소가 같은 자를 씀
 def street():
-    slab(-30, 30, -9, 60, -.1, 0, 'e9edf5'); slab(-30, 30, 2.6, 3.0, 0, .35, 'cfd6e2')
-    for x in (-13, -1, 11): slab(x, x+9, 16, 20, 0, 22, 'b9a994'); [slab(x+.8+i*2, x+1.8+i*2, 15.8, 16, 1.5+j*2.6, 2.9+j*2.6, 'ffd58a' if (i*3+j*5+int(x)) % 4 == 0 else '5a6b86') for i in range(4) for j in range(7)]
-    for x in (-5.2, 1.6, 8.0): slab(x-.06, x+.06, 4.2, 4.32, 0, 5.4, '3c4250'); ball((x, 4.2, 5.6), (.3, .3, .36), shade('ffe0a0'))
-    for x in (-8.5, -3, 4.2, 11): slab(x-.15, x+.15, 7, 7.3, 0, 2.5, '5b4a3f'); ball((x, 7, 4), (1.7, 1.3, 1.9), shade('eef2fa'))
+    slab(-40, 40, -9, 90, -.1, 0, 'e9edf5'); slab(-40, 40, 4.2, 4.8, 0, .6, 'cfd6e2'); slab(-40, 40, 5.2, 7.4, 0, 2.7, 'eef2fa')
+    for x in (-3.2, 8.2): slab(x-3.4, x+3.4, 2.7, 4.1, 1.95, 2.15, '8a5f3c'); slab(x-3.4, x+3.4, 4.0, 4.15, 2.6, 3.9, '8a5f3c'); [slab(x+q-.12, x+q+.12, 2.8, 4.0, 0, 1.95, '2c3038') for q in (-2.8, 2.8)]
+    for x in (-11, 2.6, 16): slab(x-.2, x+.2, 14, 14.4, 0, 13, '2c3038'); ball((x, 14.2, 13.5), (.9, .9, 1.0), shade('ffe0a0'))
+    for x in (-15, -5.5, 8.5, 20): slab(x-.35, x+.35, 19, 20, 0, 12, '5b4a3f'); [slab(min(x, x+q), max(x, x+q), 19.4, 19.6, 7+abs(q), 7.15+abs(q), '5b4a3f') for q in (-3.5, -2, 2.6, 4)]
+    for x in (-46, -14, 18): slab(x, x+26, 60, 70, 0, 80, 'b9a994'); [slab(x+2+i*6, x+5.5+i*6, 59.5, 60, 5+j*8, 10+j*8, 'ffd58a' if (i*3+j*5+int(x)) % 4 == 0 else '5a6b86') for i in range(4) for j in range(9)]
 def cafe():
-    slab(-20, 20, -9, 3, -.1, 0, 'dfe4ee'); slab(-9, 9, 3, 3.4, 0, 12, '6b4b3a'); slab(-2.6, 1.2, 2.9, 3, .9, 4.2, 'ffcf87'); slab(1.6, 3.2, 2.9, 3, 0, 4.2, 'd9a25e'); slab(-3, 3.6, 1.6, 3, 4.5, 4.9, '2f5146')
-    for x in (-3.3,): slab(x-.35, x+.35, 2, 2.7, 0, .8, '7a5a44'); ball((x, 2.3, 1.5), (.6, .5, .9), shade('4a7a55'))
+    slab(-20, 20, -9, 5, -.1, 0, 'dfe4ee'); slab(-14, 14, 5, 5.4, 0, 18, '6b4b3a'); slab(-6.2, .9, 4.9, 5, 2.9, 10, 'ffcf87'); slab(-6.5, 1.2, 4.6, 5, 2.6, 2.9, '4a3526'); slab(1.9, 6.1, 4.8, 5, 0, 9.6, '7a4a2a'); slab(2.6, 5.4, 4.7, 4.8, 3.4, 8.6, 'ffcf87'); slab(1.7, 6.3, 3.9, 5, 0, .45, 'b8bcc6')
+    slab(-3.6, -2.0, 3.1, 4.4, 0, 1.7, 'a65f3e'); ball((-2.8, 3.75, 3.2), (1.1, 1.0, 1.7), shade('4a7a55'))
 def hall():
-    slab(-3, 3, -9, 9, -.1, 0, 'c79a66'); slab(-3.2, -2.6, -9, 9, 0, 8, 'f3eee6'); slab(2.6, 3.2, -9, 9, 0, 8, 'f3eee6'); slab(-3, 3, 9, 9.2, 0, 8, 'f3eee6'); slab(-1.1, 1.1, 8.8, 9, 0, 5.2, '6a7480'); slab(1.7, 2.6, 2.5, 7.5, 0, 5.6, 'e6d8c2'); slab(-2.6, -2.5, 3, 5, 2, 4.6, 'cfe0ea'); slab(-9, 9, -9, 12, 6.6, 6.8, 'ffffff')
+    slab(-3.3, 3.3, -9, 12, -.1, 0, 'c79a66'); slab(-3.6, -3.2, -9, 12, 0, 11, 'f3eee6'); slab(3.2, 3.6, -9, 12, 0, 11, 'f3eee6'); slab(-3.3, 3.3, 12, 12.2, 0, 11, 'f3eee6'); slab(-2.1, 2.1, 11.8, 12, 0, 9.5, '6a7480'); slab(1.55, 1.8, 11.6, 11.8, 4.2, 5.4, 'd8dce0'); slab(1.9, 3.2, 4.2, 10.5, 0, 9.6, 'e6d8c2'); slab(-3.6, 3.6, -9, 13, 11, 11.2, 'ffffff')
+    for x, y, c in ((-2.75, 3.6, 'f4f4f2'), (-2.1, 3.7, 'f4f4f2'), (-2.8, 6.0, '3b2f2a'), (-2.1, 6.1, '3b2f2a')): slab(x-.24, x+.24, y-.65, y+.65, 0, .5, c)
+    slab(-3.1, -2.3, 8.3, 9.1, 0, 2.4, '7b8a99')
 def living():
-    slab(-9, 9, -9, 7, -.1, 0, 'c79a66'); slab(-9, 9, 7, 7.2, 0, 9, 'f1e8da'); slab(-2.6, 2.6, 4, 6.4, 0, 1.0, 'b9a78f'); slab(-2.6, 2.6, 5.7, 6.5, 1, 2.2, 'b9a78f'); slab(.3, 4.4, 6.9, 7, 2.6, 7, '1f2c4a'); slab(-3.7, -3.6, 5, 5.1, 0, 3.9, '40342c'); ball((-3.6, 5, 4.1), (.55, .55, .45), shade('ffd48a')); slab(-2.6, 2.6, .8, 3.2, 0, .03, 'e8dccb'); slab(-1.9, -.7, 6.9, 7, 3.2, 4.8, 'c99a6a')
+    slab(-14, 14, -9, 8.4, -.1, 0, 'c79a66'); slab(-14, 14, 8.4, 8.6, 0, 13, 'f1e8da'); slab(-5.2, 3.6, 4.6, 8.0, .35, 2.0, 'b9a78f'); slab(-5.2, 3.6, 7.0, 8.1, 2.0, 4.0, 'b9a78f'); slab(-5.9, -5.0, 4.6, 8.0, .35, 2.9, 'b9a78f'); slab(3.4, 4.3, 4.6, 8.0, .35, 2.9, 'b9a78f'); slab(-1.6, 5.6, 8.3, 8.4, 5.0, 11.4, '1f2c4a')
+    slab(-4.6, -2.8, 6.4, 7.0, 2.0, 3.6, 'e6c9a0'); slab(-6, 6, 1.2, 4.4, 0, .05, 'e8dccb'); slab(-4.6, -2.6, 8.25, 8.4, 5.6, 8.4, 'c99a6a'); slab(4.6, 6.4, 5.6, 7.4, 0, 2.4, '8a5f3c'); ball((5.5, 6.5, 3.7), (.95, .95, .8), shade('ffd48a'))
 DUSK = [((-3, -4, 5), 260, (.72, .84, 1), 4), ((3.5, -2, 3.2), 150, (1, .78, .5), 1.5), ((1.6, 3.2, 4.6), 260, (1, .76, .45), 1), ((-3, 3, 3), 90, (.6, .75, 1), 2)]
 CAFE = [((-3, -4.5, 4), 170, (.75, .85, 1), 4), ((-.6, 2.6, 2.8), 330, (1, .7, .36), 2.4), ((3.4, -2.5, 3.6), 190, (1, .82, .58), 1.6)]
 HOME = [((-1.8, -4, 5), 230, (1, .87, .7), 3), ((2.6, -1.5, 4.4), 150, (1, .85, .66), 2), ((0, 4, 5.4), 200, (1, .84, .62), 2)]
-SC = [dict(t=0, bg='07_street', set=street, cam=dict(wide=2.5, y=-6.0, z=1.35, tz=1.75), pan=lambda t: -.62+1.24*t/5.0, light=DUSK, dy=-.08, push=lambda t: 1.1, tint=(.9, .94, 1.02), world=((.45, .56, .8), .55)),
-      dict(t=5.0, bg='07_cafe', set=cafe, cam=dict(y=-5.4, z=1.4, tz=1.6), light=CAFE, dy=-.06, push=lambda t: 1.06+.06*sm(t, 5.8, 9.2), tint=(.94, .94, .96), world=((.42, .5, .72), .5)),
-      dict(t=9.3, bg='07_hall', set=hall, cam=dict(y=-6.2, z=1.5, tz=1.7), dy=-.1, push=lambda t: 1.12, light=HOME, world=((.95, .86, .74), .5)),
-      dict(t=11.1, bg='07_hall', set=hall, cam=dict(y=-6.2, z=1.5, tz=1.7), close=(.62, .05, 1.5, 1.75), light=HOME, world=((.95, .86, .74), .5)),
-      dict(t=12.6, bg='07_living', set=living, cam=dict(y=-6.6, z=1.6, tz=1.6), dy=-.14, push=lambda t: 1.26, light=HOME, tint=(1, .95, .87), world=((.95, .84, .7), .45))]
+EYE = dict(y=-5.4, z=1.1, tz=1.5)   # 어디서나 같은 눈높이·같은 거리 → 화면 속 크기도 같음
+WALK = lambda t: -.6+1.2*t/5.0; FW = 3.89   # 길에서 지나간 거리(화면 너비 단위)
+P = [dict(p=0, bg='07_street', set=street, cam=dict(EYE, wide=2.5), pan=WALK, light=DUSK, tint=(.9, .94, 1.02), world=((.45, .56, .8), .55), snow=1),
+     dict(p=1, bg='07_cafe', set=cafe, cam=EYE, light=CAFE, tint=(.94, .94, .96), world=((.42, .5, .72), .5), snow=.8),
+     dict(p=2, bg='07_hall', set=hall, cam=EYE, light=HOME, world=((.95, .86, .74), .5)),
+     dict(p=3, bg='07_living', set=living, cam=EYE, light=HOME, tint=(1, .95, .87), world=((.95, .84, .7), .45))]
+SC = [dict(P[0], t=0, mid=1, close=lambda t: (-.72, -.1, 1.5, 1.75+.05*t)),                 # 뭉게 얼굴: 손 시려
+      dict(P[0], t=1.5),                                                             # 둘이 나란히
+      dict(P[0], t=3.8, mid=1, close=lambda t: (.88, .1, 1.55, 1.7)),                        # 먹구 얼굴: 주머니에 넣어
+      dict(P[1], t=5.0),
+      dict(P[1], t=6.75, mid=1, close=(.72, 0, 1.5, 1.7)),                                  # 먹구: ...줘
+      dict(P[1], t=7.75, close=(-.35, 0, 1.4, 1.45)),                                # 뭉게+맞잡은 손
+      dict(P[2], t=9.3),
+      dict(P[2], t=11.1, mid=1, close=lambda t: (.62, -.1, 1.55, 1.7+.12*sm(t, 11.1, 12.5))),
+      dict(P[3], t=12.6, close=(0, -.1, 1.45, 1.22)),
+      dict(P[3], t=13.62, push=lambda t: 1.0+.2*sm(t, 14.1, 15.8), dy=0)]
 def props(): pass
 def act(cat, pup, t, k):
-    blk = lambda *at: any(abs(t-b) < .07 for b in at); u = t-SC[k]['t']; W2 = 2*math.pi*1.75
+    blk = lambda *at: any(abs(t-b) < .07 for b in at); k = SC[k]['p']; W2 = 2*math.pi*1.75
     c = dict(lid=1.0, open=flap(t, 'c')*.75, br=.012*sin(t+.3, .4)); p = dict(open=flap(t, 'p'), br=.012*sin(t, .5), shut='⌒')
     if blk(1.4, 4.0, 6.2, 8.8, 12.2, 14.3): c['lid'] = 1.72
     if blk(.9, 3.2, 6.6, 10.0, 13.6): p['lid'] = 1.72
     if k == 0:      # 나란히 걷기. 뭉게는 손을 모아 호호
-        x = SC[0]['pan'](t)*3.9*1.02; c = walk(W2*t, 1, c); p = walk(W2*t*1.12+.8, 1.05, p); shiver = .012*sin(t, 9)*(t < 3.6)
+        x = WALK(t)*FW; c = walk(W2*t, 1, c); p = walk(W2*t*1.12+.8, 1.05, p); shiver = .012*sin(t, 9)*(t < 3.6)
         for sg in (1, -1): h = key(t, (0, 1), (2.4, 1), (2.8, .35), (3.4, .35), (3.8, 0)); p[f'arm{sg}'] = pup.arm[sg][1]*(1-h)+V(sg*.14, -.62, .84)*h
         c['yaw'] = key(t, (0, -10), (1.4, -10), (1.65, -52), (2.3, -52), (2.6, -12), (3.6, -12), (3.9, -46), (4.8, -46), (5, -30)); p['yaw'] = key(t, (0, -14), (1.3, -14), (1.7, 10), (2.4, 10), (2.7, -12), (3.6, -12), (4.0, 12), (5, 0)); p['nod'] = key(t, (0, 9), (1.3, 6), (2.6, 0)); p['roll'] = 3*sin(t, .9)
         cat.place(x+.92, .12, 44, c['bob']); pup.place(x-.86+shiver, -.1, 44, p['bob'])
@@ -46,12 +62,12 @@ def act(cat, pup, t, k):
         c['arm-1'] = cat.arm[-1][1]*(1-g)+V(-.62, -.46, .74)*g if h <= 0 else None
         if c['arm-1'] is None: del c['arm-1']; hold(cat, pup, c, p, -1, 1, 1, V(0, -.12, .06+.05*joy*sin(t, 1.7))); q0 = V(-.62, -.46, .74); c['arm-1'] = q0*(1-h)+c['arm-1']*h; p['arm1'] = pup.arm[1][1]*(1-h)+p['arm1']*h
         elif g > 0: pass
-    elif k in (2, 3):   # 현관에서 손잡고 걸어 들어옴
-        st = 1-sm(t, 10.7, 11.05); y = key(t, (9.3, 3.4), (9.31, 3.4)) if t < 9.31 else 3.4-(min(t, 10.9)-9.31)*2.1; c = walk(W2*t, st, c); p = walk(W2*t+math.pi, st, p)
+    elif k == 2:   # 현관에서 손잡고 걸어 들어옴
+        st = 1-sm(t, 10.7, 11.05); y = 1.75 if t < 9.31 else 1.75-(min(t, 10.9)-9.31)*1.13; c = walk(W2*t, st, c); p = walk(W2*t+math.pi, st, p)
         c['blush'] = 1; c['yaw'] = key(t, (9.3, 0), (9.6, 18), (10.1, 18), (10.5, -20), (11.3, -20), (11.5, 6)); c['nod'] = key(t, (9.3, 0), (11.4, 0), (11.6, 7), (12.6, 7)); p['yaw'] = key(t, (9.3, 0), (9.6, 0), (10.0, 30)); p['roll'] = key(t, (9.9, 0), (10.2, 10), (11.1, 10)); p['wag'] = .1*sin(t, 3.4)
         cat.place(.78, y, 0, c['bob']); pup.place(-.76, y-.05, 0, p['bob']); hold(cat, pup, c, p, -1, 1, 1, V(0, -.08, .04+.04*st*sin(t, 1.75)))
     else:           # 거실: 말하고 나서 손잡은 채 창가로 걸어감
-        g = sm(t, 13.75, 14.2); turn = 180*sm(t, 13.6, 14.15); y = -.2+max(0, t-14.0)*1.9; c = walk(W2*t, g, c); p = walk(W2*t+math.pi, g, p); sq = key(t, (12.9, 0), (13.05, 1), (13.5, 0))
+        g = sm(t, 13.75, 14.2); turn = 180*sm(t, 13.6, 14.15); y = -.1+max(0, t-14.0)*1.75; c = walk(W2*t, g, c); p = walk(W2*t+math.pi, g, p); sq = key(t, (12.9, 0), (13.05, 1), (13.5, 0))
         c['blush'] = 1; c['yaw'] = key(t, (12.6, -24), (13.5, -24), (13.8, 0), (14.6, 0), (15.0, 34)); p['yaw'] = key(t, (12.6, 24), (13.5, 24), (13.8, 0), (14.5, 0), (14.9, -36)); p['wag'] = .15*sin(t, 3.8); p['roll'] = key(t, (12.6, 6), (13.6, 6), (14.0, 0), (14.6, 0), (15.0, -10))
         if 13.05 < t < 13.7: p['lid'] = 1.72; c['smile'] = 1
         r = math.radians(turn); cat.place(.78*math.cos(r), y+.78*math.sin(r), turn, c['bob']); pup.place(-.76*math.cos(r), y-.76*math.sin(r), turn, p['bob']+.06*sq)
@@ -60,7 +76,6 @@ def act(cat, pup, t, k):
     cat.pose(c); pup.pose(p)
 
 SIDE = dict(c=790, p=290)   # 말풍선 위치
-SNOW = {0: 1, 1: .8}        # 눈 내리는 장면(양)
 def ev(crunch, tap, whoosh):   # 발소리: 눈길은 뽀드득, 집은 톡톡
     o = [(i/3.5+.07, crunch()*(.8 if i % 2 else 1)) for i in range(int(5.5*3.5))]+[(i/3.5+.2, crunch()*.6) for i in range(int(5.3*3.5))]
     return o+[(9.35+i/3.5, tap()) for i in range(5)]+[(14.1+i/3.5, tap()) for i in range(5)]+[(9.05, whoosh())]

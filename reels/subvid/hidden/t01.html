@@ -1,0 +1,66 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- 공개 맛보기 릴스 01 「왜 그랬어? · 남자에겐 이렇게 들려요」 · 1080×1920 · node render_mg.js t01 → python3 mix_t01.py -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&family=Noto+Serif+KR:wght@700;900&display=block">
+<link rel="stylesheet" href="hidden.css">
+<style>
+svg#art{position:absolute;inset:0;width:1080px;height:1920px;overflow:visible}
+.L{display:none}.wm{display:inline-block;overflow:hidden;vertical-align:bottom;padding:0 .04em .06em}.wd{display:inline-block;transform-origin:0 100%}
+.why{font-size:54px;font-weight:700;line-height:1.42;color:var(--ink)!important}
+#title{position:absolute;left:0;right:0;top:322px;text-align:center;font-family:'Noto Serif KR',serif;font-weight:900;letter-spacing:-.04em;color:#1b1814}
+#title small{display:block;font:700 38px 'Noto Sans KR',sans-serif;letter-spacing:-.02em;color:#7d7366;margin-bottom:8px}
+#title b{display:block;font-size:112px;line-height:1.18;color:#9a6a1f}#title span{display:block;font-size:74px;line-height:1.3}
+.dk #title,.dk #layers .L,.dk #mast b{color:#f7f1e6!important}.dk #title small{color:#cfc4b2}.dk #title b,.dk .gold{color:#efc46d!important}
+</style></head><body>
+<div id="stage"><div id="grain"></div>
+ <svg id="art" viewBox="0 0 1080 1920"></svg>
+ <div id="mast"><div class="w"><b>HIDDEN</b> · No.01</div></div>
+ <div id="title"><small>싸운 다음 날,</small><b>“왜 그랬어?”</b><span>남자에겐 이렇게 들려요</span></div>
+ <div id="layers"></div>
+</div>
+<script src="t01_cues.js"></script><script src="mg.js"></script>
+<script>
+const q=k=>Q[k][0],qe=k=>Q[k][1],GY=1200,MX=300,HX=770;
+const tk=(k,t)=>{const a=ENV[k],f=t*30,i=Math.floor(f);return i<0||i+1>=a.length?0:lerp(a[i],a[i+1],f-i)};
+const TX=[[q('n1')-.02,q('n1')+.5,'남자한테는,',1290,'why',.12],[q('n1')+.76,q('m2')-.1,'질문이 아니라 *취조예요.',1290,'why',.3]];
+let _c=null;const TWD=(s,z,w=700)=>{_c=_c||document.createElement('canvas').getContext('2d');_c.font=`${w} ${z}px "Noto Sans KR"`;return _c.measureText(s).width};
+const L0=q('n1')+.35,OFF=q('m3')-.12,LX=HX+6,LY=742; // 취조등: 켜짐 · 꺼짐
+function mine(s,t,a,b,{dark=false,cur=false,n=s.length}={}){const p=a<0?1:spr(t,a,2.2,8),e=eio(seg(t,b,b+.25));if(t<a||e>=1)return'';const w=TWD(s,50)+100,x=Math.max(MX+w/2-150,90+w/2),u=s.slice(0,n);
+  return g(bubble(w,120,{fill:dark?C.ink:C.card,stroke:C.ink,sw:5,tail:MX-x,tl:50,r:48})+txt(u,-w/2+50,18,50,{a:'start',fill:dark?'#f7f1e6':C.ink})+(cur&&Math.floor(t*2.6)%2===0?`<rect x="${n1(-w/2+56+TWD(u,50))}" y="-28" width="6" height="56" rx="3" fill="${C.gold2}"/>`:''),{x,y:790-e*30,sx:p*(1+tk('F',t)*.05),o:1-e});}
+function his(t,parts,end,{x=700,y=880,think=false}={}){if(t<parts[0][0]-.05||t>end+.25)return'';let i=0;parts.forEach((p,j)=>{if(t>=p[0])i=j});
+  const s=parts[i][1],w=TWD(s,46)+84,p=spr(t,i?parts[i][0]:parts[0][0]-.05,2.3,8),e=eio(seg(t,end,end+.22));x=Math.min(x,960-w/2);const tx=HX-10,wob=think?Math.sin(t*5)*3:0;
+  const b=think?bubble(w,104,{fill:C.card,stroke:C.ink,sw:5,r:52})+[[.42,18],[.78,11]].map(([v,r])=>`<circle cx="${n1((tx-x)*v)}" cy="${n1(54+v*50)}" r="${r}" fill="${C.card}" stroke="${C.ink}" stroke-width="5"/>`).join(''):bubble(w,104,{fill:C.card,stroke:C.ink,sw:5,r:46,tail:Math.max(-w/2+50,Math.min(w/2-50,tx-x)),tl:38});
+  return g(b+txt(s,0,16,46),{x,y:y+wob,sx:i?lerp(.86,1,p):p,o:1-e});}
+const lit=t=>t>=L0?(t<L0+.12?Math.floor((t-L0)*30)%2:1)*(t<OFF?1:0):0,SW=t=>t>L0&&t<OFF?Math.sin((t-L0)*3.4)*Math.exp(-(t-L0)*.35)*9:0;
+function lamp(t){const sw=SW(t),on=lit(t);
+  if(t<=L0-.35||t>=OFF+.3)return['',''];let bg='',o='';const dn=spr(t,L0-.35,1.6,6),up=eio(seg(t,OFF,OFF+.28)),y=LY-(1-dn)*170-up*170,a=sw*Math.PI/180,lx=LX+Math.sin(-a)*120,op=Math.min(1,seg(t,L0-.35,L0-.22))*(1-up);
+    const k=on&&t<OFF?1:0,p=(dx,dy)=>`${n1(lx+dx*Math.cos(a)-dy*Math.sin(a))} ${n1(y+dx*Math.sin(a)+dy*Math.cos(a))}`;
+    if(k)o+=`<path fill-rule="evenodd" d="M-60 -60H1140V1980H-60ZM${p(-62,34)}L${p(-190,474)}Q${p(0,500)} ${p(190,474)}L${p(62,34)}Z" fill="#17130d" opacity=".72"/>`,bg=`<path d="M${p(-62,34)}L${p(-190,474)}Q${p(0,500)} ${p(190,474)}L${p(62,34)}Z" fill="#f2cf7a" opacity=".55"/>`;
+    o+=`<g opacity="${op.toFixed(3)}"><path d="M${LX} ${n1(y-74)}L${n1(lx)} ${n1(y-20)}" stroke="${C.ink}" stroke-width="7" stroke-linecap="round"/>`+g(`<path d="M-26 -26H26L74 32H-74Z" fill="${C.ink}" stroke="${C.ink}" stroke-width="8" stroke-linejoin="round"/><path d="M-30 34A30 26 0 0 0 30 34Z" fill="${k?'#ffe9a8':C.dim}"/>`,{x:lx,y,r:sw})+'</g>';
+    if(k&&t>L0+.4&&t<q('m2')+1.1)[0,1,2].forEach(j=>{const v=((t-L0-.4)*1.5+j*.33)%1;o+=`<path d="M0 -14C9 0 11 5 11 10A11 11 0 0 1 -11 10C-11 5 -9 0 0 -14Z" transform="translate(${n1(HX+[-66,72,60][j])} ${n1(GY-150+v*80)})" fill="#8fb4cc" stroke="${C.ink}" stroke-width="3" opacity="${Math.sin(v*Math.PI).toFixed(2)}"/>`;});return[bg,o];}
+function render(t){let o=`<path d="M70 ${GY}H1010" stroke="${C.ink}" stroke-width="5" stroke-linecap="round"/>`;
+  const X=q('x'),M=q('m1'),N=q('n1'),A=q('m2'),R=q('m3'),F=q('f2'),h0=X+.72,h1=M+1.3,on=lit(t)&&t<OFF,sl=eio(seg(t,R+.75,R+1.35));
+  const jolt=hit(t,h0,6,8)*9+hit(t,L0,7,9)*7;
+  const LT=lamp(t);o+=LT[0];
+  // 나
+  o+=who('me',MX,GY,{t,s:1.12,mood:t<h0?'calm':t<R+.5?'sad':t<F?'wide':'sad',look:t<F+.9?[.6,0]:[.1,-.15],lift:Math.max(0,hit(t,F+.02,1.2,4))*46,r:t>F?Math.sin((t-F)*9)*4*(1-seg(t,F+.9,F+1.3)):0,name:1,talk:tk('F',t)});
+  // 그: 놀람 → 취조 → 슬쩍 눕기
+  const tr=on&&t<A?Math.sin(t*62)*2.2:0;
+  o+=who('he',HX+tr,GY,{t,s:1.12,sx:1+sl*.22,sy:1-sl*.42,mood:t<h0-.1?'calm':t<M+1.2?'wide':t<N?'guard':t<A?'wide':t<R?'guard':'calm',look:t<N?[-.55,0]:t<A?[0,-.45]:t<A+.9?[Math.sin((t-A)*7)*.7,0]:t<R?[.7,-.1]:[.55,.35],r:t>M&&t<N?Math.sin(t*15)*2.4:0,lift:Math.max(0,hit(t,h0+.02,1.2,4))*56+Math.max(0,hit(t,h1,1.3,5))*24,name:1,talk:tk('M',t)});
+  if(t>F)[0,1,2].forEach(k=>{const p=(t-F)*.62-k*.33;if(p<=0||p>=1)return;o+=g(txt('z',0,0,44+p*26,{serif:1,w:900,fill:C.dim}),{x:HX+70+p*70+Math.sin(p*7)*8,y:GY-120-p*150,r:12,o:Math.sin(p*Math.PI)});});
+  // 물음표 두 개
+  [[X+.2,h0,1],[M+.75,h1,.8]].forEach(([p,h,z])=>{if(t<p||t>h+.7)return;const f=seg(t,p,h),b=seg(t,h,h+.65);const x=t<h?lerp(MX+60,HX-86,f):lerp(HX-86,HX-250,b),y=t<h?lerp(960,1080,f)-Math.sin(f*Math.PI)*110:1080-300*b+420*b*b;
+    o+=g(txt('?',0,46,150*z,{serif:1,w:900,fill:C.gold}),{x,y,r:t<h?f*50:50-b*280,o:1-seg(b,.45,.95),sx:.5+.5*seg(t,p,p+.14)});});
+  // 어두워짐 + 취조등
+  o+=LT[1];
+  o+=mine('왜 그랬어?',t,-1,F-.45);
+  o+=mine('아니, 그럼 뭐라고 해?',t,F-.12,99,{dark:true,cur:true,n:Math.round(13*seg(t,F-.05,F+1.05))});
+  o+=his(t,[[M,'왜? 왜냐고?'],[M+1.3,'나 변호사 불러야 돼?']],qe('m1')+.1,{think:true,x:735,y:925});
+  o+=his(t,[[A,'일단…'],[A+.5,'피곤하다고 하자.']],qe('m2')+.12,{think:true,x:560,y:945});
+  o+=his(t,[[R,'나 피곤해.'],[R+.95,'내일 얘기해.']],F+.1,{x:760,y:925});
+  document.getElementById('art').innerHTML=g(o,{x:jolt,y:-jolt*.4});layText(t);document.getElementById('stage').classList.toggle('dk',!!on);}
+// 스토리 카드(?story) · 답은 가려 둠
+const STORY=new URLSearchParams(location.search).get('story');
+if(STORY){document.getElementById('title').innerHTML='<small>“왜 그랬어?” 말고,</small><b>뭐라고 보내요?</b><span>이번 주 HIDDEN No.01</span>';const R0=render;render=()=>{R0(T-.35);const a=document.getElementById('art');
+  a.innerHTML+=`<defs><filter id="bl" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="13"/></filter></defs>`+g(bubble(560,124,{fill:C.ink,r:50})+`<g filter="url(#bl)">`+[[-215,110],[-85,70],[5,60],[85,130]].map(([x,w])=>`<rect x="${x}" y="-22" width="${w}" height="44" rx="10" fill="#f7f1e6"/>`).join('')+'</g>',{x:540,y:1390})+g(`<circle r="40" fill="${C.gold}"/><path d="M-11 -4V-13a11 11 0 0 1 22 0V-4" fill="none" stroke="#fff" stroke-width="5"/><rect x="-17" y="-5" width="34" height="25" rx="5" fill="#fff"/>`,{x:812,y:1340})+txt('매주 일요일, 그대로 보낼 수 있는 세 줄',540,1530,42,{fill:C.ink});};}
+window.addEventListener('load',async()=>{buildText(document.getElementById('layers'),TX);await document.fonts.ready;render(0);window.READY=true;});
+</script></body></html>

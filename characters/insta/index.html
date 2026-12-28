@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>먹구뭉게 인스타 세팅</title>
+<meta name="claude:search" content="먹구와 뭉게 인스타그램 계정을 여는 데 필요한 것을 모은 페이지. 계정 이름, 프로필 소개, 프로필 사진과 릴스 10편의 영상, 표지, 캡션을 보고 복사하거나 저장한다. 인스타 프로필 미리보기와 올리는 순서가 있다. 업로드 키트, 콘텐츠 캘린더.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b2230);--ink:light-dark(#27324a,#eef2fa);--soft:light-dark(#5a6680,#b3bed3);--blue:light-dark(#c9d8ee,#2d3b57);--yel:light-dark(#ffe9ad,#4a4027);--red:light-dark(#d23c2f,#ff8f82);--line:light-dark(#dbe2ee,#3a465e);--btn:light-dark(#27324a,#eef2fa);--btnt:light-dark(#fff,#1b2230)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Noto Sans KR',sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3{font-family:Jua,'Noto Sans KR',sans-serif;font-weight:400;line-height:1.15;margin:0}
+h1{font-size:clamp(32px,6vw,50px)}h2{font-size:clamp(28px,4.4vw,38px)}h3{font-size:25px}p{margin:0}
+.band{padding:clamp(28px,5vw,60px) max(5vw,16px)}.in{max-width:1080px;margin:auto}
+.blue{background:var(--blue)}.yel{background:var(--yel)}
+.top{display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr);gap:clamp(24px,5vw,60px);align-items:start}
+.phone{background:var(--bg);border-radius:26px;padding:18px 0 0;overflow:hidden}
+.ph{padding:0 16px}.phone .id{font-weight:700;font-size:18px}
+.head{display:flex;gap:18px;align-items:center;margin:12px 0}.head img{width:86px;height:86px;border-radius:50%}
+.st{display:flex;flex:1;justify-content:space-around;text-align:center;font-size:14px;line-height:1.35}.st b{display:block;font-size:17px}
+.bio{white-space:pre-line;font-size:14.5px;line-height:1.5;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}.grid a{position:relative;aspect-ratio:3/4;display:block}
+.grid img{width:100%;height:100%;object-fit:cover;display:block}.grid span{position:absolute;bottom:5px;right:5px;background:#27324a;color:#fff;font-size:13px;line-height:1;padding:4px 7px;border-radius:9px}
+.f{margin-top:22px}.f b{display:block;font-size:14px;color:var(--soft);font-weight:500}.f .v{font-size:18px;font-weight:700;white-space:pre-line;margin:3px 0 9px}.f .n{font-size:14.5px;margin-top:8px}
+button{font:500 15px 'Noto Sans KR',sans-serif;min-height:44px;padding:0 17px;border-radius:22px;border:1.5px solid var(--btn);background:var(--btn);color:var(--btnt);cursor:pointer}
+button.s{background:transparent;color:var(--ink)}button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:9px}
+.post{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr);gap:clamp(20px,4vw,48px);padding:38px 0;border-top:1px solid var(--line);scroll-margin-top:10px}
+.post:first-of-type{border:0}.post video{width:100%;aspect-ratio:9/16;border-radius:18px;background:#222;display:block}
+.post .o{color:var(--red);font-weight:700;margin-bottom:4px}.post .w{color:var(--soft);margin:8px 0 14px;font-size:15px}
+.cap{white-space:pre-line;background:var(--yel);border-radius:18px;padding:18px 20px;margin-bottom:14px}
+ol{margin:18px 0 0;padding-left:22px;max-width:44em}li{margin:9px 0}
+#msg{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--btn);color:var(--btnt);padding:11px 20px;border-radius:22px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}#msg.on{opacity:1}
+@media(max-width:640px){.top,.post{grid-template-columns:minmax(0,1fr)}.phone{max-width:370px;width:100%;margin:auto}.post video{max-width:290px;margin:auto}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#msg{transition:none}}
+</style></head><body>
+<section class="band blue"><div class="in top">
+<div class="phone"><div class="ph"><div class="id" data-t="id"></div>
+<div class="head"><img src="profile.jpg" alt="나란히 앉은 회색 고양이 먹구와 하얀 강아지 뭉게"><div class="st"><div><b>10</b>게시물</div><div><b>-</b>팔로워</div><div><b>-</b>팔로잉</div></div></div>
+<b data-t="name" style="font-size:14.5px"></b><p class="bio" data-t="bio"></p></div><div class="grid" id="grid"></div></div>
+<div><h1>먹구뭉게 인스타 세팅</h1><p style="margin-top:12px">프로필 화면은 10편을 다 올린 뒤의 모습입니다. 아래 내용을 하나씩 복사해서 넣으세요.</p><div id="fields"></div></div>
+</div></section>
+<section class="band"><div class="in"><h2>영상 10편과 캡션</h2><p style="margin-top:10px">올리는 순서대로 놓았습니다. 캡션에는 해시태그 5개가 들어 있습니다.</p><div id="posts"></div></div></section>
+<section class="band yel"><div class="in"><h2>올리기 전에 볼 것</h2><ol>
+<li><b>목소리</b>는 아직 임시 AI 목소리입니다. 캡컷 목소리로 바꾼 뒤에 시작하는 걸 추천합니다.</li>
+<li>올릴 때 고급 설정에서 <b>AI 정보 표시</b>를 켜세요.</li>
+<li>표지는 저장한 <b>표지 사진</b>을 고르세요. 결말이 보이지 않는 장면으로 골랐습니다.</li>
+<li>처음에는 <b>이틀에 한 편</b>이면 충분합니다. 10편이면 약 3주입니다.</li>
+<li>다 올리면 <b>영화, 사랑한다는 말, 손 시려</b> 편을 맨 위에 고정하세요.</li>
+<li>댓글에 답할 때는 먹구 말투로 짧게 답하세요. 예: "…고마워", "밥 먹었어?"</li></ol></div></section>
+<div id="msg" role="status"></div>
+<script>{
+const P={id:'mukgu.mungge',name:'먹구뭉게 | 무뚝뚝 고양이 ♥ 애교 강아지',bio:'☁️ 먹구름이랑 뭉게구름이 연애하는 중\n🐱 먹구: 말은 퉁명, 행동은 다정\n🐶 뭉게: 안 삐졌어 (삐짐)\n💌 우리 얘기 같으면 태그하고 가기'};
+const F=[['id','계정 이름','이미 쓰는 사람이 있으면 차례로 넣어보세요: mukgu_mungge, hello.mukgu.mungge, mukgu.and.mungge'],['name','프로필 이름','검색에 걸리도록 고양이와 강아지를 같이 넣었습니다.'],['bio','소개글',''],['cat','카테고리','프로페셔널 계정으로 바꾸면 고를 수 있습니다.','디지털 크리에이터']];
+const V=[
+[6,'영화 끝까지 본다던 여친','대표 영상. 다 올린 뒤에도 맨 위에 고정',`"오늘은 진짜 끝까지 볼 거야!"
+(12분 뒤)
+
+결말은 먹구가 알려줬어요.
+"둘이 잘 살았대."
+
+영화 틀면 먼저 자는 사람 태그하기 🍿`,'#먹구뭉게 #커플일상 #커플공감 #집데이트 #영화데이트'],
+[7,'손 시리다는 여친','겨울이 지나기 전에 올리기',`손 시리다고 하면
+장갑 끼라는 남자 🧤
+
+근데 놓을까? 하면
+꽉 잡으래요.
+
+장갑 있어도 안 가져왔다고 해본 사람 손 🖐️`,'#먹구뭉게 #겨울데이트 #츤데레남친 #커플공감 #설렘'],
+[5,'한 입만 달라는 여친','소리를 끄고 봐도 이해되는 편',`한 입만 = 다 먹겠다는 뜻 🍟
+
+근데 먹구는 이미 알고 있었어요.
+처음부터 두 개 샀거든요.
+
+다이어트 중이라면서 한 입만 하는 사람 누구야`,'#먹구뭉게 #한입만 #다이어트공감 #커플일상 #커플공감'],
+[10,'사랑한다는 말 안 하는 남친','저장과 공유를 노리는 편',`밥 먹었어?
+춥다, 이불 덮어.
+
+사랑한다는 말은 안 하는데
+매일 하고 있었네요.
+
+내 사람은 사랑한다는 말을 뭐라고 해요? 댓글로 알려주세요 💌`,'#먹구뭉게 #사랑한다는말 #무뚝뚝한남친 #연애공감 #커플일상'],
+[8,'질투 안 한다는 남친','첫 대사가 가장 강한 편',`질투 안 한대요.
+
+그냥 몇 살인지,
+어디 사는지만 궁금하대요.
+길 물어보려고 🙄
+
+질투 안 한다면서 다 물어보는 사람 태그하기`,'#먹구뭉게 #질투 #츤데레남친 #커플공감 #연애공감'],
+[2,'안 삐졌다는 여친 푸는 법','가볍게 공감하는 편',`안 삐졌다 = 삐졌다
+그래? = 큰일 났다
+
+먹구가 찾은 정답은 케이크 🍰
+오다가 보였대요. 한 시간 줄 서는 집인데.
+
+여러분은 뭐 사주면 풀려요?`,'#먹구뭉게 #안삐졌어 #여친기분풀어주기 #커플일상 #연애공감'],
+[4,'아무거나 먹자는 여친','친구나 연인을 태그하기 좋은 편',`"아무거나!"
+떡볶이? 어제 먹었잖아
+피자? 살찌는데
+
+그래서 뭐 먹었냐면요.
+떡볶이요.
+
+아무거나가 제일 어려운 사람 태그하기`,'#먹구뭉게 #아무거나 #떡볶이 #오늘뭐먹지 #커플공감'],
+[1,'웃으라 해도 안 웃는 남친','7초짜리 짧은 편',`커플 사진 찍을 때마다
+표정이 똑같은 사람 📸
+
+그래서 뭉게가 직접 올려줬어요.
+입꼬리.
+
+사진첩에 같은 표정만 있는 남친 태그하기`,'#먹구뭉게 #커플사진 #무뚝뚝한남친 #커플일상 #커플공감'],
+[3,'나 뭐 달라진 거 없어?','남자들도 많이 공감하는 질문',`세상에서 제일 무서운 질문.
+"나 뭐 달라진 거 없어?"
+
+먹구 대답: 눈 두 개, 코 하나.
+근데 앞머리 1센치 자른 건 알고 있었어요 ✂️
+
+내 남친은 며칠 만에 알아챌까요?`,'#먹구뭉게 #앞머리 #남친반응 #커플공감 #연애공감'],
+[9,'나 살쪘지? 정답 아는 남친','호불호가 있어 마지막에',`빨리 대답해도 혼나고
+늦게 대답해도 혼나는 질문.
+
+먹구는 생각해 보고 말했어요.
+"볼살이 제일 귀여워."
+
+이거 정답이에요, 오답이에요? 댓글로 판정해 주세요 ⚖️`,'#먹구뭉게 #볼살 #남친반응 #커플공감 #커플일상']];
+const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');let dl=null,tm;
+const say=t=>{const m=$('#msg');m.textContent=t;m.classList.add('on');clearTimeout(tm);tm=setTimeout(()=>m.classList.remove('on'),2600)};
+const copy=async t=>{try{await navigator.clipboard.writeText(t);say('복사했습니다')}catch{say('복사가 막혔습니다. 글자를 길게 눌러 복사해 주세요')}};
+const save=async(src,name)=>{if(!dl)return;say('파일을 준비하고 있습니다');try{const r=await fetch(src);if(!r.ok)throw 0;await dl.save({filename:name,data:await r.blob()});say('저장했습니다')}catch(e){say(e&&e.code==='declined'?'저장을 취소했습니다':'저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요')}};
+document.querySelectorAll('[data-t]').forEach(e=>e.textContent=P[e.dataset.t]);
+$('#fields').innerHTML=F.map(([k,l,n,v])=>`<div class="f"><b>${l}</b><div class="v">${v||P[k]}</div>${v?'':`<button data-c="${k}">${l} 복사</button>`}${n?`<p class="n">${n}</p>`:''}</div>`).join('')+'<div class="f"><b>프로필 사진</b><div class="v">둘이 나란히 앉은 사진</div><button class="s" data-s="profile.jpg" data-n="먹구뭉게_프로필.jpg" hidden>프로필 사진 저장</button></div>';
+const pin=[6,10,7],rest=V.map(v=>v[0]).filter(n=>!pin.includes(n)).reverse();
+$('#grid').innerHTML=[...pin,...rest].map(n=>`<a href="#ep${n}"><img src="th${pad(n)}.jpg" alt="${V.find(v=>v[0]===n)[1]}">${pin.includes(n)?'<span>고정</span>':''}</a>`).join('');
+$('#posts').innerHTML=V.map(([n,t,w,c,h],i)=>`<article class="post" id="ep${n}"><video src="ep${pad(n)}.mp4" poster="cover${pad(n)}.jpg" controls playsinline preload="none" aria-label="${t}"></video><div><p class="o">${i+1}번째로 올리기</p><h3>${t}</h3><p class="w">${n}화 · ${w}</p><div class="cap">${c}\n\n${h.split(" ").map(x=>`<span style="white-space:nowrap">${x}</span>`).join(" ")}</div><div class="row"><button data-p="${i}">캡션 복사</button><button class="s" data-s="ep${pad(n)}.mp4" data-n="먹구뭉게_${pad(n)}화.mp4" hidden>영상 저장</button><button class="s" data-s="cover${pad(n)}.jpg" data-n="먹구뭉게_${pad(n)}화_표지.jpg" hidden>표지 저장</button></div></div></article>`).join('');
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c)copy(P[b.dataset.c]);else if(b.dataset.p)copy(V[b.dataset.p][3]+'\n\n'+V[b.dataset.p][4]);else if(b.dataset.s)save(b.dataset.s,b.dataset.n)});
+document.addEventListener('play',e=>document.querySelectorAll('video').forEach(v=>v!==e.target&&v.pause()),true);
+if(window.claude?.use)claude.use('downloads').then(d=>{dl=d;if(d)document.querySelectorAll('[data-s]').forEach(b=>b.hidden=false)}).catch(()=>{});
+console.log('bio',P.bio.length,'name',P.name.length);
+}</script></body></html>

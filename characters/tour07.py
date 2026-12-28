@@ -28,20 +28,21 @@ CAFE = [((-3, -4.5, 4), 170, (.75, .85, 1), 4), ((-.6, 2.6, 2.8), 330, (1, .7, .
 HOME = [((-1.8, -4, 5), 230, (1, .87, .7), 3), ((2.6, -1.5, 4.4), 150, (1, .85, .66), 2), ((0, 4, 5.4), 200, (1, .84, .62), 2)]
 EYE = dict(y=-5.4, z=1.1, tz=1.5)   # 어디서나 같은 눈높이·같은 거리 → 화면 속 크기도 같음
 WALK = lambda t: -.6+1.2*t/5.0; FW = 3.89   # 길에서 지나간 거리(화면 너비 단위)
+HALLY = lambda t: 1.75-(min(max(t, 9.31), 10.9)-9.31)*1.13; LIVY = lambda t: -.1+max(0, t-14.0)*1.75   # 앞뒤로 걸은 거리: 카메라가 같이 따라가 크기를 유지
 P = [dict(p=0, bg='07_street', set=street, cam=dict(EYE, wide=2.5), pan=WALK, light=DUSK, tint=(.9, .94, 1.02), world=((.45, .56, .8), .55), snow=1),
      dict(p=1, bg='07_cafe', set=cafe, cam=EYE, light=CAFE, tint=(.94, .94, .96), world=((.42, .5, .72), .5), snow=.8),
      dict(p=2, bg='07_hall', set=hall, cam=EYE, light=HOME, world=((.95, .86, .74), .5)),
      dict(p=3, bg='07_living', set=living, cam=EYE, light=HOME, tint=(1, .95, .87), world=((.95, .84, .7), .45))]
-SC = [dict(P[0], t=0, mid=1, close=lambda t: (-.72, -.1, 1.5, 1.75+.05*t)),                 # 뭉게 얼굴: 손 시려
+SC = [dict(P[0], t=0, mid=1, close=lambda t: (-.8, -.1, 1.8, 1.72+.05*t)),                 # 뭉게 얼굴: 손 시려
       dict(P[0], t=1.5),                                                             # 둘이 나란히
-      dict(P[0], t=3.8, mid=1, close=lambda t: (.88, .1, 1.55, 1.7)),                        # 먹구 얼굴: 주머니에 넣어
+      dict(P[0], t=3.8, mid=1, close=lambda t: (.86, .1, 1.82, 1.7)),                        # 먹구 얼굴: 주머니에 넣어
       dict(P[1], t=5.0),
-      dict(P[1], t=6.75, mid=1, close=(.72, 0, 1.5, 1.7)),                                  # 먹구: ...줘
-      dict(P[1], t=7.75, close=(-.35, 0, 1.4, 1.45)),                                # 뭉게+맞잡은 손
-      dict(P[2], t=9.3),
-      dict(P[2], t=11.1, mid=1, close=lambda t: (.62, -.1, 1.55, 1.7+.12*sm(t, 11.1, 12.5))),
-      dict(P[3], t=12.6, close=(0, -.1, 1.45, 1.22)),
-      dict(P[3], t=13.62, push=lambda t: 1.0+.2*sm(t, 14.1, 15.8), dy=0)]
+      dict(P[1], t=6.75, mid=1, close=(.72, 0, 1.8, 1.7)),                                  # 먹구: ...줘
+      dict(P[1], t=7.75, close=(-.3, 0, 1.68, 1.42)),                                # 뭉게+맞잡은 손
+      dict(P[2], t=9.3, push=lambda t: (5.4+HALLY(t))/5.4),
+      dict(P[2], t=11.1, mid=1, close=lambda t: (.62, -.1, 1.84, 1.7+.12*sm(t, 11.1, 12.5))),
+      dict(P[3], t=12.6, close=(0, -.1, 1.55, 1.2)),
+      dict(P[3], t=13.62, push=lambda t: (5.4+LIVY(t))/5.3)]
 def props(): pass
 def act(cat, pup, t, k):
     blk = lambda *at: any(abs(t-b) < .07 for b in at); k = SC[k]['p']; W2 = 2*math.pi*1.75

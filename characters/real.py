@@ -26,7 +26,8 @@ from scipy.interpolate import CubicSpline
 _x = np.linspace(0, 1, 256); XY = _x, np.clip(CubicSpline([0, .25, .55, .8, 1], [0, .225, .575, .86, 1], bc_type='natural')(_x), 0, 1)
 CAMS = dict(wide=((0, -8.3, 1.95), (0, 0, 1.38), 85), cat=((-.42, -8.3, 1.75), (-.5, 0, 1.52), 138), two=((.06, -8.3, 1.8), (.06, 0, 1.5), 112))
 # 편마다 캐릭터에 입히는 빛: 색(r,g,b), 밝기, 그림자 세기
-LOOK = {}
+_d, _n = dict(tint=(1.02, 1, .96), gain=.84), dict(tint=(1.1, .98, .8), gain=.62)
+LOOK = {**{e: _d for e in (1, 2, 3, 4, 5, 8, 9)}, 6: dict(tint=(.98, .97, .98), gain=.6), 7: dict(tint=(.93, .99, 1.1), gain=.68), 10: _n}
 def crop(im, name, y=-.55):   # 넓은 화면 사진 -> 클로즈업 화면(앉은 자리 기준으로 맞춤)
     if name == 'wide': return im
     def cam(n):

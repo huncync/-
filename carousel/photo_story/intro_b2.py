@@ -1,6 +1,7 @@
 # 소개 캐러셀 B안 보강안 · 10장 (12/28) · intro_b.py 디자인 그대로, 아래만 바꿈
 #  - 표지 한 줄: "여자분들께" · 3장: 시작한 이유(12/21 지훈님 답) + "실제 카톡" 문구 뺌(신청서의 "분석에만 쓰고"와 부딪혀 보임)
 #  - 새 장 「이런 날, 여기로 오십시오」 · 순서: 번역 → 예시 → 이런 날 → 바라는 것
+#  - 표지 로고: 프로필에 고정했을 때 핀 아이콘에 가리지 않게 왼쪽으로 (12/28 저녁)
 #  - 글자가 얼굴을 덮던 장(번역기 · 지키는 것)은 글자를 아래로 · 마지막 장은 얼굴이 다 보이게
 # python3 intro_b2.py → node render66.js cintro_b2 → ../cintro_b2_slide_NN.png
 import intro_b as B
@@ -12,6 +13,9 @@ def rep(s, a, b):
 css = rep(B.CSS, '&display=block"', '&family=IBM+Plex+Sans+KR:wght@500;700&display=block"')
 css = rep(css, '</style>', '''
 #s1 .c { font-size:44px; font-weight:900; color:#ffe07a; margin-top:24px; }
+/* 고정하면 오른쪽 위에 핀 아이콘이 얹혀 로고의 N이 가려짐 → 로고를 아래 제목과 같은 왼쪽 선에 맞추고 조금 줄임 */
+#s1 .mast { left:6%; right:auto; text-align:left; font-size:108px; }
+#s1 .sub { left:6.4%; right:auto; text-align:left; top:14.6%; }
 #s3 .hd2 { font-size:40px; line-height:1.45; }
 #s3 .w small { font-family:'Noto Serif KR'; }
 /* 번역기 장 · 얼굴이 보이게 카드를 내리고, 바닥 쪽은 어둡게 */

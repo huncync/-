@@ -13,8 +13,8 @@ def snow(t, n, front, dx):   # 내리는 눈의 투명도 그림
         if xs.stop <= xs.start or ys.stop <= ys.start: continue
         yy, xx = np.mgrid[ys, xs]; a[ys, xs] = np.maximum(a[ys, xs], np.clip((r-np.hypot(xx-px, yy-py))/(r*(.9 if front else .6))+.2, 0, 1)*(.45 if front else .4+.4*z))
     return Image.fromarray((a*255).astype('uint8'))
-def back(im, x, y, z):
-    W, H = im.size; w = H*9/16; cx, cy = W/2+x*w, H/2-y*w; return im.transform((1080, 1920), Image.EXTENT, (cx-w/2/z, cy-H/2/z, cx+w/2/z, cy+H/2/z), Image.BICUBIC)
+def back(im, x, y, z):   # 사진 밖(검은 테두리)이 안 보이게 1배보다 넓게는 안 잡음
+    z = max(z, 1); W, H = im.size; w = H*9/16; cx, cy = W/2+x*w, H/2-y*w; return im.transform((1080, 1920), Image.EXTENT, (cx-w/2/z, cy-H/2/z, cx+w/2/z, cy+H/2/z), Image.BICUBIC)
 def one(a):
     import tour, importlib; ep, src, out, k, i = a; D = importlib.import_module(f'tour{ep:02d}'); t = k/24; n = tour.scene_at(D, i/24); s = D.SC[n]; f = s['bg']
     if f not in _c: b = Image.open(f'{BG}/{f}.jpg').convert('RGB'); _c[f] = b

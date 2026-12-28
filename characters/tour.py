@@ -11,7 +11,8 @@ def window(s, t):   # 화면 창: 기본 구도에서 (가로 이동, 세로 이
     if 'close' in s:
         X, Y, Z, z = s['close']; a = math.atan2(c['tz']-c['z'], -c['y']); dy, dz = Y-c['y'], Z-c['z']; dep = dy*math.cos(a)+dz*math.sin(a); f = c['lens']/36; x, y = (X-c['x'])/dep*f, (-dy*math.sin(a)+dz*math.cos(a))/dep*f
     if 'push' in s: z *= s['push'](t)
-    return x, y, z
+    y += s.get('dy', 0)
+    L = max(0, 8/9*(1-1/z)-.004); return float(x), float(min(max(y, -L), L)), float(z)
 def setcam(c, W, wide=False, win=(0, 0, 1)):
     if not S.camera: camera(W=W)
     o = S.camera; d = o.data; R = S.render; d.dof.use_dof = False; r = c['wide'] if wide else 1; o.location = (c['x'], c['y'], c['z']); d.sensor_fit = 'HORIZONTAL'; d.lens = c['lens']/r*win[2]; d.shift_x = win[0]*win[2]; d.shift_y = win[1]*win[2]

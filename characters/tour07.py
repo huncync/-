@@ -21,11 +21,11 @@ def living():
 DUSK = [((-3, -4, 5), 260, (.72, .84, 1), 4), ((3.5, -2, 3.2), 150, (1, .78, .5), 1.5), ((1.6, 3.2, 4.6), 260, (1, .76, .45), 1), ((-3, 3, 3), 90, (.6, .75, 1), 2)]
 CAFE = [((-3, -4.5, 4), 170, (.75, .85, 1), 4), ((-.6, 2.6, 2.8), 330, (1, .7, .36), 2.4), ((3.4, -2.5, 3.6), 190, (1, .82, .58), 1.6)]
 HOME = [((-1.8, -4, 5), 230, (1, .87, .7), 3), ((2.6, -1.5, 4.4), 150, (1, .85, .66), 2), ((0, 4, 5.4), 200, (1, .84, .62), 2)]
-SC = [dict(t=0, bg='07_street', set=street, cam=dict(wide=2.5, y=-6.0, z=1.35, tz=1.75), pan=lambda t: -.62+1.24*t/5.0, light=DUSK, world=((.45, .56, .8), .55)),
-      dict(t=5.0, bg='07_cafe', set=cafe, cam=dict(y=-5.4, z=1.4, tz=1.6), light=CAFE, world=((.42, .5, .72), .5)),
-      dict(t=9.3, bg='07_hall', set=hall, cam=dict(y=-6.2, z=1.5, tz=1.7), light=HOME, world=((.95, .86, .74), .5)),
+SC = [dict(t=0, bg='07_street', set=street, cam=dict(wide=2.5, y=-6.0, z=1.35, tz=1.75), pan=lambda t: -.62+1.24*t/5.0, light=DUSK, dy=-.08, push=lambda t: 1.1, tint=(.9, .94, 1.02), world=((.45, .56, .8), .55)),
+      dict(t=5.0, bg='07_cafe', set=cafe, cam=dict(y=-5.4, z=1.4, tz=1.6), light=CAFE, dy=-.06, push=lambda t: 1.06+.06*sm(t, 5.8, 9.2), tint=(.94, .94, .96), world=((.42, .5, .72), .5)),
+      dict(t=9.3, bg='07_hall', set=hall, cam=dict(y=-6.2, z=1.5, tz=1.7), dy=-.1, push=lambda t: 1.12, light=HOME, world=((.95, .86, .74), .5)),
       dict(t=11.1, bg='07_hall', set=hall, cam=dict(y=-6.2, z=1.5, tz=1.7), close=(.62, .05, 1.5, 1.75), light=HOME, world=((.95, .86, .74), .5)),
-      dict(t=12.6, bg='07_living', set=living, cam=dict(y=-6.6, z=1.6, tz=1.6), light=HOME, world=((.95, .84, .7), .45))]
+      dict(t=12.6, bg='07_living', set=living, cam=dict(y=-6.6, z=1.6, tz=1.6), dy=-.14, push=lambda t: 1.26, light=HOME, tint=(1, .95, .87), world=((.95, .84, .7), .45))]
 def props(): pass
 def act(cat, pup, t, k):
     blk = lambda *at: any(abs(t-b) < .07 for b in at); u = t-SC[k]['t']; W2 = 2*math.pi*1.75
@@ -52,9 +52,9 @@ def act(cat, pup, t, k):
         cat.place(.78, y, 0, c['bob']); pup.place(-.76, y-.05, 0, p['bob']); hold(cat, pup, c, p, -1, 1, 1, V(0, -.08, .04+.04*st*sin(t, 1.75)))
     else:           # 거실: 말하고 나서 손잡은 채 창가로 걸어감
         g = sm(t, 13.75, 14.2); turn = 180*sm(t, 13.6, 14.15); y = -.2+max(0, t-14.0)*1.9; c = walk(W2*t, g, c); p = walk(W2*t+math.pi, g, p); sq = key(t, (12.9, 0), (13.05, 1), (13.5, 0))
-        c['blush'] = 1; c['yaw'] = key(t, (12.6, -24), (13.5, -24), (13.8, 0), (14.6, 0), (15.0, -32)); p['yaw'] = key(t, (12.6, 24), (13.5, 24), (13.8, 0), (14.5, 0), (14.9, 36)); p['wag'] = .15*sin(t, 3.8); p['roll'] = key(t, (12.6, 6), (13.6, 6), (14.0, 0), (14.6, 0), (15.0, 12))
+        c['blush'] = 1; c['yaw'] = key(t, (12.6, -24), (13.5, -24), (13.8, 0), (14.6, 0), (15.0, 34)); p['yaw'] = key(t, (12.6, 24), (13.5, 24), (13.8, 0), (14.5, 0), (14.9, -36)); p['wag'] = .15*sin(t, 3.8); p['roll'] = key(t, (12.6, 6), (13.6, 6), (14.0, 0), (14.6, 0), (15.0, -10))
         if 13.05 < t < 13.7: p['lid'] = 1.72; c['smile'] = 1
-        r = math.radians(turn); cat.place(.78*math.cos(r), y+.78*math.sin(r)*0+.0, -turn, c['bob']); pup.place(-.76*math.cos(r), y, -turn if 1 else 0, p['bob']+.06*sq)
+        r = math.radians(turn); cat.place(.78*math.cos(r), y+.78*math.sin(r), turn, c['bob']); pup.place(-.76*math.cos(r), y-.76*math.sin(r), turn, p['bob']+.06*sq)
         hold(cat, pup, c, p, -1, 1, 1, V(0, 0, .05+.05*sin(t, 1.75)*g+.08*sq))
     if c.pop('smile', 0): c['smL'] = c['smR'] = .9; c['angry'] = -12
     cat.pose(c); pup.pose(p)

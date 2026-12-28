@@ -22,6 +22,7 @@ if __name__ == '__main__':
     cushion((1.72, .6, .55), (.5, .2, .5), mat('cu', C('f08f6e'), .9, bump=60), (-12, 14, 0)); wood('a87a50', 'd3a574', -.45)
     pic = mat('pf', C('c99a6a'), .5); box((-1.5, 4.1, 3.6), (.62, .05, .8), pic, .02); box((-1.5, 4.04, 3.6), (.52, .04, .7), mat('pp', C('fbf3e4'), .8), .01)
     for x, z, r_, h in ((-1.62, 3.5, .2, '8f98a6'), (-1.4, 3.62, .22, 'e6eef5'), (-1.25, 3.5, .15, 'e6eef5')): ball((x, 3.98, z), (r_, .02, r_*.8), mat('cl'+str(x), C(h), .9))
+    SET = {o.name for o in bpy.data.objects}; MT = os.environ.get('MATTE')
     CX, PX = V(-.7, .08, .05), V(.76, -.08, .05); cat, pup = Pet('cat', CX), Pet('puppy', PX, .92); sin = lambda t, f: math.sin(t*2*math.pi*f)
     def bz(t, f): return abs(sin(t, f))
     def animate(t):   # 1화: 웃으라고 해도 안 웃는 남친
@@ -75,9 +76,10 @@ if __name__ == '__main__':
     camera(W=W, spp=SPP, ex=-.05 if ep in ('1', 'duo') else .12); S.cycles.max_bounces = S.cycles.transmission_bounces = 20 if ep == '1' else 26; R = S.render
     if ep == 'duo': animate(0); R.filepath = OUT; bpy.ops.render.render(write_still=True); sys.exit()
     todo = [int(x) for x in a[5].split(',')] if len(a) > 5 else sorted(set(frames(int(ep)))); os.makedirs(OUT, exist_ok=True)
+    if MT: import matte; animate(0); matte.plate(SET, R, OUT+'/plate_wide.png'); matte.arm(SET, S)
     for i in todo:
         f = os.path.join(OUT, f'{i:04d}.png')
         if os.path.exists(f): continue
-        if not os.path.exists(OUT+'/bg.png') and len(a) <= 5: R.use_border = False; animate(0); R.filepath = OUT+'/bg.png'; bpy.ops.render.render(write_still=True)
+        if not MT and not os.path.exists(OUT+'/bg.png') and len(a) <= 5: R.use_border = False; animate(0); R.filepath = OUT+'/bg.png'; bpy.ops.render.render(write_still=True)
         R.use_border = R.use_crop_to_border = True; R.border_min_x, R.border_max_x, R.border_min_y, R.border_max_y = 0, 1, .2, .76
         t0 = time.time(); animate(i/24); R.filepath = f; bpy.ops.render.render(write_still=True); print(f'FRAME {i} {time.time()-t0:.1f}s', flush=True)

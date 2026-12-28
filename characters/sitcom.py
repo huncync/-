@@ -36,6 +36,7 @@ if __name__ == '__main__':
         for x in (-2.35, 2.35): box((x, -.1, .3), (.28, 1.2, .55), so, .2)
         cushion((1.72, .6, .55), (.5, .2, .5), mat('cu', C(pl_), .9, bump=60), (-12, 14, 0)); wood('a87a50', 'd3a574', -.45)
         pic = mat('pf', C('c99a6a'), .5); box((-1.5, 4.1, 3.6), (.62, .05, .8), pic, .02); box((-1.5, 4.04, 3.6), (.52, .04, .7), mat('pp', C('fbf3e4'), .8), .01); ball((-1.5, 3.98, 3.5), (.26, .02, .26), mat('ppc', C(pl_), .9))
+    SET = {o.name for o in bpy.data.objects}; MT = os.environ.get('MATTE')
     CX, PX = V(-.7, .08, .05), V(.76, -.08, .05); cat, pup = Pet('cat', CX), Pet('puppy', PX, .92); sin = lambda t, f_: math.sin(t*2*math.pi*f_)
     # ---- 소품 ----
     prop = {}
@@ -103,9 +104,13 @@ if __name__ == '__main__':
                 for o in fl: o.hide_render = tag == 'B'
                 R.filepath = f'{OUT}/plate{tag}_{name}.png'; bpy.ops.render.render(write_still=True)
         sys.exit()
+    if MT:
+        import matte
+        for name in sorted({cam(ep, i/24) for i in todo}): animate(0); shoot(name); matte.plate(SET, R, f'{OUT}/plate_{name}.png')
+        matte.arm(SET, S)
     for i in todo:
         f = os.path.join(OUT, f'{i:04d}.png')
         if os.path.exists(f): continue
         t0 = time.time(); name = animate(i/24); b = shoot(name); t1 = time.time(); bg = f'{OUT}/bg_{name}.png'
-        if not os.path.exists(bg) and len(a) <= 5: R.use_border = False; R.filepath = bg; bpy.ops.render.render(write_still=True)
+        if not MT and not os.path.exists(bg) and len(a) <= 5: R.use_border = False; R.filepath = bg; bpy.ops.render.render(write_still=True)
         R.use_border = R.use_crop_to_border = True; R.border_min_x, R.border_max_x, R.border_min_y, R.border_max_y = 0, 1, *b; R.filepath = f; bpy.ops.render.render(write_still=True); print(f'FRAME {i} {name} {t1-t0:.1f}+{time.time()-t1:.1f}s', flush=True)

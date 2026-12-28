@@ -53,7 +53,8 @@ EV = auto_ev() if SIT else {1: [], 2: [(0, ring(2.42)), (2.62, pop()), (4.42, fl
       5: [(1.75, slide()), (2.25, snore()), (2.45, boing(520, .25)), (3.05, snore()*.7), (3.3, whoosh()), (3.62, pop(500)), (4.2, tink())]}[ep] if not LOVE else {1: [(.3, beep()), (1.15, beep()), (2.0, beep()), (1.98, squish()), (2.88, shutter()), (3.46, boing(300)), (5.0, tink(1318)*.7), (5.25, tink(1760)*.7), (5.96, boing(520, .25)*.9)], 2: [(2.58, whoosh(.2)*.6), (3.3, whoosh(.22)*.7), (4.25, slide_in()), (5.4, pop(360)*.7), (5.98, tink(1318)), (6.1, tink(1760)*.8), (11.3, boing(300)*.8), (14.3, tink(1318)*.7), (14.55, tink(1760)*.7)]}[ep]
 seq = frames(ep) if ep > 1 or LOVE else list(range(10, 140))
 tmp = tempfile.mkdtemp()
-SNOW = SIT and os.path.exists(f'{SRC}/plateA_wide.png'); SUB = {}; PL = {}   # 7화: 배경에 박힌 멈춘 눈을 지우고 내리는 눈으로 바꿈
+MT = os.environ.get('REAL')   # REAL=<투명도폴더>: 배경을 실사(real_bg/<화>.jpg)로 바꿈
+SNOW = (ep == 7 and LOVE) if MT else SIT and os.path.exists(f'{SRC}/plateA_wide.png'); SUB = {}; PL = {}   # 7화: 배경에 박힌 멈춘 눈을 지우고 내리는 눈으로 바꿈
 def unsnow(o, c):
     from scipy import ndimage as nd
     if c not in PL: PL[c] = [np.asarray(Image.open(f'{SRC}/plate{t}_{c}.png').convert('RGB')).astype(float) for t in 'AB']
@@ -69,6 +70,17 @@ def snowfall(im, sub, t, c):
         yy, xx = np.mgrid[ys, xs]; a[ys, xs] = np.maximum(a[ys, xs], np.clip((r-np.hypot(xx-px, yy-py))/(r*.55)+.3, 0, 1)*(.5+.42*z))
     a *= 1-np.asarray(sub)/255.; im = np.asarray(im).astype(float); return Image.fromarray((im*(1-a[..., None])+np.array([252, 253, 255.])*a[..., None]).round().astype('uint8'))
 if ep == 1 and not LOVE: pics = {i: f'{SRC}/{i:04d}.png' for i in seq}
+elif MT:   # 실사 배경
+    import real; pics = {}; BG = {}; bgp = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'real_bg', f'{ep:02d}.jpg')).convert('RGB')
+    gm = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'real_bg', '07_glass.png')
+    for i in sorted(set(seq)):
+        c = story.cam(ep, i/24) if SIT else 'wide'; z = real.A(f'{SRC}/{i:04d}.png'); h = len(z)
+        if c not in BG:
+            p = f'{MT}/plate_{c}.png'; B = real.A(p); o0 = round(len(B)*(.24 if c == 'wide' and ep != 10 else .2)); off = min(range(o0-6, o0+7), key=lambda o: np.abs(B[o:o+h][:40]-z[:40]).mean() if o+h <= len(B) else 9); print('겹침 오차', c, off, len(B)-off-h, round(float(np.abs(B[off:off+40]-z[:40]).mean())*255, 2))
+            BG[c] = B, off, real.Comp(p, real.crop(bgp, c), curve=SIT, **real.LOOK.get(ep, {})), 255-np.asarray(real.crop(Image.open(gm).convert('RGB').resize(bgp.size), c).resize((1080, 1920)).convert('L')).astype(float) if SNOW else None
+        B, off, cp, gl = BG[c]; a_ = np.zeros(B.shape[:2], 'f4'); a_[off:off+h] = real.A(f'{MT}/{i:04d}.png', 'RGBA')[..., 3]
+        pics[i] = f'{tmp}/c{i:04d}.png'; cp(real.full(B, z, off), a_).save(pics[i], compress_level=1)
+        if SNOW: SUB[i] = Image.fromarray(np.maximum(cp.a*255, gl).clip(0, 255).astype('uint8'))
 elif SIT:   # 화면(컷)마다 배경이 따로 있음
     load = lambda p: np.asarray(Image.open(p).convert('RGB')).astype(float); pics = {}; BG = {}
     for i in sorted(set(seq)):
@@ -121,7 +133,7 @@ F = ImageFont.truetype(FONT, 78); xy = (540, 400); sh = Image.new('RGBA', (1080,
 if talk: xy = (540, 330)
 ImageDraw.Draw(sh).text((540, xy[1]+4), CAP, font=F, fill=dk, anchor='mm', stroke_width=6, stroke_fill=dk); sh = sh.filter(ImageFilter.GaussianBlur(6))
 ImageDraw.Draw(sh).text(xy, CAP, font=F, fill='white', anchor='mm', stroke_width=2, stroke_fill=(70, 40, 25, 255)); sh.save(f'{tmp}/cap.png')
-V = 'scale=1080:1920:flags=lanczos,unsharp=5:5:0.4'+(",curves=all='0/0 .25/.225 .55/.575 .8/.86 1/1',eq=saturation=1.1" if SIT else ''); enc = '-c:v libx264 -crf 17 -preset fast -pix_fmt yuv420p -movflags +faststart -r 24 -c:a aac -b:a 160k -shortest'.split()
+V = 'scale=1080:1920:flags=lanczos,unsharp=5:5:0.4'+(",curves=all='0/0 .25/.225 .55/.575 .8/.86 1/1',eq=saturation=1.1" if SIT and not MT else ''); enc = '-c:v libx264 -crf 17 -preset fast -pix_fmt yuv420p -movflags +faststart -r 24 -c:a aac -b:a 160k -shortest'.split()
 base = ['ffmpeg', '-v', 'error', '-y', '-framerate', '24', '-i', f'{tmp}/%04d.png']; au = ['-i', f'{tmp}/a.wav'] if EV else ['-f', 'lavfi', '-i', f'anullsrc=r={SR}:cl=mono']
 subprocess.run(base+au+['-vf', V]+enc+[f'{DST}/{NAME}_clean.mp4'], check=True)
 def bubble(tx, who, p, close=False):   # 말풍선: 먹구는 회색, 뭉게는 연노랑

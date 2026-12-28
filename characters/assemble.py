@@ -5,7 +5,7 @@ import sys, os, subprocess, tempfile, numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from scipy.signal import butter, sosfilt
 from scipy.io import wavfile
-import episodes, couple, sitcom, story
+import importlib, episodes, couple, sitcom, story
 from acts import ACT
 LOVE = sys.argv[1].startswith('love')  # love1 = 먹구·뭉게 1화
 ep, SRC, DST, FONT = int(sys.argv[1].replace('love', '')), sys.argv[2], sys.argv[3], sys.argv[4]
@@ -47,10 +47,14 @@ def auto_ev():   # 3~10화: 연기 지시에서 효과음을 뽑음
         if d.get('blush', 0) >= 1.2: o.append((t, boing(330)*.6))
     return o+{4: [(11.3, slide_in()), (12.25, pop(360)*.7)], 5: [(12.9, slide_in()), (13.9, pop(360)*.7)], 10: [(12.0, pop(480)), (12.15, tink(2093)*.7)]}.get(ep, [])
 snore = lambda: (lambda t: flt(np.sign(np.sin(2*np.pi*46*t))*.5+g.normal(size=len(t))*.3, 420)*np.sin(np.pi*t/.75)**2*.35)(T(.75))
-EV = auto_ev() if SIT else {1: [], 2: [(0, ring(2.42)), (2.62, pop()), (4.42, flt(ring(1.5), 520)*2.6+np.sin(2*np.pi*70*T(1.5))*.12), (5.88, squish()), (6.3, tink(1318))],
+TOUR = importlib.import_module(f'tour{ep:02d}') if LOVE and os.environ.get('TOUR') else None   # TOUR=1: 걸어 다니며 장소가 바뀌는 판(tour.py)
+crunch = lambda: (lambda t: flt(g.normal(size=len(t))*(g.random(len(t)) > .55), (900, 5200), 'band')*np.sin(np.pi*t/.15)**.7*.42)(T(.15))
+tap = lambda: (lambda t: (np.sin(2*np.pi*150*t)*.5+flt(g.normal(size=len(t)), (300, 1500), 'band')*.5)*env(t, .003, .02)*.5)(T(.09))
+EV = TOUR.ev(crunch, tap, whoosh)+auto_ev() if TOUR else auto_ev() if SIT else {1: [], 2: [(0, ring(2.42)), (2.62, pop()), (4.42, flt(ring(1.5), 520)*2.6+np.sin(2*np.pi*70*T(1.5))*.12), (5.88, squish()), (6.3, tink(1318))],
       3: [(1.32, munch())]+[(1.7+.345*i, munch()*.7) for i in range(5)]+[(2.95, whoosh()), (3.32, pop()), (4.1, boing(260)), (5.0, whoosh(.3)*.6), (5.85, tink())],
       4: [(.8, boing(420, .25)*.6), (2.05, whoosh()), (2.38, pop(360)), (3.15, boing(240)), (4.5, slide())]+[(4.8+.33*i, munch()*.7) for i in range(5)]+[(5.45, tink())],
       5: [(1.75, slide()), (2.25, snore()), (2.45, boing(520, .25)), (3.05, snore()*.7), (3.3, whoosh()), (3.62, pop(500)), (4.2, tink())]}[ep] if not LOVE else {1: [(.3, beep()), (1.15, beep()), (2.0, beep()), (1.98, squish()), (2.88, shutter()), (3.46, boing(300)), (5.0, tink(1318)*.7), (5.25, tink(1760)*.7), (5.96, boing(520, .25)*.9)], 2: [(2.58, whoosh(.2)*.6), (3.3, whoosh(.22)*.7), (4.25, slide_in()), (5.4, pop(360)*.7), (5.98, tink(1318)), (6.1, tink(1760)*.8), (11.3, boing(300)*.8), (14.3, tink(1318)*.7), (14.55, tink(1760)*.7)]}[ep]
+if TOUR: import tour; frames = lambda e: tour.frames(TOUR)
 seq = frames(ep) if ep > 1 or LOVE else list(range(10, 140))
 tmp = tempfile.mkdtemp()
 MT = os.environ.get('REAL')   # REAL=<투명도폴더>: 배경을 실사(real_bg/<화>.jpg)로 바꿈
@@ -69,7 +73,8 @@ def snowfall(im, sub, t, c):
         if xs.stop <= xs.start or ys.stop <= ys.start: continue
         yy, xx = np.mgrid[ys, xs]; a[ys, xs] = np.maximum(a[ys, xs], np.clip((r-np.hypot(xx-px, yy-py))/(r*.55)+.3, 0, 1)*(.5+.42*z))
     a *= 1-np.asarray(sub)/255.; im = np.asarray(im).astype(float); return Image.fromarray((im*(1-a[..., None])+np.array([252, 253, 255.])*a[..., None]).round().astype('uint8'))
-if ep == 1 and not LOVE: pics = {i: f'{SRC}/{i:04d}.png' for i in seq}
+if TOUR: import tourmix; pics = tourmix.run(TOUR, ep, SRC, tmp, seq); SNOW = False
+elif ep == 1 and not LOVE: pics = {i: f'{SRC}/{i:04d}.png' for i in seq}
 elif MT:   # 실사 배경
     import real; pics = {}; BG = {}; bgp = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'real_bg', f'{ep:02d}.jpg')).convert('RGB')
     gm = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'real_bg', '07_glass.png')
@@ -110,7 +115,8 @@ def viewfinder(im, t):
     im = Image.alpha_composite(im.convert('RGBA'), o); fl = max(0, 1-abs(t-2.93)/.05) if t < 2.93 else max(0, 1-(t-2.93)/.3)
     return Image.blend(im, Image.new('RGBA', im.size, 'white'), .95*fl).convert('RGB')
 for k, i in enumerate(seq):
-    if LOVE and ep == 1: viewfinder(Image.open(pics[i]).convert('RGB'), k/24).convert('RGB').save(f'{tmp}/{k:04d}.png')
+    if TOUR: pass
+    elif LOVE and ep == 1: viewfinder(Image.open(pics[i]).convert('RGB'), k/24).convert('RGB').save(f'{tmp}/{k:04d}.png')
     elif SNOW: snowfall(Image.open(pics[i]), SUB[i], k/24, story.cam(ep, i/24)).save(f'{tmp}/{k:04d}.png', compress_level=1)
     else: os.symlink(os.path.abspath(pics[i]), f'{tmp}/{k:04d}.png')
 dur = len(seq)/24; a = np.zeros(int(dur*SR)+SR)
@@ -133,11 +139,11 @@ F = ImageFont.truetype(FONT, 78); xy = (540, 400); sh = Image.new('RGBA', (1080,
 if talk: xy = (540, 330)
 ImageDraw.Draw(sh).text((540, xy[1]+4), CAP, font=F, fill=dk, anchor='mm', stroke_width=6, stroke_fill=dk); sh = sh.filter(ImageFilter.GaussianBlur(6))
 ImageDraw.Draw(sh).text(xy, CAP, font=F, fill='white', anchor='mm', stroke_width=2, stroke_fill=(70, 40, 25, 255)); sh.save(f'{tmp}/cap.png')
-V = 'scale=1080:1920:flags=lanczos,unsharp=5:5:0.4'+(",curves=all='0/0 .25/.225 .55/.575 .8/.86 1/1',eq=saturation=1.1" if SIT and not MT else ''); enc = '-c:v libx264 -crf 17 -preset fast -pix_fmt yuv420p -movflags +faststart -r 24 -c:a aac -b:a 160k -shortest'.split()
+V = 'scale=1080:1920:flags=lanczos,unsharp=5:5:0.4'+(",curves=all='0/0 .25/.225 .55/.575 .8/.86 1/1',eq=saturation=1.1" if SIT and not MT and not TOUR else ''); enc = '-c:v libx264 -crf 17 -preset fast -pix_fmt yuv420p -movflags +faststart -r 24 -c:a aac -b:a 160k -shortest'.split()
 base = ['ffmpeg', '-v', 'error', '-y', '-framerate', '24', '-i', f'{tmp}/%04d.png']; au = ['-i', f'{tmp}/a.wav'] if EV else ['-f', 'lavfi', '-i', f'anullsrc=r={SR}:cl=mono']
 subprocess.run(base+au+['-vf', V]+enc+[f'{DST}/{NAME}_clean.mp4'], check=True)
 def bubble(tx, who, p, close=False):   # 말풍선: 먹구는 회색, 뭉게는 연노랑
-    f = ImageFont.truetype(FONT, 62); im = Image.new('RGBA', (1080, 1920)); d = ImageDraw.Draw(im); w = d.textlength(tx, font=f)+84; cx = 540 if close else 300 if who == 'c' else 790
+    f = ImageFont.truetype(FONT, 62); im = Image.new('RGBA', (1080, 1920)); d = ImageDraw.Draw(im); w = d.textlength(tx, font=f)+84; cx = 540 if close else (TOUR.SIDE[who] if TOUR else 300 if who == 'c' else 790)
     x0 = min(max(cx-w/2, 50), 1030-w); y0, y1 = 480, 592; fill, ink = ((236, 240, 247, 255), (58, 66, 84, 255)) if who == 'c' else ((255, 246, 214, 255), (110, 62, 30, 255))
     def shape(d, c, o=0): d.rounded_rectangle([x0-o, y0-o, x0+w+o, y1+o], 54+o, fill=c); d.polygon([(cx-26-o, y1-6), (cx+26+o, y1-6), (cx+(8 if who == 'c' else -8), y1+44+o*1.5)], fill=c)
     s_ = Image.new('RGBA', im.size); shape(ImageDraw.Draw(s_), (60, 40, 20, 110), 5); im = Image.alpha_composite(im, s_.filter(ImageFilter.GaussianBlur(8))); d = ImageDraw.Draw(im); shape(d, fill); d.text((x0+w/2, (y0+y1)/2+2), tx, font=f, fill=ink, anchor='mm'); im.save(p)

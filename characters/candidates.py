@@ -2,7 +2,7 @@
 import sys
 from rig import *
 from make_characters import mirror, mask, mask2, mix, character, eye, front_curve, cast, grad, MOUTH, HAIR, build, fur
-BOX = ((-1.5, -1.2, -.1), (1.5, 1, 2.6)); root = None; SPLIT = False; INFO = {}
+BOX = ((-1.5, -1.2, -.1), (1.5, 1, 2.6)); root = None; SPLIT = False; INFO = {}; STAND = None
 def legs_of(arms, style, n):
     for sg in (1, -1):
         before = {o.name for o in root.children}; character([a for a in arms if a[0][0]*sg > 0], style, n, BOX, root)
@@ -46,6 +46,7 @@ def cat():
     P += [((0, .05, .56), (.55, .5, .58), None, .14)]+mirror((.5, -.12, .28), (.24, .36, .28), k=.08); A = mirror((.22, -.46, .42), (.15, .17, .42), (6, 4, 0), .06)+mirror((.24, -.62, .1), (.17, .22, .12), k=.05)
     if not SPLIT: P += A
     P += [((.72, -.1, .13), (.2, .2, .12), None, .05), ((.76, -.4, .12), (.13, .24, .115), None, .08), ((.6, -.68, .115), (.2, .13, .11), rot(0, 0, 30), .08)]
+    if STAND: P, A = STAND(P)
     def style(p):
         c, L = base(p, '8f98a6', .07); D = C('5c6472')
         for x, w in ((0, .035), (.13, .032), (-.13, .032)): c = mix(c, D, np.clip(1-np.abs(p[:, 0]-x*(1+.6*(p[:, 2]-1.6)))/w, 0, 1)*sm(p[:, 2], 1.56, 1.64)*(p[:, 1] < .2)*(np.abs(p[:, 0]) < .3))
@@ -58,7 +59,7 @@ def cat():
         return c, L*near_eye(p, .27, -.5, 1.38, .125)
     f = character(P, style, 430000, BOX, root)
     if SPLIT: legs_of(A, style, 45000)
-    INFO.update(f=f, eyes=[]); am, pu = mat('iris', C('e8b23a'), .05, coat=1), mat('pup', C('120c0a'), .05, coat=1); keep = M.EYE
+    INFO.update(style=style, f=f, eyes=[]); am, pu = mat('iris', C('e8b23a'), .05, coat=1), mat('pup', C('120c0a'), .05, coat=1); keep = M.EYE
     M.EYE = am
     for s in (1, -1):
         c = eye(f, s*.27, 1.38, .13, root, lid=.3, lidcol=C('858e9c'), tilt=-13); INFO['eyes'].append(c); d = V(-s*.03, -1, -.05); d /= np.linalg.norm(d); ball(c+d*.066, (.062, .072, .082), pu, root)
@@ -77,6 +78,7 @@ def puppy():
     P += [((0, .05, .56), (.53, .5, .55), None, .14)]+mirror((.47, -.15, .25), (.22, .34, .25), k=.08); A = mirror((.27, -.45, .4), (.15, .17, .36), (8, 5, 0), .06)+mirror((.3, -.6, .1), (.17, .23, .12), k=.05)
     if not SPLIT: P += A
     P += [((.56, .36, .72), (.15, .15, .27), rot(0, 38, 0), .08)]
+    if STAND: P, A = STAND(P)
     def style(p):
         c, L = base(p, 'fffaf2', .15); er = mask2(p, (.63, -.05, 1.2), (.2, .3, .42), .4)*(np.abs(p[:, 0]) > .47); c = mix(c, C('f2d3a4'), er*.85)
         c = mix(c, C('ffa39a'), mask2(p, (.34, -.5, 1.2), (.12, .3, .08), .9)*.6); mz = mask(p, (0, -.65, 1.18), (.24, .28, .17), .5); L *= 1-.6*mz
@@ -84,7 +86,7 @@ def puppy():
         return c, L*near_eye(p, .225, -.48, 1.39, .11)
     f = character(P, style, 480000, BOX, root)
     if SPLIT: legs_of(A, style, 45000)
-    INFO.update(f=f, eyes=[eye(f, s*.225, 1.39, .108, root) for s in (1, -1)])
+    INFO.update(style=style, f=f, eyes=[eye(f, s*.225, 1.39, .108, root) for s in (1, -1)])
     q = surf(f, 0, 1.245); ball(q+V(0, -.02, .01), (.07, .05, .05), mat('ns', C('231815'), .2, coat=.7), root)
     front_curve(f, [(0, 1.2), (0, 1.175), (0, 1.15)], .01, MOUTH, root, .05); INFO['mouth'] = curve_obj(f, [(-.13, 1.165), (-.09, 1.13), (-.03, 1.13), (0, 1.15), (.03, 1.13), (.09, 1.13), (.13, 1.165)], .011, .055)
     INFO['smile'] = curve_pts(f, [(-.1, 1.085), (-.07, 1.118), (-.035, 1.138), (0, 1.145), (.035, 1.138), (.07, 1.118), (.1, 1.085)], .058)  # 삐진 입

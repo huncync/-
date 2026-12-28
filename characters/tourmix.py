@@ -1,0 +1,31 @@
+"""tour.py가 그린 캐릭터(투명 배경)를 실사 배경 사진 위에 얹고 눈·초점을 더함. 배경은 tour_bg/<이름>.jpg"""
+import os, numpy as np
+from PIL import Image, ImageFilter, ImageChops
+from multiprocessing import Pool
+BG = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tour_bg'); G = np.random.default_rng(12); _c = {}
+FL = [(G.uniform(0, 1), G.uniform(0, 1), z, G.uniform(0, 6.28), G.uniform(.25, .55)) for z in G.uniform(.3, 1, 260)**1.3]
+def snow(t, n, front, dx):   # 내리는 눈의 투명도 그림
+    a = np.zeros((1920, 1080), 'f4')
+    for x, y, z, ph, f in (FL[:int(34*n)] if front else FL[34:34+int(200*n)]):
+        z = z*.55+.75 if front else z*.7; r = 2.2+5*z+(3 if front else 0); px = (x*1300+26*z*np.sin(ph+t*2*np.pi*f)-dx*z*.9) % 1300-110; py = (y*2000+t*(130+210*z)) % 2000-40; R = int(r*1.8)+2; x0, y0 = int(px), int(py)
+        xs, ys = slice(max(x0-R, 0), max(min(x0+R, 1080), 0)), slice(max(y0-R, 0), max(min(y0+R, 1920), 0))
+        if xs.stop <= xs.start or ys.stop <= ys.start: continue
+        yy, xx = np.mgrid[ys, xs]; a[ys, xs] = np.maximum(a[ys, xs], np.clip((r-np.hypot(xx-px, yy-py))/(r*(.9 if front else .6))+.2, 0, 1)*(.45 if front else .4+.4*z))
+    return Image.fromarray((a*255).astype('uint8'))
+def back(im, x, y, z):
+    W, H = im.size; w = H*9/16; cx, cy = W/2+x*w, H/2-y*w; return im.transform((1080, 1920), Image.EXTENT, (cx-w/2/z, cy-H/2/z, cx+w/2/z, cy+H/2/z), Image.BICUBIC)
+def one(a):
+    import tour, importlib; ep, src, out, k, i = a; D = importlib.import_module(f'tour{ep:02d}'); t = k/24; n = tour.scene_at(D, i/24); s = D.SC[n]; f = s['bg']
+    if f not in _c: b = Image.open(f'{BG}/{f}.jpg').convert('RGB'); _c[f] = b
+    x, y, z = tour.window(s, t); b = back(_c[f], x, y, z)
+    b = b.filter(ImageFilter.GaussianBlur(1.2+2.6*(z-1)))
+    fg = Image.open(f'{src}/{i:04d}.png').convert('RGBA'); p = np.asarray(fg).astype('f4'); al = p[..., 3:]/255; m = tuple(np.asarray(s.get('tint', (1, 1, 1)), 'f4')*255)
+    q = np.concatenate([p[..., :3]*al, p[..., 3:]], -1); q = np.stack([np.asarray(Image.fromarray(q[..., j]).resize((1080, 1920), Image.LANCZOS)) for j in range(4)], -1).clip(0, 255)
+    sn = D.SNOW.get(n, 0); W_ = Image.new('RGB', (1080, 1920), (248, 250, 255))
+    if sn: b = Image.composite(W_, b, snow(t, sn, False, x*1080))
+    o = np.asarray(b).astype('f4')*(1-q[..., 3:]/255)+q[..., :3]*np.asarray(s.get('tint', (1, 1, 1)), 'f4'); o = Image.fromarray(o.clip(0, 255).round().astype('uint8'))
+    if sn: o = Image.composite(W_, o, snow(t+3, sn, True, x*1080*1.3))
+    o.save(f'{out}/{k:04d}.png', compress_level=1)
+def run(D, ep, src, out, seq):
+    with Pool(4) as p: p.map(one, [(ep, src, out, k, i) for k, i in enumerate(seq)], 4)
+    return {}

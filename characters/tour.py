@@ -38,7 +38,7 @@ if __name__ == '__main__':
             for o in new:
                 if o is not S.camera: bpy.data.objects.remove(o)
         sys.exit()
-    OUT = a[2]; W = int(a[3]) if len(a) > 3 else 720; SPP = int(a[4]) if len(a) > 4 else 8; os.makedirs(OUT, exist_ok=True); camera(W=W, spp=SPP, ex=.2); S.cycles.max_bounces = S.cycles.transmission_bounces = 18; R.film_transparent = True; R.image_settings.color_mode = 'RGBA'
+    OUT = a[2]; W = int(a[3]) if len(a) > 3 else 720; SPP = int(a[4]) if len(a) > 4 else 8; os.makedirs(OUT, exist_ok=True); camera(W=W, spp=SPP, ex=.2); S.cycles.max_bounces = S.cycles.transmission_bounces = 14; R.film_transparent = True; R.image_settings.color_mode = 'RGBA'
     cat, pup = Walker('cat'), Walker('puppy', .92); D.props(); fl = quad([(-30, -30, 0), (30, -30, 0), (30, 30, 0), (-30, 30, 0)], mat('catch', C('b0a89c'), .9)); fl.is_shadow_catcher = True
     todo = [int(x) for x in a[5].split(',')] if len(a) > 5 else sorted(set(frames(D))); cur = None
     for i in todo:
@@ -48,4 +48,11 @@ if __name__ == '__main__':
             for o in [o for o in bpy.data.objects if o.type == 'LIGHT']: bpy.data.objects.remove(o)
             lights(s['light'], s['world']); cur = k; c = cam_of(s['cam'])
         t0 = time.time(); D.act(cat, pup, t, k); setcam(c, W, win=window(s, t))
+        c_ = S.camera; win = window(s, t); th = math.atan2(c['tz']-c['z'], -c['y']); fo = c['lens']/36; U, Vv = [], []   # 캐릭터와 그림자가 있는 부분만 그림
+        for w in (cat, pup):
+            x, y, z = w.root.location; k_ = w.root.scale[0]
+            for dx in (-.98, .98):
+                for dy_, hz in ((0, 2.45*k_), (-.9, -.05), (0, -.05)): dy, dz = y+dy_-c['y'], z*0+hz+max(0, z-.13)*(hz > 1)-c['z']; dep = dy*math.cos(th)+dz*math.sin(th); U.append((x+dx*k_-c['x'])/dep*fo); Vv.append((-dy*math.sin(th)+dz*math.cos(th))/dep*fo)
+        fx = lambda u: .5+(u-win[0])*win[2]; fy = lambda v: .5+(v-win[1])*win[2]*9/16; R.use_border = True; R.use_crop_to_border = False
+        R.border_min_x, R.border_max_x, R.border_min_y, R.border_max_y = max(0, fx(min(U))-.04), min(1, fx(max(U))+.04), max(0, fy(min(Vv))-.03), min(1, fy(max(Vv))+.02)
         R.filepath = f; bpy.ops.render.render(write_still=True); print(f'FRAME {i} {time.time()-t0:.1f}s', flush=True)

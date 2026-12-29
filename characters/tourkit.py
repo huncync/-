@@ -73,7 +73,7 @@ def build(ep, title_len, talk, shots, places, paths, act, hold_=(), sit=(), prop
             return X, q[1]-.1, H, k
         if kind == 'two': s['push'] = lambda t, pi=pi, z=z: z*(5.4+(pos(pi, 'c', t)[1]+pos(pi, 'p', t)[1])/2)/5.4
         else: s['close'] = close
-        if kind in ('cat', 'pup'): s['mid'] = 1
+        if kind in ('cat', 'pup'): s['mid'] = kind[0]
         SC.append(s)
     P_sit = lambda t: any(a <= t < b for a, b in sit)
     def step(t):

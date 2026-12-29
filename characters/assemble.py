@@ -150,7 +150,13 @@ def bubble(tx, who, p, close=False):   # 말풍선: 먹구는 회색, 뭉게는 
     def shape(d, c, o=0): d.rounded_rectangle([x0-o, y0-o, x0+w+o, y1+o], 54+o, fill=c); d.polygon([(cx-26-o, y1-6), (cx+26+o, y1-6), (cx+(8 if who == 'c' else -8), y1+44+o*1.5)], fill=c)
     s_ = Image.new('RGBA', im.size); shape(ImageDraw.Draw(s_), (60, 40, 20, 110), 5); im = Image.alpha_composite(im, s_.filter(ImageFilter.GaussianBlur(8))); d = ImageDraw.Draw(im); shape(d, fill); d.text((x0+w/2, (y0+y1)/2+2), tx, font=f, fill=ink, anchor='mm'); im.save(p)
 fc = f'[0]{V}[a];[a][2]overlay[v0]'; ins = ['-i', f'{tmp}/cap.png']
+nv = 0
 for k, (n_, t, d, w, tx) in enumerate(talk):
-    p = f'{tmp}/b{k}.png'; bubble(tx, w, p, bool(TOUR and TOUR.SC[tour.scene_at(TOUR, t)].get('mid')) or (SIT and not TOUR and story.cam(ep, t) == 'cat' and w == 'c')); ins += ['-i', p]; end = min(max(t+d+.45, t+1.0), talk[k+1][1]-.04 if k+1 < len(talk) else 99); fc += f";[v{k}][{k+3}]overlay=enable='between(t,{t-.04:.2f},{end:.2f})'[v{k+1}]"
+    end = min(max(t+d+.45, t+1.0), talk[k+1][1]-.04 if k+1 < len(talk) else 99)
+    cuts = [t-.04]+([c['t'] for c in TOUR.SC if t+.05 < c['t'] < end-.05] if TOUR else [])+[end]   # 말하는 도중 장면이 바뀌면 말풍선도 새 위치로
+    for j, (u0, u1) in enumerate(zip(cuts, cuts[1:])):
+        m = TOUR.SC[tour.scene_at(TOUR, max(u0, t)+.01)].get('mid') if TOUR else 0
+        p = f'{tmp}/b{k}_{j}.png'; bubble(tx, w, p, bool(m in (1, w)) or bool(SIT and not TOUR and story.cam(ep, t) == 'cat' and w == 'c')); ins += ['-i', p]
+        fc += f";[v{nv}][{nv+3}]overlay=enable='gte(t,{u0:.3f})*lt(t,{u1:.3f})'[v{nv+1}]"; nv += 1
 if talk or TOUR: fin(a+music(dur)[:len(a)]*.055)   # 자막 버전에만 배경음악
-subprocess.run(base+au+ins+['-filter_complex', fc, '-map', f'[v{len(talk)}]', '-map', '1:a']+enc+[f'{DST}/{NAME}_caption.mp4'], check=True)
+subprocess.run(base+au+ins+['-filter_complex', fc, '-map', f'[v{nv}]', '-map', '1:a']+enc+[f'{DST}/{NAME}_caption.mp4'], check=True)

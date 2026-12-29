@@ -47,7 +47,7 @@ NITE = L_(((-3, -4.4, 4), 190, (.82, .86, 1), 3.5), ((3.2, -2, 3.8), 190, (1, .8
 HOME = L_(((-1.8, -4, 5), 230, (1, .87, .7), 3), ((2.6, -1.5, 4.4), 150, (1, .85, .66), 2), ((0, 4, 5.4), 200, (1, .84, .62), 2))
 HDAY = L_(((-2.4, -4, 5), 290, (1, .96, .9), 3.2), ((3, -2, 4), 150, (.95, .96, 1), 3), ((1, 4, 5), 220, (1, .95, .86), 2))
 TVNT = L_(((-1.6, -4.4, 3), 210, (.66, .78, 1), 2.4), ((2.8, -1, 4), 150, (1, .78, .5), 1.6), ((2, 4, 4), 200, (1, .74, .44), 1.4))
-LOOK = dict(noon=dict(light=NOON, tint=(1.17, 1.15, 1.13), world=((.8, .88, 1), .75)), gold=dict(light=GOLD, tint=(1.17, 1.16, 1.15), world=((.9, .72, .62), .55)), nite=dict(light=NITE, tint=(.93, .92, .98), world=((.4, .46, .66), .5)),
+LOOK = dict(noon=dict(light=NOON, tint=(1.17, 1.15, 1.13), world=((.8, .88, 1), .75)), gold=dict(light=GOLD, tint=(1.17, 1.16, 1.15), world=((.9, .72, .62), .55)), nite=dict(light=NITE, tint=(1.06, 1.04, 1.03), world=((.4, .46, .66), .5)),
             home=dict(light=HOME, tint=(1.15, 1.13, 1.09), world=((.95, .86, .74), .5)), hday=dict(light=HDAY, tint=(1.21, 1.19, 1.16), world=((.95, .94, .92), .7)), tv=dict(light=TVNT, tint=(.93, .93, 1), world=((.4, .44, .6), .42)))
 # ---- 연기 ----
 BASE = dict(p=dict(yaw=0, nod=0, roll=0, lean=0, sad=0, joy=0, hop=0, hap=0, doze=0, reach=0, chew=0, puff=0, shiver=0, open=0), c=dict(yaw=0, nod=0, roll=0, lean=0, lid=1., smile=0, blush=0, reach=0, up=0, open=0))
@@ -112,9 +112,9 @@ def build(ep, title_len, talk, shots, places, paths, act, hold_=(), sit=(), prop
             for h in o.children_recursive: h.hide_render = bool(h.get('eaten', 0) and t >= h['eaten'])
             o.scale = (sc,)*3
             if isinstance(how, tuple): o.location = (how[0]+dx, how[1], how[2]); continue
-            w, d = W[who]; rise = float(sm(t, a, a+.3)) if a > .1 and not any(q[1] == a and q[3] == name for q in carry) else 1; l = V(0, -.74, .2 if name[0] == 'f' else .5) if how == 'two' else V(how*.62, -.44, .26); l = l+V(0, .3, -.25)*(1-rise); M_ = np.array(w.root.matrix_world)
+            w, d = W[who]; rise = float(sm(t, a, a+.3)) if a > .1 and not any(q[1] == a and q[3] == name for q in carry) else 1; l = V(0, -.95 if name[0] == 'f' and who == 'p' else -.74, .2 if name[0] == 'f' else .5) if how == 'two' else V(how*.62, -.44, .26); l = l+V(0, .3, -.25)*(1-rise); M_ = np.array(w.root.matrix_world)
             o.location = (M_ @ np.r_[l, 1])[:3]; o.rotation_euler = (0, 0, w.root.rotation_euler[2])
-            for sg in ((1, -1) if how == 'two' else (how,)): d[f'arm{sg}'] = w.arm[sg][1]*(1-rise)+(l+V(sg*.26 if how == 'two' else 0, .1, .12))*rise
+            for sg in ((1, -1) if how == 'two' else (how,)): d[f'arm{sg}'] = w.arm[sg][1]*(1-rise)+(l+(V(sg*.4, .24, .08) if how == 'two' and name[0] == 'f' and who == 'p' else V(sg*.26 if how == 'two' else 0, .1, .12)))*rise
         if P['reach'] > .01 and 'reach' in PR_AT: w = PR_AT['reach'](t, cat, PR); r = P['reach']; tgt = (np.linalg.inv(np.array(pup.root.matrix_world)) @ np.r_[w, 1])[:3]; p['arm1'] = pup.arm[1][1]*(1-r)+tgt*r
         for a, b in hold_:
             if a <= t < b:

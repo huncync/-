@@ -43,7 +43,7 @@ def ep6():
     A = mirror_act(ACT[6]); A['p'] += [(10.3, dict(roll=8, lean=4, nod=6), .01)]; A['p'].sort(key=lambda k: k[0])
     def props(PR, AT): PR['pop'] = TP.popcorn()
     return build(6, 16.0, EP[6]['talk'], [(0, 0, 'two'), (2.1, 0, 'cat', 1.55), (2.85, 1, 'two', 1.15), (5.0, 1, 'pup', 1.55), (5.75, 1, 'two', 1.2), (7.55, 1, 'pup', 1.5), (8.75, 1, 'cat', 1.55), (10.3, 2, 'two'), (12.05, 2, 'cat', 1.6), (13.5, 2, 'two', 1.2)],
-        [dict(bg='06_kitchen', set=kitchen, look='home'), dict(bg='06_living', set=livingday, look='tv'), dict(bg='06_bedroom', set=bedroom, look='tv')],
+        [dict(bg='06_kitchen', set=kitchen, look='home'), dict(bg='06_living', set=livingday, look='tv'), dict(bg='06_bedroom', set=bedroom, look='bed')],
         {0: dict(c=[(0, .2, .4, 30), (1.9, .95, .1, 10)], p=[(0, -1.7, .2, 40), (1.6, -.8, 0, 20)]), 1: dict(c=[(0, .76, .5, 0)], p=[(0, -.74, .45, 0)]), 2: dict(c=[(10.3, -.1, .3, 40), (13.2, .8, 0, 10), (13.7, .8, 0, 0)], p=[(10.3, -1.6, .2, 40), (13.2, -.72, -.05, 10), (13.7, -.72, -.05, 0)])}, A,
         hold_=[(10.3, 16)], sit=[(2.85, 10.3)], props=props, carry=[(0, 2.85, 'p', 'pop', 'two', 1.05), (2.85, 10.3, 'c', 'pop', (0, -.45, .05), 1.1)])
 def ep8():
@@ -62,7 +62,7 @@ def ep10():
     def props(PR, AT): PR['h'] = TP.heart()
     def extra(t, cat, pup, c, p, P, Q, PR): k = key(t, (0, 0), (12.0, 0), (12.25, 1.2), (12.4, 1)); PR['h'].scale = (max(k, .01)*.8,)*3
     R = build(10, 16.0, EP[10]['talk'], [(0, 0, 'two'), (1.35, 0, 'cat', 1.55), (2.5, 0, 'pup', 1.5), (4.0, 1, 'two', 1.05), (5.6, 1, 'pup', 1.55), (7.1, 2, 'cat', 1.55), (9.9, 2, 'cat', 1.8), (11.45, 2, 'two', 1.05), (13.1, 2, 'two', 1.2)],
-        [dict(bg='10_store', set=store, look='nite'), dict(bg='06_bedroom', set=bedroom, look='tv'), dict(bg='10_roof', set=rooftop, look='nite')],
+        [dict(bg='10_store', set=store, look='nite'), dict(bg='06_bedroom', set=bedroom, look='bed'), dict(bg='10_roof', set=rooftop, look='nite')],
         {0: dict(c=[(0, .1, .3, 44), (1.2, .85, .05, 20), (2.8, .85, .05, 0)], p=[(0, -1.6, .2, 44), (.9, -.85, 0, 20)]), 1: dict(c=[(4.0, 1.25, .3, -40), (4.9, .85, 0, -10)], p=[(4.0, -.8, 0, 10), (6.6, -.8, 0, 10), (7.0, -.9, 0, -50)]), 2: dict(c=[(7.1, .82, 0, -4)], p=[(7.1, -.95, 0, -55), (10.2, -.95, 0, -55), (10.8, -.8, 0, 12)])}, A, hold_=[(13.2, 16)], props=props, extra=extra, top=.8,
         carry=[(12.0, 99, 'c', 'h', (0, -.2, 2.55), .8)])
     return R

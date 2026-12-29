@@ -48,7 +48,7 @@ HOME = L_(((-1.8, -4, 5), 230, (1, .87, .7), 3), ((2.6, -1.5, 4.4), 150, (1, .85
 HDAY = L_(((-2.4, -4, 5), 290, (1, .96, .9), 3.2), ((3, -2, 4), 150, (.95, .96, 1), 3), ((1, 4, 5), 220, (1, .95, .86), 2))
 TVNT = L_(((-1.6, -4.4, 3), 210, (.66, .78, 1), 2.4), ((2.8, -1, 4), 150, (1, .78, .5), 1.6), ((2, 4, 4), 200, (1, .74, .44), 1.4))
 LOOK = dict(noon=dict(light=NOON, tint=(1.17, 1.15, 1.13), world=((.8, .88, 1), .75)), gold=dict(light=GOLD, tint=(1.17, 1.16, 1.15), world=((.9, .72, .62), .55)), nite=dict(light=NITE, tint=(1.06, 1.04, 1.03), world=((.4, .46, .66), .5)),
-            home=dict(light=HOME, tint=(1.15, 1.13, 1.09), world=((.95, .86, .74), .5)), hday=dict(light=HDAY, tint=(1.21, 1.19, 1.16), world=((.95, .94, .92), .7)), tv=dict(light=TVNT, tint=(.93, .93, 1), world=((.4, .44, .6), .42)))
+            home=dict(light=HOME, tint=(1.15, 1.13, 1.09), world=((.95, .86, .74), .5)), hday=dict(light=HDAY, tint=(1.21, 1.19, 1.16), world=((.95, .94, .92), .7)), tv=dict(light=TVNT, tint=(.93, .93, 1), world=((.4, .44, .6), .42)), bed=dict(light=TVNT, tint=(1.09, 1.03, .97), world=((.4, .44, .6), .42)))   # bed: tv와 같은 조명, 합칠 때 색만 따뜻하게
 # ---- 연기 ----
 BASE = dict(p=dict(yaw=0, nod=0, roll=0, lean=0, sad=0, joy=0, hop=0, hap=0, doze=0, reach=0, chew=0, puff=0, shiver=0, open=0), c=dict(yaw=0, nod=0, roll=0, lean=0, lid=1., smile=0, blush=0, reach=0, up=0, open=0))
 def mirror_act(A): return {w: [(k[0], {n: (-v if n in ('yaw', 'roll', 'lean') else v) for n, v in k[1].items()}, *k[2:]) for k in A[w]] for w in 'pc'}   # 앉은 판과 좌우가 반대

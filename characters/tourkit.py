@@ -92,7 +92,7 @@ def build(ep, title_len, talk, shots, places, paths, act, hold_=(), sit=(), prop
         qc, qp = pos(pi, 'c', t), pos(pi, 'p', t); joy = P['joy']; hop = max(joy*abs(sin(t, 1.7))*.1, P['hop']*abs(sin(t, 1.25))*.05); sad = P['sad'] > .5; fp, fc = flap(t, 'p'), flap(t, 'c')
         near = lambda yaw, h: float(np.clip(yaw-.85*(h if abs(h) < 100 else 0), -43, 43))
         p = dict(br=.012*sin(t, .5), pout=int(sad), smL=int(sad), smR=0, ear=joy*(.1-.24*abs(sin(t+.1, 1.7))), wag=.13*sin(t, 3.4)*max(joy, P['hap']*.7, P['hop'], .2*(not sad)), nod=P['nod'], lean=P['lean']*.6, yaw=near(P['yaw'], qp[2]), roll=P['roll']*.85+joy*5*sin(t, .85), shut='‿' if P['doze'] > .5 else '⌒')
-        p['cheek1'] = p['cheek-1'] = (.55*P['sad']+.9*P['puff'])*(1-.5*float(fp > .05)); p['chew'] = P['chew']*abs(sin(t, 3))*.8; p['lid'] = 1.72 if P['hap'] > .5 or P['doze'] > .5 or blk('p', t) else 0; p['open'] = max(fp*(.6 if P['doze'] > .5 else 1), P['open'])
+        p['cheek1'] = p['cheek-1'] = min(.55*P['sad']+.9*P['puff'], .62)*(1-.5*float(fp > .05)); p['chew'] = P['chew']*abs(sin(t, 3))*.8; p['lid'] = 1.72 if P['hap'] > .5 or P['doze'] > .5 or blk('p', t) else 0; p['open'] = max(fp*(.6 if P['doze'] > .5 else 1), P['open'])
         s_, up = Q['smile'], Q['up']; c = dict(br=.012*sin(t+.3, .4), angry=-13*s_, smL=s_*.95+up*.9, smR=s_*.95+up*1.5, open=max(fc*.75, Q['open']), lid=Q['lid'], blush=round(float(Q['blush']), 2), nod=Q['nod'], roll=Q['roll'], lean=Q['lean']*.6, yaw=near(Q['yaw'], qc[2]))
         if blk('c', t): c['lid'] = 1.72; c['shut'] = '‿'
         if s_ > .8: c['lid'] = 1.72; c['shut'] = '⌒'

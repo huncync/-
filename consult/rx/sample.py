@@ -66,7 +66,7 @@ def slides():
 <li>어떻게 만났고, 지금 어떤 상황인지<small>누가 먼저 다가갔는지 · 주로 무엇 때문에 싸웠는지</small></li>
 <li>해석받고 싶은 그의 말 · 행동<small>들은 그대로 적어 주시면 더 정확해요</small></li>
 <li>카톡 캡처 (최대 10장)<small>최근 대화 + 분위기가 바뀐 때</small></li>
-<li>꼭 답받고 싶은 질문 1~3개</li>
+<li>꼭 답받고 싶은 질문 (최대 5개)</li>
 </ul>
 <div class="sub" style="margin-top:26px">얼굴 사진(관상)은 선택이에요. 다 못 채워도 괜찮아요.</div>''')
     S.append(f'''{SAMPLE}<div class="step"><b>2</b>그의 말을 번역해 드려요</div>
@@ -83,7 +83,7 @@ def slides():
 <div class="q">Q. 지금 먼저 연락해도 될까요?</div>
 <div class="card"><div class="lg"><div class="tag">논리</div><p>지금 연락하면 그에게는 "또 확인하려 한다"로 들려요.<br>남자는 정리할 시간을 존중받을 때 먼저 돌아와요.</p></div>
 <div class="con">→ 일주일은 기다리세요.<br>보낼 때는 질문 말고, 짧은 안부 한 줄로.</div></div>
-<div class="sub" style="margin-top:26px">질문은 1~3개, 하나도 빼놓지 않고 답해 드려요.</div>''')
+<div class="sub" style="margin-top:26px">질문은 5개까지, 하나도 빼놓지 않고 답해 드려요.</div>''')
     S.append(f'''{SAMPLE}<div class="step"><b>5</b>처방까지 드려요</div>
 <h2>그래서, 이제<br>무엇을 하면 되는지</h2>
 <div class="rx"><b><i>Rx</i>먼저 연락하지 마십시오</b><p>정리할 시간을 존중받을 때, 남자는 먼저 돌아옵니다.</p></div>
@@ -101,9 +101,9 @@ def slides():
     S.append(f'''<div class="eb">HOW TO APPLY</div>
 <h2>신청은<br>카카오채널 채팅으로</h2>
 <div class="price">
-<div><div><b>A · 남자 심리 분석</b><span>성향 · 말 번역 · 마음 단계 · 질문 답</span></div><em>5만</em></div>
-<div class="hot"><div><b>B · 분석 + 대본 ★</b><span>A + 상황별 대본 4종 · 피드백 2회</span></div><em>10만</em></div>
-<div><div><b>C · 4주 플랜</b><span>B + 4주 점검 · 첨삭 · 월 3명</span></div><em>39만</em></div>
+<div><div><b>A · 남자 심리 분석</b><span>성향 · 말 번역 · 마음 단계 · 질문 답</span></div><em>49,000원</em></div>
+<div class="hot"><div><b>B · 분석 + 보낼 말 대본</b><span>A + 상황별 대본 4종 · 피드백 2회</span></div><em>99,000원</em></div>
+<div><div><b>C · 재회 · 관계 회복 4주</b><span>B + 매주 점검 · 첨삭 · 한 달 3명</span></div><em>390,000원</em></div>
 </div>
 <div class="cta">카카오채널 「남자가 말하는 남자심리」<br>지금 상황을 한두 줄 보내주세요<small>프로필 링크에서 바로 · 남자 입장 해석이며 의료 · 치료 목적이 아닙니다</small></div>''')
     return S

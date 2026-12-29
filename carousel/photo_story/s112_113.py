@@ -9,17 +9,18 @@ import stories_112_113 as S
 # 장 → ('폴더/src_NN', 자르기 또는 None) · 크리스마스 트리 · 상표 · 다른 사람 · 간판이 나온 사진은 뺌
 PLAN = {
  '112': {1: ('p112n/src_01', (0.0, 0.0, 1.0, 1875/2000)), 3: ('p112n/src_02', (0.0, 0.0625, 1.0, 1.0)), 5: ('p65n/src_03', None), 7: ('p60n/src_05', None), 9: ('p112n/src_03', (0.2, 0.235, 0.847, 0.8415)), 11: ('p56n/src_07', None), 13: ('p61n/src_06', None), 14: ('p112n/src_01', (0.0, 0.0, 1.0, 1875/2000))},  # 12/28 새 사진 3장: 표지 · 끝장 = 겨울 길 셀카(간판 글씨만 지움) · 3 = 유리 해골 · 9 = 달 조명(기기 글씨 지움)
- '113': {1: ('p73n/src_01', (0.0, 0.0625, 1.0, 1.0)), 3: ('p59n/src_03', None), 5: ('p64n/src_03', None), 7: ('p65n/src_02', None), 9: ('p80n/src_03', None), 11: ('p39/src_04', None), 13: ('p60n/src_03', (0.05, 0.2, 0.83, 0.93)), 14: ('p73n/src_01', (0.0, 0.0625, 1.0, 1.0))},  # 표지 · 끝장 = 한 달 전 #73(11/25) 락커 셀카
+ '113': {1: ('p113n/src_01', None), 3: ('p59n/src_03', None), 5: ('p113n/src_03', (0.0, 0.0625, 1.0, 1.0)), 7: ('p65n/src_02', None), 9: ('p80n/src_03', None), 11: ('p39/src_04', None), 13: ('p60n/src_03', (0.05, 0.2, 0.83, 0.93)), 14: ('p113n/src_02', (0.06, 0.15, 0.9667, 1.0))},  # 12/29 새 사진 3장: 표지 · 끝장 = 볼록거울 속 일렉트릭 바이크 셀카(전화번호 스티커 · 전봇대 번호 · 건물 이름 · 상표는 배경에서 지움) · 5 = 켜 둔 조명
 }
 SHIFT = {1: 6}
-SHIFTN = {('112', 1): 18.3}  # 표지 글 상자로 옷 상표를 가림
+SHIFTN = {('112', 1): 18.3, ('113', 1): 13.5, ('113', 5): 33, ('113', 14): 31.2}  # 112 표지: 글 상자로 옷 상표를 가림 · 113: 얼굴 · 손 · 깃발 · 조명을 안 가리게 아래로
+NUDGE = {('112', 1): {'k': -2.4}, ('113', 1): {'k': -1.2}, ('113', 14): {'g': -.8, 'k': .6}}
 DROP = {}
 NOS = ('112', '113')
 SHIFT14 = {k: 22 for k in NOS}
 ACCENT = {'112': 'coral', '113': 'green'}
 POINT = {k: 13 for k in NOS}
 VIDEO = set()
-VIVID = {('112', 3), ('112', 9)}
+VIVID = {('112', 3), ('112', 9), ('113', 1), ('113', 5), ('113', 14)}
 
 def prep(no, i, src, crop=None):
     im = ImageOps.exif_transpose(Image.open(f'{src}.jpg')).convert('RGB')
@@ -39,7 +40,7 @@ if __name__ == '__main__':
             sh = SHIFTN[(no, i)] if (no, i) in SHIFTN else SHIFT14.get(no, 0) if i == 14 else SHIFT.get(i, 0)
             boxes = [(k, x, top + sh if top < 80 and k != 'S' else top, l) for k, x, top, l in boxes]
             if (no, i) in DROP: boxes = [(k, x, top + DROP[(no, i)] if k in 'wgWG' and top < 75 else top, l) for k, x, top, l in boxes]
-            if (no, i) == ('112', 1): boxes = [(k, x, top - 2.4 if k == 'k' else top, l) for k, x, top, l in boxes]
+            if (no, i) in NUDGE: boxes = [(k, x, top + NUDGE[(no, i)].get(k, 0), l) for k, x, top, l in boxes]
             if (no, i) in VIDEO:
                 bg = {'video': True}
             elif i in PLAN[no]:

@@ -33,14 +33,14 @@ P = [dict(p=0, bg='07_street', set=street, cam=dict(EYE, wide=2.5), pan=WALK, li
      dict(p=1, bg='07_cafe', set=cafe, cam=EYE, light=CAFE, tint=(.94, .94, .96), world=((.42, .5, .72), .5), snow=.8),
      dict(p=2, bg='07_hall', set=hall, cam=EYE, light=HOME, world=((.95, .86, .74), .5)),
      dict(p=3, bg='07_living', set=living, cam=EYE, light=HOME, tint=(1, .95, .87), world=((.95, .84, .7), .45))]
-SC = [dict(P[0], t=0, mid=1, close=lambda t: (-.8, -.1, 1.8, 1.72+.05*t)),                 # 뭉게 얼굴: 손 시려
+SC = [dict(P[0], t=0, mid='p', close=lambda t: (-.8, -.1, 1.8, 1.72+.05*t)),                 # 뭉게 얼굴: 손 시려
       dict(P[0], t=1.5),                                                             # 둘이 나란히
-      dict(P[0], t=3.8, mid=1, close=lambda t: (.86, .1, 1.82, 1.7)),                        # 먹구 얼굴: 주머니에 넣어
+      dict(P[0], t=3.8, mid='c', close=lambda t: (.86, .1, 1.82, 1.7)),                        # 먹구 얼굴: 주머니에 넣어
       dict(P[1], t=5.0),
-      dict(P[1], t=6.75, mid=1, close=(.72, 0, 1.8, 1.7)),                                  # 먹구: ...줘
+      dict(P[1], t=6.75, mid='c', close=(.72, 0, 1.8, 1.7)),                                  # 먹구: ...줘
       dict(P[1], t=7.75, close=(-.3, 0, 1.68, 1.42)),                                # 뭉게+맞잡은 손
       dict(P[2], t=9.3, push=lambda t: (5.4+HALLY(t))/5.4),
-      dict(P[2], t=11.1, mid=1, close=lambda t: (.62, -.1, 1.84, 1.7+.12*sm(t, 11.1, 12.5))),
+      dict(P[2], t=11.1, mid='c', close=lambda t: (.62, -.1, 1.84, 1.7+.12*sm(t, 11.1, 12.5))),
       dict(P[3], t=12.6, close=(0, -.1, 1.55, 1.2)),
       dict(P[3], t=13.62, push=lambda t: (5.4+LIVY(t))/5.3)]
 def props(): pass

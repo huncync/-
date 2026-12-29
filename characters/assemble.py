@@ -50,7 +50,8 @@ snore = lambda: (lambda t: flt(np.sign(np.sin(2*np.pi*46*t))*.5+g.normal(size=le
 TOUR = importlib.import_module(f'tour{ep:02d}') if LOVE and os.environ.get('TOUR') else None   # TOUR=1: 걸어 다니며 장소가 바뀌는 판(tour.py)
 crunch = lambda: (lambda t: flt(g.normal(size=len(t))*(g.random(len(t)) > .55), (900, 5200), 'band')*np.sin(np.pi*t/.15)**.7*.42)(T(.15))
 tap = lambda: (lambda t: (np.sin(2*np.pi*150*t)*.5+flt(g.normal(size=len(t)), (300, 1500), 'band')*.5)*env(t, .003, .02)*.5)(T(.09))
-EV = TOUR.ev(crunch, tap, whoosh)+auto_ev() if TOUR else auto_ev() if SIT else {1: [], 2: [(0, ring(2.42)), (2.62, pop()), (4.42, flt(ring(1.5), 520)*2.6+np.sin(2*np.pi*70*T(1.5))*.12), (5.88, squish()), (6.3, tink(1318))],
+TEV = {1: [(2.5, beep()), (3.35, beep()), (4.2, beep()), (4.18, squish()), (5.08, shutter()), (7.3, tink(1318)*.7), (7.55, tink(1760)*.7), (8.25, boing(520, .25)*.9)], 2: [(2.6, whoosh(.22)*.7), (5.98, tink(1318)), (6.1, tink(1760)*.8), (11.3, boing(300)*.8), (14.3, tink(1318)*.7), (14.55, tink(1760)*.7)]}   # 걷는 판 1·2화 효과음
+EV = TOUR.ev(crunch, tap, whoosh)+(auto_ev() if SIT else TEV[ep]) if TOUR else auto_ev() if SIT else {1: [], 2: [(0, ring(2.42)), (2.62, pop()), (4.42, flt(ring(1.5), 520)*2.6+np.sin(2*np.pi*70*T(1.5))*.12), (5.88, squish()), (6.3, tink(1318))],
       3: [(1.32, munch())]+[(1.7+.345*i, munch()*.7) for i in range(5)]+[(2.95, whoosh()), (3.32, pop()), (4.1, boing(260)), (5.0, whoosh(.3)*.6), (5.85, tink())],
       4: [(.8, boing(420, .25)*.6), (2.05, whoosh()), (2.38, pop(360)), (3.15, boing(240)), (4.5, slide())]+[(4.8+.33*i, munch()*.7) for i in range(5)]+[(5.45, tink())],
       5: [(1.75, slide()), (2.25, snore()), (2.45, boing(520, .25)), (3.05, snore()*.7), (3.3, whoosh()), (3.62, pop(500)), (4.2, tink())]}[ep] if not LOVE else {1: [(.3, beep()), (1.15, beep()), (2.0, beep()), (1.98, squish()), (2.88, shutter()), (3.46, boing(300)), (5.0, tink(1318)*.7), (5.25, tink(1760)*.7), (5.96, boing(520, .25)*.9)], 2: [(2.58, whoosh(.2)*.6), (3.3, whoosh(.22)*.7), (4.25, slide_in()), (5.4, pop(360)*.7), (5.98, tink(1318)), (6.1, tink(1760)*.8), (11.3, boing(300)*.8), (14.3, tink(1318)*.7), (14.55, tink(1760)*.7)]}[ep]
@@ -115,7 +116,8 @@ def viewfinder(im, t):
     im = Image.alpha_composite(im.convert('RGBA'), o); fl = max(0, 1-abs(t-2.93)/.05) if t < 2.93 else max(0, 1-(t-2.93)/.3)
     return Image.blend(im, Image.new('RGBA', im.size, 'white'), .95*fl).convert('RGB')
 for k, i in enumerate(seq):
-    if TOUR: pass
+    if TOUR and ep == 1: (viewfinder(Image.open(f'{tmp}/{k:04d}.png').convert('RGB'), k/24-2.2).save(f'{tmp}/{k:04d}.png', compress_level=1) if 2.2 <= k/24 < 5.5 else None)
+    elif TOUR: pass
     elif LOVE and ep == 1: viewfinder(Image.open(pics[i]).convert('RGB'), k/24).convert('RGB').save(f'{tmp}/{k:04d}.png')
     elif SNOW: snowfall(Image.open(pics[i]), SUB[i], k/24, story.cam(ep, i/24)).save(f'{tmp}/{k:04d}.png', compress_level=1)
     else: os.symlink(os.path.abspath(pics[i]), f'{tmp}/{k:04d}.png')
@@ -136,7 +138,7 @@ for n, t, d, w, tx in ([] if MUTE else talk): x = wavfile.read(f'{vd}/{n}.wav')[
 fin = lambda x: wavfile.write(f'{tmp}/a.wav', SR, (np.tanh(x*1.1)*.8*32767).astype('int16'))
 n = int(dur*SR); a = a[:n]*(.5 if talk else 1)+v[:n]; fin(a)
 F = ImageFont.truetype(FONT, 78); xy = (540, 400); sh = Image.new('RGBA', (1080, 1920)); dk = (40, 20, 10, 205)
-if talk: xy = (540, 330)
+if talk or TOUR: xy = (540, 330)
 ImageDraw.Draw(sh).text((540, xy[1]+4), CAP, font=F, fill=dk, anchor='mm', stroke_width=6, stroke_fill=dk); sh = sh.filter(ImageFilter.GaussianBlur(6))
 ImageDraw.Draw(sh).text(xy, CAP, font=F, fill='white', anchor='mm', stroke_width=2, stroke_fill=(70, 40, 25, 255)); sh.save(f'{tmp}/cap.png')
 V = 'scale=1080:1920:flags=lanczos,unsharp=5:5:0.4'+(",curves=all='0/0 .25/.225 .55/.575 .8/.86 1/1',eq=saturation=1.1" if SIT and not MT and not TOUR else ''); enc = '-c:v libx264 -crf 17 -preset fast -pix_fmt yuv420p -movflags +faststart -r 24 -c:a aac -b:a 160k -shortest'.split()
@@ -150,5 +152,5 @@ def bubble(tx, who, p, close=False):   # 말풍선: 먹구는 회색, 뭉게는 
 fc = f'[0]{V}[a];[a][2]overlay[v0]'; ins = ['-i', f'{tmp}/cap.png']
 for k, (n_, t, d, w, tx) in enumerate(talk):
     p = f'{tmp}/b{k}.png'; bubble(tx, w, p, bool(TOUR and TOUR.SC[tour.scene_at(TOUR, t)].get('mid')) or (SIT and not TOUR and story.cam(ep, t) == 'cat' and w == 'c')); ins += ['-i', p]; end = min(max(t+d+.45, t+1.0), talk[k+1][1]-.04 if k+1 < len(talk) else 99); fc += f";[v{k}][{k+3}]overlay=enable='between(t,{t-.04:.2f},{end:.2f})'[v{k+1}]"
-if talk: fin(a+music(dur)[:len(a)]*.055)   # 자막 버전에만 배경음악
+if talk or TOUR: fin(a+music(dur)[:len(a)]*.055)   # 자막 버전에만 배경음악
 subprocess.run(base+au+ins+['-filter_complex', fc, '-map', f'[v{len(talk)}]', '-map', '1:a']+enc+[f'{DST}/{NAME}_caption.mp4'], check=True)

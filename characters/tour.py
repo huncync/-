@@ -52,7 +52,7 @@ if __name__ == '__main__':
         for w in (cat, pup):
             x, y, z = w.root.location; k_ = w.root.scale[0]
             for dx in (-.98, .98):
-                for dy_, hz in ((0, 2.45*k_), (-.9, -.05), (0, -.05)): dy, dz = y+dy_-c['y'], z*0+hz+max(0, z-.13)*(hz > 1)-c['z']; dep = dy*math.cos(th)+dz*math.sin(th); U.append((x+dx*k_-c['x'])/dep*fo); Vv.append((-dy*math.sin(th)+dz*math.cos(th))/dep*fo)
+                for dy_, hz in ((0, 2.45*k_+getattr(D, 'TOP', 0)), (-.9, -.05), (0, -.05)): dy, dz = y+dy_-c['y'], z*0+hz+max(0, z-.13)*(hz > 1)-c['z']; dep = dy*math.cos(th)+dz*math.sin(th); U.append((x+dx*k_-c['x'])/dep*fo); Vv.append((-dy*math.sin(th)+dz*math.cos(th))/dep*fo)
         fx = lambda u: .5+(u-win[0])*win[2]; fy = lambda v: .5+(v-win[1])*win[2]*9/16; R.use_border = True; R.use_crop_to_border = False
         R.border_min_x, R.border_max_x, R.border_min_y, R.border_max_y = max(0, fx(min(U))-.04), min(1, fx(max(U))+.04), max(0, fy(min(Vv))-.03), min(1, fy(max(Vv))+.02)
         R.filepath = f; bpy.ops.render.render(write_still=True); print(f'FRAME {i} {time.time()-t0:.1f}s', flush=True)

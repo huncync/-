@@ -52,7 +52,7 @@ LOOK = dict(noon=dict(light=NOON, tint=(.98, .99, 1), world=((.8, .88, 1), .75))
 # ---- 연기 ----
 BASE = dict(p=dict(yaw=0, nod=0, roll=0, lean=0, sad=0, joy=0, hop=0, hap=0, doze=0, reach=0, chew=0, puff=0, shiver=0, open=0), c=dict(yaw=0, nod=0, roll=0, lean=0, lid=1., smile=0, blush=0, reach=0, up=0, open=0))
 def mirror_act(A): return {w: [(k[0], {n: (-v if n in ('yaw', 'roll', 'lean') else v) for n, v in k[1].items()}, *k[2:]) for k in A[w]] for w in 'pc'}   # 앉은 판과 좌우가 반대
-def build(ep, title_len, talk, shots, places, paths, act, hold_=(), sit=(), props=None, carry=None, look=(), side=None, extra=None):
+def build(ep, title_len, talk, shots, places, paths, act, hold_=(), sit=(), props=None, carry=None, look=(), side=None, extra=None, top=0):
     """places: [dict(bg,set,look,mode='side'|'in', t0,t1,...)]  paths: {장소번호: dict(c=[(t,x,y,방향)], p=[...])}  shots: [(t, 장소, 'two|cat|pup|duo', 확대)]"""
     G = 48; N = int(title_len*G)+2; tt = np.arange(N)/G; ns = {}; pan = {}
     def interp(ks, t): return np.array([key(t, *[(k[0], k[i]) for k in ks]) for i in (1, 2, 3)])
@@ -90,7 +90,7 @@ def build(ep, title_len, talk, shots, places, paths, act, hold_=(), sit=(), prop
     def act_(cat, pup, t, k):
         pi = SC[k]['p']; Q, P = track('c', t), track('p', t); dx = side_x(pi, t) if places[pi].get('mode') == 'side' else 0; seat = P_sit(t)
         qc, qp = pos(pi, 'c', t), pos(pi, 'p', t); joy = P['joy']; hop = max(joy*abs(sin(t, 1.7))*.1, P['hop']*abs(sin(t, 1.25))*.05); sad = P['sad'] > .5; fp, fc = flap(t, 'p'), flap(t, 'c')
-        near = lambda yaw, h: float(np.clip(yaw-.85*(h if abs(h) < 100 else 0), -50, 50))
+        near = lambda yaw, h: float(np.clip(yaw-.85*(h if abs(h) < 100 else 0), -43, 43))
         p = dict(br=.012*sin(t, .5), pout=int(sad), smL=int(sad), smR=0, ear=joy*(.1-.24*abs(sin(t+.1, 1.7))), wag=.13*sin(t, 3.4)*max(joy, P['hap']*.7, P['hop'], .2*(not sad)), nod=P['nod'], lean=P['lean']*.6, yaw=near(P['yaw'], qp[2]), roll=P['roll']*.85+joy*5*sin(t, .85), shut='‿' if P['doze'] > .5 else '⌒')
         p['cheek1'] = p['cheek-1'] = (.55*P['sad']+.9*P['puff'])*(1-.5*float(fp > .05)); p['chew'] = P['chew']*abs(sin(t, 3))*.8; p['lid'] = 1.72 if P['hap'] > .5 or P['doze'] > .5 or blk('p', t) else 0; p['open'] = max(fp*(.6 if P['doze'] > .5 else 1), P['open'])
         s_, up = Q['smile'], Q['up']; c = dict(br=.012*sin(t+.3, .4), angry=-13*s_, smL=s_*.95+up*.9, smR=s_*.95+up*1.5, open=max(fc*.75, Q['open']), lid=Q['lid'], blush=round(float(Q['blush']), 2), nod=Q['nod'], roll=Q['roll'], lean=Q['lean']*.6, yaw=near(Q['yaw'], qc[2]))
@@ -112,9 +112,9 @@ def build(ep, title_len, talk, shots, places, paths, act, hold_=(), sit=(), prop
             for h in o.children_recursive: h.hide_render = bool(h.get('eaten', 0) and t >= h['eaten'])
             o.scale = (sc,)*3
             if isinstance(how, tuple): o.location = (how[0]+dx, how[1], how[2]); continue
-            w, d = W[who]; rise = float(sm(t, a, a+.3)) if a > .1 and not any(q[1] == a and q[3] == name for q in carry) else 1; l = V(0, -.74, .62) if how == 'two' else V(how*.36, -.74, .7); l = l+V(0, .3, -.25)*(1-rise); M_ = np.array(w.root.matrix_world)
+            w, d = W[who]; rise = float(sm(t, a, a+.3)) if a > .1 and not any(q[1] == a and q[3] == name for q in carry) else 1; l = V(0, -.74, .2 if name[0] == 'f' else .5) if how == 'two' else V(how*.62, -.44, .26); l = l+V(0, .3, -.25)*(1-rise); M_ = np.array(w.root.matrix_world)
             o.location = (M_ @ np.r_[l, 1])[:3]; o.rotation_euler = (0, 0, w.root.rotation_euler[2])
-            for sg in ((1, -1) if how == 'two' else (how,)): d[f'arm{sg}'] = w.arm[sg][1]*(1-rise)+(l+V(sg*.26 if how == 'two' else sg*.12, .1, .08))*rise
+            for sg in ((1, -1) if how == 'two' else (how,)): d[f'arm{sg}'] = w.arm[sg][1]*(1-rise)+(l+V(sg*.26 if how == 'two' else 0, .1, .12))*rise
         if P['reach'] > .01 and 'reach' in PR_AT: w = PR_AT['reach'](t, cat, PR); r = P['reach']; tgt = (np.linalg.inv(np.array(pup.root.matrix_world)) @ np.r_[w, 1])[:3]; p['arm1'] = pup.arm[1][1]*(1-r)+tgt*r
         for a, b in hold_:
             if a <= t < b:
@@ -130,4 +130,4 @@ def build(ep, title_len, talk, shots, places, paths, act, hold_=(), sit=(), prop
             for (a, pi), (b, _) in zip(I, I[1:]):
                 g_, am = gait[pi, w]; ph = np.floor(g_/math.pi); [o.append((i/G, tap()*(.75 if w == 'c' else .5)*(.6 if places[pi]['look'] in ('noon', 'gold', 'nite') else 1))) for i in range(int(a*G)+1, min(int(b*G), N)) if ph[i] > ph[i-1] and am[i] > .3 and not P_sit(i/G)]
         cut = [(b['t']-.2, whoosh()) for a, b in zip(SC, SC[1:]) if a['p'] != b['p']]; return o+cut
-    return dict(LEN=title_len, TALK=talk, SC=SC, step=step, act=act_, props=props_, ev=ev, SIDE=side or dict(c=790, p=290))
+    return dict(LEN=title_len, TALK=talk, SC=SC, step=step, act=act_, props=props_, ev=ev, TOP=top, SIDE=side or dict(c=790, p=290))

@@ -129,7 +129,7 @@ table.pt th { width:30mm; background:rgba(217,168,91,.12); color:var(--goldl); f
 .lg { padding:1mm 1mm 0 1mm; margin-bottom:2.5mm; }
 .lg .tag { break-after:avoid; } .lg p, .plain { margin-bottom:1mm; orphans:2; widows:2; }
 .plain { margin-bottom:2.5mm; }
-.con { background:var(--green2); border-left:4px solid var(--green); border-radius:0 2mm 2mm 0; padding:3mm 4.5mm; margin-top:1mm; break-inside:avoid; }
+.con { break-before:avoid; background:var(--green2); border-left:4px solid var(--green); border-radius:0 2mm 2mm 0; padding:3mm 4.5mm; margin-top:1mm; break-inside:avoid; }
 .con p { font-weight:700; color:#1f2742; }
 .con p:before { content:'→ '; color:var(--gold); }
 .note { background:#fff8e8; border:1px dashed var(--gold); border-radius:2mm; padding:3.5mm 5mm; margin:2.5mm 0; break-inside:avoid; }

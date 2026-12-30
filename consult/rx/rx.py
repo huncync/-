@@ -2,7 +2,7 @@
 # 내용 파일 형식 (손님 개인정보가 들어가므로 저장소 밖 .work/rx/ 에 둬요):
 #   #patient 이름 / #plan 상품 / #date 발행일 / #no 처방 번호 / #label 3 FINDINGS|소견 / #qa 6 / #rx 7 (문진 · 처방 섹션 번호)
 #   ■ 섹션 제목 · ①~⑨ 또는 Q1. 항목 제목 · "근거"/"논리" 한 줄 · "· " 근거 줄 · "→ " 결론
-#   "근거: …"/"논리: …" 한 줄형 · "- " 체크 · step: 순서 · note: 사례(| 줄바꿈) · warn: 경고(|) · quote: 마지막 한 줄
+#   "근거: …"/"논리: …" 한 줄형 · "- " 체크 · "✕ " 조심할 것 · step: 순서 · note: 사례(| 줄바꿈) · warn: 경고(|) · quote: 마지막 한 줄
 import html, re, sys
 e = html.escape
 LABEL = {'먼저 한 줄 결론': ('DIAGNOSIS', '진단'), '1': ('CONSTITUTION', '체질 분석'), '2': ('SYMPTOMS', '말 · 행동 번역'),
@@ -36,7 +36,7 @@ def parse(path):
         if l in ('근거', '논리'): tgt.append(('label', l)); continue
         m = re.match(r'^(근거|논리):\s*(.+)', l)
         if m: tgt.append(('inline', m.group(1), m.group(2))); continue
-        for p, kind in (('· ', 'ev'), ('→ ', 'con'), ('- ', 'chk'), ('step:', 'step'), ('note:', 'note'), ('warn:', 'warn'), ('quote:', 'quote')):
+        for p, kind in (('· ', 'ev'), ('→ ', 'con'), ('- ', 'chk'), ('✕ ', 'bad'), ('step:', 'step'), ('note:', 'note'), ('warn:', 'warn'), ('quote:', 'quote')):
             if l.startswith(p): tgt.append((kind, l[len(p):].strip())); break
         else: tgt.append(('p', l))
     return meta, intro, secs
@@ -50,6 +50,7 @@ def blocks_html(bl):
         elif mode == 'lg': out.append('<div class="lg"><div class="tag">논리</div>' + ''.join(f'<p>{q(x)}</p>' for x in buf) + '</div>')
         elif mode == 'p': out.append(''.join(f'<p class="plain">{q(x)}</p>' for x in buf))
         elif mode == 'chk': out.append('<ul class="chk">' + ''.join(f'<li>{q(x)}</li>' for x in buf) + '</ul>')
+        elif mode == 'bad': out.append('<ul class="chk bad">' + ''.join(f'<li>{q(x)}</li>' for x in buf) + '</ul>')
         elif mode == 'step': out.append('<ol class="steps">' + ''.join(f'<li>{q(x)}</li>' for x in buf) + '</ol>')
         elif mode == 'con': out.append('<div class="con">' + ''.join(f'<p>{q(x)}</p>' for x in buf) + '</div>')
         buf, mode = [], None
@@ -59,7 +60,7 @@ def blocks_html(bl):
         if k == 'label': flush(); label = b[1]; continue
         if k == 'ev': kind = 'ev'
         elif k == 'p': kind = 'lg' if label == '논리' else 'p'
-        elif k in ('chk', 'step', 'con'): kind = k
+        elif k in ('chk', 'bad', 'step', 'con'): kind = k
         else: kind = None
         if k == 'con': label = None
         if kind:
@@ -126,7 +127,7 @@ table.pt th { width:30mm; background:rgba(217,168,91,.12); color:var(--goldl); f
 .ev ul { list-style:none; } .ev li { font-size:9.6pt; color:#3d4642; padding-left:3.5mm; position:relative; line-height:1.65; }
 .ev li:before { content:''; position:absolute; left:0; top:2.6mm; width:1.4mm; height:1.4mm; background:var(--gold); border-radius:50%; }
 .lg { padding:1mm 1mm 0 1mm; margin-bottom:2.5mm; }
-.lg p, .plain { margin-bottom:1mm; }
+.lg .tag { break-after:avoid; } .lg p, .plain { margin-bottom:1mm; orphans:2; widows:2; }
 .plain { margin-bottom:2.5mm; }
 .con { background:var(--green2); border-left:4px solid var(--green); border-radius:0 2mm 2mm 0; padding:3mm 4.5mm; margin-top:1mm; break-inside:avoid; }
 .con p { font-weight:700; color:#1f2742; }
@@ -139,8 +140,9 @@ table.pt th { width:30mm; background:rgba(217,168,91,.12); color:var(--goldl); f
 .steps { list-style:none; counter-reset:s; margin:3mm 0 4mm; border:1px solid var(--line); border-radius:2mm; padding:3mm 5mm; background:var(--paper); break-inside:avoid; }
 .steps li { counter-increment:s; padding-left:9mm; position:relative; margin:1.2mm 0; }
 .steps li:before { content:counter(s); position:absolute; left:0; top:0.4mm; width:6mm; height:6mm; border-radius:50%; background:var(--green); color:#fff; font-size:8.5pt; font-weight:700; text-align:center; line-height:6mm; }
-.chk { list-style:none; margin:2mm 0 3mm; } .chk li { padding-left:8mm; position:relative; margin:1.4mm 0; }
-.chk li:before { content:'✓'; position:absolute; left:0; top:-0.2mm; width:5.5mm; height:5.5mm; border:1.4px solid var(--green); border-radius:1mm; color:var(--green); font-weight:900; font-size:9pt; text-align:center; line-height:5.2mm; }
+.chk { list-style:none; margin:2mm 0 3mm; } .chk li { display:inline-block; width:100%; vertical-align:top; padding-left:8mm; position:relative; margin:0.8mm 0; }
+.chk li:before { content:'✓'; position:absolute; left:0; top:0; width:5.5mm; height:5.5mm; border:1.4px solid var(--green); border-radius:1mm; color:var(--green); font-weight:900; font-size:9pt; text-align:center; line-height:5.2mm; }
+.chk.bad li:before { content:'✕'; border-color:var(--red); color:var(--red); }
 .qt { font-weight:700; color:#1d2133; background:#f5e8cf; border-radius:1mm; padding:0 0.8mm; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
 .rxsec .item { border:1px solid var(--line); border-radius:3mm; padding:4mm 5mm 3mm; background:#fff; break-inside:avoid; }
 .rxsec .it { border-left:none; padding-left:0; font-size:12pt; }

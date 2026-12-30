@@ -1,6 +1,6 @@
 # 플랜 B 「보낼 말 대본」 (12/21 · 처방전과 다른 짧은 디자인 · 3~4쪽) — python3 script.py <내용.txt> <출력.html> → node pdf.js <출력.html> <출력.pdf> <이름> '보낼 말 대본'
 # 내용 파일 (손님 개인정보 → 저장소 밖 .work/rx/):
-#   #patient 이름 / #date 발행일 / #no 번호 / #plan 상품
+#   #patient 이름 / #date 발행일 / #no 번호 / #plan 상품 / #tight 1 (상황이 많을 때: 제목 옆에 말풍선을 붙여 4쪽 안에 넣기)
 #   !한 줄 결론 (여러 줄 가능) · ## 섹션 제목|ENGLISH · | 날짜 | 할 것 (표 줄)
 #   @ 상황 제목 · > 보낼 말(말풍선 · "> 라벨 :: 말"이면 앞에 라벨) · 근거: / 이유: / 논리: · + 덧붙임 · - 목록 · 그 밖 줄은 문단
 import html, re, sys
@@ -63,7 +63,7 @@ def build(path):
 <div class="cc"><span class="k">한 줄 결론</span>{''.join(f'<p>{q(c)}</p>' for c in concl)}</div></header>'''
     return f'''<!doctype html><html lang="ko"><head><meta charset="utf-8">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=block">
-<style>{CSS}</style></head><body>{head}{''.join(out)}
+<style>{CSS}</style></head><body{' class="tight"' if meta.get('tight') else ''}>{head}{''.join(out)}
 <div class="sig">작성 · 박지훈 (히즈모션) — 문장은 말투에 맞게 바꾸셔도 됩니다. 보내는 때와 길이는 지켜 주세요. 어떤 대본도 답을 장담하지 않습니다.</div></body></html>'''
 
 CSS = '''
@@ -107,6 +107,12 @@ h1 { font-size:24pt; font-weight:900; letter-spacing:-.02em; line-height:1.2; ma
 .qt { font-weight:700; }
 .end { margin-top:5mm; text-align:center; font-weight:900; font-size:12pt; color:var(--teal); padding:4mm; background:var(--teal2); border-radius:3mm; break-inside:avoid; }
 .sig { margin-top:4mm; font-size:8pt; color:var(--mut); text-align:center; }
+.tight { line-height:1.55; }
+.tight .card { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:4mm; align-items:center; padding:2.4mm 4.5mm 2.4mm; margin-bottom:2.2mm; }
+.tight .card > * { grid-column:1 / -1; } .tight .card > .ct { grid-column:1; margin-bottom:0; } .tight .card > .ct + .say { grid-column:2; }
+.tight .say { margin:0.6mm 0; } .tight .bub { padding:1.5mm 3.2mm; } .tight .bl { margin-top:1.1mm; }
+.tight .why { margin-top:1mm; } .tight .tip { margin-top:1.2mm; }
+.tight .sh { margin:4mm 0 2mm; } .tight .end { margin-top:3mm; padding:3mm; } .tight .sig { margin-top:2.5mm; }
 '''
 
 if __name__ == '__main__':

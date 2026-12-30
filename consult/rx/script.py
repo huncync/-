@@ -98,7 +98,7 @@ h1 { font-size:24pt; font-weight:900; letter-spacing:-.02em; line-height:1.2; ma
 .cc p { font-size:10.4pt; font-weight:500; }
 .sh { break-inside:avoid; font-size:13.5pt; font-weight:900; color:var(--teal); margin:5mm 0 2.5mm; padding-bottom:1.2mm; border-bottom:2px solid var(--teal); break-after:avoid; }
 .sh .en { display:block; font-size:7.5pt; letter-spacing:.25em; color:var(--rose); font-weight:700; }
-.tl { width:100%; border-collapse:collapse; font-size:9.4pt; margin-bottom:2mm; }
+.tl { width:100%; border-collapse:collapse; font-size:9.4pt; margin-bottom:2mm; break-inside:avoid; }
 .tl td { border-bottom:1px solid var(--line); padding:1.3mm 2mm; vertical-align:top; }
 .tl td:first-child { width:30mm; font-weight:700; color:var(--teal); white-space:nowrap; }
 .tl tr:nth-child(odd) td { background:var(--cream); }
@@ -127,7 +127,7 @@ h1 { font-size:24pt; font-weight:900; letter-spacing:-.02em; line-height:1.2; ma
 .tight { line-height:1.55; }
 .tight .card { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:4mm; align-items:center; padding:2.4mm 4.5mm 2.4mm; margin-bottom:2.2mm; }
 .tight .card > * { grid-column:1 / -1; } .tight .card > .ct { grid-column:1; margin-bottom:0; } .tight .card > .ct + .say { grid-column:2; }
-.tight .say { margin:0.6mm 0; } .tight .bub { padding:1.5mm 3.2mm; } .tight .bl { margin-top:1.1mm; }
+.tight .cd { height:11.5mm; } .tight .say { margin:0.6mm 0; } .tight .bub { padding:1.5mm 3.2mm; } .tight .bl { margin-top:1.1mm; }
 .tight .why { margin-top:1mm; } .tight .tip { margin-top:1.2mm; }
 .tight .sh { margin:4mm 0 2mm; } .tight .end { margin-top:3mm; padding:3mm; } .tight .sig { margin-top:2.5mm; }
 '''

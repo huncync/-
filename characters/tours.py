@@ -1,14 +1,15 @@
 """1~6, 8~10화 걸어 다니는 판: 장소, 동선, 컷, 연기. (7화는 tour07.py)  뭉게=왼쪽, 먹구=오른쪽. 방향 0=화면 앞, 44=오른쪽으로, -44=왼쪽으로"""
 from tourkit import *
 import tourprops as TP, couple
+from story import TALK1 as EP1
 from tour07 import hall
 def ep1():
-    A = dict(p=[(0, dict(yaw=12, hap=0, joy=.25)), (.9, dict(yaw=30, roll=8, joy=0)), (1.6, dict(yaw=6, roll=0)), (2.2, dict(joy=1, yaw=0), .01), (3.1, dict(joy=0)), (3.35, dict(yaw=36, open=.75)), (3.8, dict(open=0)), (3.95, dict(reach=1, lean=8), .33), (4.65, dict(hap=1, yaw=4, joy=.5)), (5.5, dict(reach=0, lean=0, joy=1)), (6.0, dict(joy=0)), (6.2, dict(yaw=8, roll=14, lean=8, hap=1), .01), (8.3, dict(hap=0, roll=4, lean=2, yaw=38, open=.7), .2), (8.9, dict(open=0))],
-             c=[(0, dict(yaw=-6)), (1.0, dict(yaw=-22)), (1.8, dict(yaw=0)), (4.2, dict(up=1, yaw=8, roll=5), .18), (5.55, dict(up=0, yaw=0, roll=0), .2), (6.2, dict(yaw=4), .01), (6.7, dict(yaw=-26, nod=5, blush=.7)), (7.25, dict(yaw=-8, smile=1, blush=1.2)), (8.25, dict(smile=0, yaw=14, nod=0, roll=0), .12), (8.9, dict(yaw=20, blush=.9))])
+    A = dict(p=[(0, dict(yaw=34, hap=0, joy=.3)), (1.4, dict(yaw=28, roll=8, joy=0)), (2.75, dict(yaw=2, roll=0, joy=.6), .01), (3.7, dict(joy=0)), (4.55, dict(yaw=36)), (5.25, dict(reach=1, lean=8), .33), (5.95, dict(hap=1, yaw=4, joy=.5)), (6.8, dict(reach=0, lean=0, joy=1)), (7.5, dict(joy=0)), (8.25, dict(yaw=8, roll=14, lean=8, hap=1), .01), (10.75, dict(hap=0, roll=4, lean=2, yaw=38), .2), (12.7, dict(hap=1, roll=12, yaw=26))],
+             c=[(0, dict(yaw=-6)), (.6, dict(yaw=-24)), (1.6, dict(yaw=2), .01), (2.75, dict(yaw=0), .01), (5.5, dict(up=1, yaw=8, roll=5), .18), (6.85, dict(up=0, yaw=0, roll=0), .2), (7.6, dict(yaw=-20)), (8.25, dict(yaw=4), .01), (9.1, dict(yaw=-26, nod=5, blush=.7)), (9.7, dict(yaw=-8, smile=1, blush=1.2)), (10.8, dict(smile=0, yaw=14, nod=0, roll=0), .12), (12.2, dict(yaw=20, blush=1.1))])
     def props(PR, AT): AT['reach'] = lambda t, cat, PR: (np.array(cat.root.matrix_world) @ np.r_[V(-.2, -.7, 1.06), 1])[:3]
-    return build(1, 9.6, [], [(0, 0, 'two'), (2.2, 1, 'two', 1.2), (5.75, 1, 'cat', 1.6), (6.2, 2, 'two'), (7.1, 2, 'duo', 1.5), (8.95, 2, 'two', 1.1)],
-        [dict(bg='01_sakura', set=sakura, look='noon', mode='side', t0=0, t1=2.2), dict(bg='01_river', set=river, look='gold'), dict(bg='01_alley', set=alley, look='nite')],
-        {0: dict(v=1.05, c=[(0, .85, .1, 44)], p=[(0, -.8, -.1, 44)]), 1: dict(c=[(0, .62, .05, 0)], p=[(0, -.74, -.1, 0)]), 2: dict(c=[(6.2, .76, 2.9, 0), (9.6, .76, -.2, 0)], p=[(6.2, -.72, 2.85, 0), (9.6, -.72, -.25, 0)])}, A, hold_=[(6.2, 9.6)], props=props)
+    return build(1, 13.5, EP1, [(0, 0, 'two'), (1.6, 0, 'cat', 1.6), (2.75, 1, 'two', 1.2), (7.05, 1, 'cat', 1.6), (8.25, 2, 'two'), (9.55, 2, 'duo', 1.5), (12.25, 2, 'cat', 1.55), (12.95, 2, 'two', 1.1)],
+        [dict(bg='01_sakura', set=sakura, look='noon', mode='side', t0=0, t1=2.75), dict(bg='01_river', set=river, look='gold'), dict(bg='01_alley', set=alley, look='nite')],
+        {0: dict(v=1.05, c=[(0, .85, .1, 44)], p=[(0, -.8, -.1, 44)]), 1: dict(c=[(0, .62, .05, 0)], p=[(0, -.74, -.1, 0)]), 2: dict(c=[(8.25, .76, 3.4, 0), (13.5, .76, -.1, 0)], p=[(8.25, -.72, 3.35, 0), (13.5, -.72, -.15, 0)])}, A, hold_=[(8.25, 13.5)], props=props)
 def ep2():
     A = dict(p=[(0, dict(sad=1, puff=.7, yaw=-16, nod=-4)), (2.55, dict(yaw=46, nod=3), .15), (3.4, dict(yaw=-20, nod=-5)), (4.1, dict(yaw=-30), .01), (5.3, dict(yaw=14, nod=10)), (5.9, dict(sad=0, puff=0, joy=1, yaw=14, nod=0), .16), (7.9, dict(joy=0, hap=1)), (8.3, dict(hap=0, yaw=10), .01), (9.7, dict(yaw=30, roll=9)), (11.6, dict(yaw=34)), (13.05, dict(roll=-9)), (13.9, dict(hap=1, yaw=10, roll=14, lean=8))],
              c=[(0, dict(yaw=-20)), (1.8, dict(yaw=-28)), (2.65, dict(lid=.7), .12), (3.4, dict(lid=1)), (4.1, dict(yaw=-20), .01), (5.8, dict(yaw=-24)), (6.8, dict(blush=.35)), (7.6, dict(yaw=14)), (8.3, dict(yaw=20), .01), (11.2, dict(yaw=-4, lid=.6, blush=1), .14), (12.0, dict(yaw=24, lid=.95)), (13.3, dict(lid=.65, yaw=6), .14), (13.9, dict(lid=1)), (14.3, dict(smile=1, roll=-4))])

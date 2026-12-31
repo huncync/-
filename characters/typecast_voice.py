@@ -1,4 +1,4 @@
-"""타입캐스트 목소리로 2~10화 대사를 만듦. 뭉게=다은, 먹구=필재.
+"""타입캐스트 목소리로 1~10화 대사를 만듦. 뭉게=다은, 먹구=필재.
 사용법: python typecast_voice.py <임시폴더> <출력폴더> [화 ...]   그다음 VOICEDIR=<출력폴더>/voiceNN 으로 assemble.py
 인증 키는 코드에 넣지 않음: TYPECAST_API_KEY 환경변수, 또는 작업 환경에 저장된 키를 씀."""
 import sys, os, json, hashlib, io, time, urllib.request, urllib.error, numpy as np
@@ -19,7 +19,8 @@ EMO = {   # (화, 번호): (감정, 세기)
     (9, '01'): ('sad', .7), (9, '03'): ('angry', .9), (9, '04'): ('angry', .7), (9, '06'): ('angry', 1.1), (9, '09'): ('angry', .9),
     (10, '01'): ('happy', .8), (10, '03'): ('angry', .7), (10, '05'): ('sad', .8), (10, '09'): ('happy', 1.5)}
 TEXT = {(7, '07'): '헤헤, 따뜻하다!'}   # 읽는 글을 따로 쓸 때
-PIN = {   # 말끝과 길이를 비교해서 고른 대사: (감정, 빠르기, 번호)
+PIN = {(1, '01'): (('happy', 1.1), 1.0, 21), (1, '02'): (('normal', 1.0), 1.0, 7), (1, '03'): (('happy', 1.3), 1.0, 7), (1, '04'): (('happy', 1.1), 1.0, 21), (1, '05'): (('happy', 1.1), 1.0, 21), (1, '06'): (('happy', 1.5), 1.0, 33), (1, '07'): (('normal', 1.0), 1.0, 7), (1, '08'): (('happy', 1.3), 1.0, 21), (1, '09'): (('happy', 1.5), 1.0, 7), (1, '10'): (('normal', 1.0), 1.0, 21),
+    # 말끝과 길이를 비교해서 고른 대사: (감정, 빠르기, 번호)
     (4, '01'): (('tonedown', 0.8), 1.0, 7), (2, '02'): (('normal', 1.0), 1.2, 21), (2, '04'): (('normal', 1.0), 1.2, 21), (2, '06'): (('normal', 1.0), 1.0, 7), (3, '04'): (('normal', 1.0), 1.2, 7), (3, '06'): (('tonedown', 0.3), 1.0, 21), (4, '03'): (('tonedown', 0.8), 1.2, 21), (4, '05'): (('normal', 1.0), 1.0, 21), (4, '07'): (('normal', 1.0), 1.2, 7), (5, '01'): (('happy', 0.8), 1.0, 21), (5, '02'): (('tonedown', 0.3), 1.0, 21), (5, '06'): (('normal', 1.0), 1.0, 21), (5, '10'): (('normal', 1.0), 1.0, 7), (6, '02'): (('tonedown', 0.3), 1.0, 7), (6, '04'): (('normal', 1.0), 1.0, 21), (6, '06'): (('tonedown', 0.8), 1.2, 7), (5, '08'): (('normal', 1.0), 1.2, 33), (7, '01'): (('sad', 0.6), 1.2, 21), (10, '10'): (('tonedown', 0.8), 1.2, 21), (7, '02'): (('tonedown', 0.3), 1.2, 21), (7, '04'): (('normal', 1.0), 1.0, 7), (7, '06'): (('tonedown', 0.8), 1.2, 21), (7, '08'): (('tonedown', 0.3), 1.0, 7), (7, '10'): (('normal', 1.0), 1.0, 21), (8, '02'): (('tonedown', 0.3), 1.0, 21), (8, '04'): (('normal', 1.0), 1.0, 21), (8, '06'): (('normal', 1.0), 1.2, 7), (9, '02'): (('normal', 1.0), 1.2, 21), (9, '05'): (('normal', 1.0), 1.2, 7), (10, '04'): (('normal', 1.0), 1.0, 21)}
 def say(raw, who, text, emo, tempo=1.0, seed=7):
     b = dict(voice_id=WHO[who], text=text, model='ssfm-v30', language='kor', seed=seed, prompt=dict(emotion_type='preset', emotion_preset=emo[0], emotion_intensity=emo[1]), output=dict(audio_format='wav', audio_tempo=round(tempo, 2)))
@@ -37,8 +38,8 @@ def say(raw, who, text, emo, tempo=1.0, seed=7):
     x = x[max(on[0]-500, 0):on[-1]+2500].copy(); n = min(1500, len(x)//4); x[-n:] *= np.linspace(1, 0, n); return x
 def main(raw, out, *eps):
     os.makedirs(raw, exist_ok=True); L = []
-    for e in map(int, eps or range(2, 11)):
-        T = couple.TALK[2] if e == 2 else story.EP[e]['talk']; end = 15.5 if e == 2 else story.EP[e]['len']
+    for e in map(int, eps or range(1, 11)):
+        T = story.TALK1 if e == 1 else couple.TALK[2] if e == 2 else story.EP[e]['talk']; end = 13.5 if e == 1 else 15.5 if e == 2 else story.EP[e]['len']
         for k, t in enumerate(T): L.append((e, t[0], t[3], TEXT.get((e, t[0])) or (story.SAY2[k] if e == 2 else t[5]), t[2], (T[k+1][1] if k+1 < len(T) else end)-t[1]-.05))
     def one(l):
         e, n, w, s, d, room = l; pin = PIN.get((e, n)); emo = pin[0] if pin else EMO.get((e, n), BASE[w]); tp = pin[1] if pin else 1; x = say(raw, w, s, emo, *(pin[1:] if pin else ())); a = len(x)/SR; want = min(max(d*1.3, .5), room)

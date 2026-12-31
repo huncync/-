@@ -50,7 +50,7 @@ snore = lambda: (lambda t: flt(np.sign(np.sin(2*np.pi*46*t))*.5+g.normal(size=le
 TOUR = importlib.import_module(f'tour{ep:02d}') if LOVE and os.environ.get('TOUR') else None   # TOUR=1: 걸어 다니며 장소가 바뀌는 판(tour.py)
 crunch = lambda: (lambda t: flt(g.normal(size=len(t))*(g.random(len(t)) > .55), (900, 5200), 'band')*np.sin(np.pi*t/.15)**.7*.42)(T(.15))
 tap = lambda: (lambda t: (np.sin(2*np.pi*150*t)*.5+flt(g.normal(size=len(t)), (300, 1500), 'band')*.5)*env(t, .003, .02)*.5)(T(.09))
-TEV = {1: [(2.5, beep()), (3.35, beep()), (4.2, beep()), (4.18, squish()), (5.08, shutter()), (7.3, tink(1318)*.7), (7.55, tink(1760)*.7), (8.25, boing(520, .25)*.9)], 2: [(2.6, whoosh(.22)*.7), (5.98, tink(1318)), (6.1, tink(1760)*.8), (11.3, boing(300)*.8), (14.3, tink(1318)*.7), (14.55, tink(1760)*.7)]}   # 걷는 판 1·2화 효과음
+TEV = {1: [(3.85, beep()*.6), (4.7, beep()*.6), (5.55, beep()*.6), (5.53, squish()), (6.43, shutter()), (9.75, tink(1318)*.7), (10.0, tink(1760)*.7), (10.72, boing(520, .25)*.8)], 2: [(2.6, whoosh(.22)*.7), (5.98, tink(1318)), (6.1, tink(1760)*.8), (11.3, boing(300)*.8), (14.3, tink(1318)*.7), (14.55, tink(1760)*.7)]}   # 걷는 판 1·2화 효과음
 EV = TOUR.ev(crunch, tap, whoosh)+(auto_ev() if SIT else TEV[ep]) if TOUR else auto_ev() if SIT else {1: [], 2: [(0, ring(2.42)), (2.62, pop()), (4.42, flt(ring(1.5), 520)*2.6+np.sin(2*np.pi*70*T(1.5))*.12), (5.88, squish()), (6.3, tink(1318))],
       3: [(1.32, munch())]+[(1.7+.345*i, munch()*.7) for i in range(5)]+[(2.95, whoosh()), (3.32, pop()), (4.1, boing(260)), (5.0, whoosh(.3)*.6), (5.85, tink())],
       4: [(.8, boing(420, .25)*.6), (2.05, whoosh()), (2.38, pop(360)), (3.15, boing(240)), (4.5, slide())]+[(4.8+.33*i, munch()*.7) for i in range(5)]+[(5.45, tink())],
@@ -112,13 +112,13 @@ def viewfinder(im, t):
     o = Image.new('RGBA', im.size); d = ImageDraw.Draw(o); w, h = im.size; a = 235
     for x, sx in ((.06*w, 1), (.94*w, -1)):
         for y, sy in ((.27*h, 1), (.765*h, -1)): d.line([(x+sx*46, y), (x, y), (x, y+sy*46)], fill=(255, 255, 255, a), width=5, joint='curve')
-    for n, t0 in ((3, .3), (2, 1.15), (1, 2.0)):
+    for n, t0 in zip((1, 2, 3) if TOUR else (3, 2, 1), (.3, 1.15, 2.0)):   # 걷는 판은 뭉게가 하나, 둘, 셋을 셈
         u = (t-t0)/.8
         if 0 <= u < 1: k = 1.25-.25*min(u*5, 1); d.text((w/2, h*.302), str(n), font=ImageFont.truetype(FONT, int(76*k)), fill=(255, 255, 255, int(255*min(1, (1-u)*4))), anchor='mm', stroke_width=3, stroke_fill=(60, 40, 30, int(200*min(1, (1-u)*4))))
     im = Image.alpha_composite(im.convert('RGBA'), o); fl = max(0, 1-abs(t-2.93)/.05) if t < 2.93 else max(0, 1-(t-2.93)/.3)
     return Image.blend(im, Image.new('RGBA', im.size, 'white'), .95*fl).convert('RGB')
 for k, i in enumerate([] if RV else seq):
-    if TOUR and ep == 1: (viewfinder(Image.open(f'{tmp}/{k:04d}.png').convert('RGB'), k/24-2.2).save(f'{tmp}/{k:04d}.png', compress_level=1) if 2.2 <= k/24 < 5.5 else None)
+    if TOUR and ep == 1: (viewfinder(Image.open(f'{tmp}/{k:04d}.png').convert('RGB'), k/24-3.55).save(f'{tmp}/{k:04d}.png', compress_level=1) if 3.55 <= k/24 < 6.85 else None)
     elif TOUR: pass
     elif LOVE and ep == 1: viewfinder(Image.open(pics[i]).convert('RGB'), k/24).convert('RGB').save(f'{tmp}/{k:04d}.png')
     elif SNOW: snowfall(Image.open(pics[i]), SUB[i], k/24, story.cam(ep, i/24)).save(f'{tmp}/{k:04d}.png', compress_level=1)
@@ -134,7 +134,7 @@ def music(dur):
         if k % 8 == 0: y = y+pluck(c[0]/2)*.8
         i = int(k*b*SR); x[i:i+len(y)] += y; k += 1
     x = x[:int(dur*SR)]; t = np.arange(len(x))/SR; return x*np.minimum(t/.3, 1)*np.minimum((dur-t)/1.2, 1)
-talk = [x[:5] for x in story.EP[ep]['talk']] if SIT else couple.TALK.get(ep, []) if LOVE else []; vd = os.environ.get('VOICEDIR') or os.path.join(os.path.dirname(os.path.abspath(__file__)), f'voice{ep:02d}'); v = np.zeros(len(a))
+talk = [x[:5] for x in story.EP[ep]['talk']] if SIT else [x[:5] for x in story.TALK1] if TOUR and ep == 1 else couple.TALK.get(ep, []) if LOVE else []; vd = os.environ.get('VOICEDIR') or os.path.join(os.path.dirname(os.path.abspath(__file__)), f'voice{ep:02d}'); v = np.zeros(len(a))
 MUTE = os.environ.get('VOICE') == 'none'; NAME += '_novoice' if MUTE else ''   # VOICE=none: 목소리만 뺀 판(캡컷 등에서 음성을 입힐 때)
 for n, t, d, w, tx in ([] if MUTE else talk): x = wavfile.read(f'{vd}/{n}.wav')[1]/32768.; i = int(t*SR); rms = np.sqrt((x[np.abs(x) > .03]**2).mean()); v[i:i+len(x)] += x*.17/rms
 fin = lambda x: wavfile.write(f'{tmp}/a.wav', SR, (np.tanh(x*1.1)*.8*32767).astype('int16'))
@@ -156,6 +156,7 @@ def bubble(tx, who, p, close=False):   # 말풍선: 먹구는 회색, 뭉게는 
 fc = f'[0]{V}[a];[a][2]overlay[v0]'; ins = ['-i', f'{tmp}/cap.png']
 nv = 0
 for k, (n_, t, d, w, tx) in enumerate(talk):
+    if not tx: continue
     end = min(max(t+d+.45, t+1.0), talk[k+1][1]-.04 if k+1 < len(talk) else 99)
     cuts = [t-.04]+([c['t'] for c in TOUR.SC if t+.05 < c['t'] < end-.05] if TOUR else [])+[end]   # 말하는 도중 장면이 바뀌면 말풍선도 새 위치로
     for j, (u0, u1) in enumerate(zip(cuts, cuts[1:])):

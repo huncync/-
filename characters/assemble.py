@@ -74,7 +74,9 @@ def snowfall(im, sub, t, c):
         if xs.stop <= xs.start or ys.stop <= ys.start: continue
         yy, xx = np.mgrid[ys, xs]; a[ys, xs] = np.maximum(a[ys, xs], np.clip((r-np.hypot(xx-px, yy-py))/(r*.55)+.3, 0, 1)*(.5+.42*z))
     a *= 1-np.asarray(sub)/255.; im = np.asarray(im).astype(float); return Image.fromarray((im*(1-a[..., None])+np.array([252, 253, 255.])*a[..., None]).round().astype('uint8'))
-if TOUR: import tourmix; pics = tourmix.run(TOUR, ep, SRC, tmp, seq); SNOW = False
+RV = os.environ.get('REVOICE')   # REVOICE=<폴더>: 그 폴더의 영상은 그대로 두고 소리만 새로 입힘 (몇 초면 끝남)
+if RV: pics = {}; SNOW = False
+elif TOUR: import tourmix; pics = tourmix.run(TOUR, ep, SRC, tmp, seq); SNOW = False
 elif ep == 1 and not LOVE: pics = {i: f'{SRC}/{i:04d}.png' for i in seq}
 elif MT:   # 실사 배경
     import real; pics = {}; BG = {}; bgp = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'real_bg', f'{ep:02d}.jpg')).convert('RGB')
@@ -115,7 +117,7 @@ def viewfinder(im, t):
         if 0 <= u < 1: k = 1.25-.25*min(u*5, 1); d.text((w/2, h*.302), str(n), font=ImageFont.truetype(FONT, int(76*k)), fill=(255, 255, 255, int(255*min(1, (1-u)*4))), anchor='mm', stroke_width=3, stroke_fill=(60, 40, 30, int(200*min(1, (1-u)*4))))
     im = Image.alpha_composite(im.convert('RGBA'), o); fl = max(0, 1-abs(t-2.93)/.05) if t < 2.93 else max(0, 1-(t-2.93)/.3)
     return Image.blend(im, Image.new('RGBA', im.size, 'white'), .95*fl).convert('RGB')
-for k, i in enumerate(seq):
+for k, i in enumerate([] if RV else seq):
     if TOUR and ep == 1: (viewfinder(Image.open(f'{tmp}/{k:04d}.png').convert('RGB'), k/24-2.2).save(f'{tmp}/{k:04d}.png', compress_level=1) if 2.2 <= k/24 < 5.5 else None)
     elif TOUR: pass
     elif LOVE and ep == 1: viewfinder(Image.open(pics[i]).convert('RGB'), k/24).convert('RGB').save(f'{tmp}/{k:04d}.png')
@@ -143,7 +145,9 @@ ImageDraw.Draw(sh).text((540, xy[1]+4), CAP, font=F, fill=dk, anchor='mm', strok
 ImageDraw.Draw(sh).text(xy, CAP, font=F, fill='white', anchor='mm', stroke_width=2, stroke_fill=(70, 40, 25, 255)); sh.save(f'{tmp}/cap.png')
 V = 'scale=1080:1920:flags=lanczos,unsharp=5:5:0.4'+(",curves=all='0/0 .25/.225 .55/.575 .8/.86 1/1',eq=saturation=1.1" if SIT and not MT and not TOUR else ''); enc = '-c:v libx264 -crf 17 -preset fast -pix_fmt yuv420p -movflags +faststart -r 24 -c:a aac -b:a 160k -shortest'.split()
 base = ['ffmpeg', '-v', 'error', '-y', '-framerate', '24', '-i', f'{tmp}/%04d.png']; au = ['-i', f'{tmp}/a.wav'] if EV else ['-f', 'lavfi', '-i', f'anullsrc=r={SR}:cl=mono']
-subprocess.run(base+au+['-vf', V]+enc+[f'{DST}/{NAME}_clean.mp4'], check=True)
+revoice = lambda k: subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{RV}/{NAME}_walk_{k}.mp4', '-i', f'{tmp}/a.wav', '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-shortest', f'{DST}/{NAME}_{k}.mp4'], check=True)
+if RV: revoice('clean')
+else: subprocess.run(base+au+['-vf', V]+enc+[f'{DST}/{NAME}_clean.mp4'], check=True)
 def bubble(tx, who, p, close=False):   # 말풍선: 먹구는 회색, 뭉게는 연노랑
     f = ImageFont.truetype(FONT, 62); im = Image.new('RGBA', (1080, 1920)); d = ImageDraw.Draw(im); w = d.textlength(tx, font=f)+84; cx = 540 if close else (TOUR.SIDE[who] if TOUR else 300 if who == 'c' else 790)
     x0 = min(max(cx-w/2, 50), 1030-w); y0, y1 = 480, 592; fill, ink = ((236, 240, 247, 255), (58, 66, 84, 255)) if who == 'c' else ((255, 246, 214, 255), (110, 62, 30, 255))
@@ -159,4 +163,5 @@ for k, (n_, t, d, w, tx) in enumerate(talk):
         p = f'{tmp}/b{k}_{j}.png'; bubble(tx, w, p, bool(m in (1, w)) or bool(SIT and not TOUR and story.cam(ep, t) == 'cat' and w == 'c')); ins += ['-i', p]
         fc += f";[v{nv}][{nv+3}]overlay=enable='gte(t,{u0:.3f})*lt(t,{u1:.3f})'[v{nv+1}]"; nv += 1
 if talk or TOUR: fin(a+music(dur)[:len(a)]*.055)   # 자막 버전에만 배경음악
+if RV: revoice('caption'); sys.exit()
 subprocess.run(base+au+ins+['-filter_complex', fc, '-map', f'[v{nv}]', '-map', '1:a']+enc+[f'{DST}/{NAME}_caption.mp4'], check=True)

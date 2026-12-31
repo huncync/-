@@ -18,7 +18,9 @@ EMO = {   # (화, 번호): (감정, 세기)
     (8, '01'): ('happy', 1), (8, '03'): ('happy', 1.1), (8, '10'): ('happy', 1.5), (8, '12'): ('happy', 1),
     (9, '01'): ('sad', .7), (9, '03'): ('angry', .9), (9, '04'): ('angry', .7), (9, '06'): ('angry', 1.1), (9, '09'): ('angry', .9),
     (10, '01'): ('happy', .8), (10, '03'): ('angry', .7), (10, '05'): ('sad', .8), (10, '09'): ('happy', 1.5)}
-TEXT = {(5, '08'): '그거 네 거야.', (7, '01'): '아~ 손 시려.', (7, '07'): '헤헤, 따뜻하다!'}   # 읽는 글을 따로 쓸 때
+TEXT = {(7, '07'): '헤헤, 따뜻하다!'}   # 읽는 글을 따로 쓸 때
+PIN = {   # 말끝과 길이를 비교해서 고른 대사: (감정, 빠르기, 번호)
+    (4, '01'): (('tonedown', 0.8), 1.0, 7), (2, '02'): (('normal', 1.0), 1.2, 21), (2, '04'): (('normal', 1.0), 1.2, 21), (2, '06'): (('normal', 1.0), 1.0, 7), (3, '04'): (('normal', 1.0), 1.2, 7), (3, '06'): (('tonedown', 0.3), 1.0, 21), (4, '03'): (('tonedown', 0.8), 1.2, 21), (4, '05'): (('normal', 1.0), 1.0, 21), (4, '07'): (('normal', 1.0), 1.2, 7), (5, '01'): (('happy', 0.8), 1.0, 21), (5, '02'): (('tonedown', 0.3), 1.0, 21), (5, '06'): (('normal', 1.0), 1.0, 21), (5, '10'): (('normal', 1.0), 1.0, 7), (6, '02'): (('tonedown', 0.3), 1.0, 7), (6, '04'): (('normal', 1.0), 1.0, 21), (6, '06'): (('tonedown', 0.8), 1.2, 7), (5, '08'): (('normal', 1.0), 1.2, 33), (7, '01'): (('sad', 0.6), 1.2, 21), (10, '10'): (('tonedown', 0.8), 1.2, 21), (7, '02'): (('tonedown', 0.3), 1.2, 21), (7, '04'): (('normal', 1.0), 1.0, 7), (7, '06'): (('tonedown', 0.8), 1.2, 21), (7, '08'): (('tonedown', 0.3), 1.0, 7), (7, '10'): (('normal', 1.0), 1.0, 21), (8, '02'): (('tonedown', 0.3), 1.0, 21), (8, '04'): (('normal', 1.0), 1.0, 21), (8, '06'): (('normal', 1.0), 1.2, 7), (9, '02'): (('normal', 1.0), 1.2, 21), (9, '05'): (('normal', 1.0), 1.2, 7), (10, '04'): (('normal', 1.0), 1.0, 21)}
 def say(raw, who, text, emo, tempo=1.0, seed=7):
     b = dict(voice_id=WHO[who], text=text, model='ssfm-v30', language='kor', seed=seed, prompt=dict(emotion_type='preset', emotion_preset=emo[0], emotion_intensity=emo[1]), output=dict(audio_format='wav', audio_tempo=round(tempo, 2)))
     f = f'{raw}/{hashlib.md5(json.dumps(b, sort_keys=True).encode()).hexdigest()[:12]}.wav'
@@ -39,8 +41,8 @@ def main(raw, out, *eps):
         T = couple.TALK[2] if e == 2 else story.EP[e]['talk']; end = 15.5 if e == 2 else story.EP[e]['len']
         for k, t in enumerate(T): L.append((e, t[0], t[3], TEXT.get((e, t[0])) or (story.SAY2[k] if e == 2 else t[5]), t[2], (T[k+1][1] if k+1 < len(T) else end)-t[1]-.05))
     def one(l):
-        e, n, w, s, d, room = l; emo = EMO.get((e, n), BASE[w]); x = say(raw, w, s, emo); a = len(x)/SR; want = min(max(d*1.3, .5), room); tp = 1
-        if a > want*1.03: tp = min(a/want, 1.4); x = say(raw, w, s, emo, tp)
+        e, n, w, s, d, room = l; pin = PIN.get((e, n)); emo = pin[0] if pin else EMO.get((e, n), BASE[w]); tp = pin[1] if pin else 1; x = say(raw, w, s, emo, *(pin[1:] if pin else ())); a = len(x)/SR; want = min(max(d*1.3, .5), room)
+        if not pin and a > want*1.03: tp = min(a/want, 1.4); x = say(raw, w, s, emo, tp)
         b = len(x)/SR; os.makedirs(f'{out}/voice{e:02d}', exist_ok=True); wavfile.write(f'{out}/voice{e:02d}/{n}.wav', SR, (x/np.abs(x).max()*.9*32767).astype('int16'))
         return f"{e} {n} {w} {a:.2f}->{b:.2f}s x{tp:.2f} (입 {d}) {'!! 겹침' if b > room+.05 else ''} {s}"
     with ThreadPoolExecutor(4) as P:

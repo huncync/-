@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>정글 난투: 1 대 100</title>
+<meta name="claude:search" content="고릴라 한 마리가 정글 공터에서 사람 100명과 싸우는 3D 난투 게임. 조이스틱이나 키보드로 고릴라를 움직여 펀치, 내려찍기, 돌진으로 몰려드는 사람들을 쓰러뜨린다. 위에서 내려다보는 화면에 고릴라 체력바와 남은 인원 숫자가 표시되며, 자동 전투 관전 모드와 50·100·200명 선택이 있다. 1 vs 100, 군중 격투, 브롤러, 시뮬레이션.">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1c2a14; touch-action: none;
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; color: #fff; word-break: keep-all; }
+  canvas#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+  /* ---------- 상단 정보 ---------- */
+  #hud { position: fixed; left: 0; right: 0; top: 0; display: flex; gap: 10px; align-items: flex-start;
+    padding: 10px 12px; pointer-events: none; }
+  .panel { background: rgba(14, 20, 10, .62); border: 1px solid rgba(255,255,255,.14); border-radius: 12px;
+    padding: 8px 10px; backdrop-filter: blur(4px); }
+  #pG { flex: 1 1 0; display: flex; gap: 9px; align-items: center; min-width: 0; }
+  #pG .face { font-size: 30px; line-height: 1; }
+  #pG .col { flex: 1; min-width: 0; }
+  .label { font-size: 12px; font-weight: 800; letter-spacing: .06em; opacity: .9; display: flex; justify-content: space-between; white-space: nowrap; gap: 6px; }
+  .bar { height: 13px; background: rgba(0,0,0,.5); border-radius: 7px; overflow: hidden; margin-top: 4px; }
+  .bar > i { display: block; height: 100%; width: 100%; border-radius: 7px; transition: width .12s linear; }
+  #hpFill { background: linear-gradient(90deg, #e0632a, #f4b04a); }
+  .bar.thin { height: 6px; margin-top: 4px; }
+  #stFill { background: #e9e27a; }
+  #pT { flex: 0 0 auto; text-align: center; font-variant-numeric: tabular-nums; font-weight: 800; font-size: 17px; padding: 10px 12px; }
+  #pM { flex: 1 1 0; display: flex; gap: 10px; align-items: center; min-width: 0; }
+  #pM .col { flex: 1; min-width: 0; }
+  #menFill { background: linear-gradient(90deg, #9fc3e8, #e8eef5); float: right; }
+  #menNum { font-size: 34px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; min-width: 1.9em; text-align: right; }
+  #notice { position: fixed; left: 50%; top: 84px; transform: translateX(-50%); background: rgba(160, 30, 20, .85);
+    padding: 6px 14px; border-radius: 20px; font-weight: 800; font-size: 14px; white-space: nowrap; display: none; pointer-events: none; }
+
+  @media (max-width: 560px) {
+    #hud { gap: 6px; padding: 8px; } .panel { padding: 7px 8px; } #pG .face { display: none; }
+    #menNum { font-size: 26px; min-width: 0; } #pM { gap: 7px; } #pT { font-size: 14px; padding: 9px 8px; } .label { letter-spacing: 0; }
+  }
+
+  /* ---------- 조작 버튼 ---------- */
+  #btns { position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom));
+    display: none; grid-template-columns: auto auto; gap: 10px; align-items: end; justify-items: end; }
+  .btn { position: relative; width: 70px; height: 70px; border-radius: 50%; border: 2px solid rgba(255,255,255,.55);
+    background: rgba(20, 28, 14, .6); color: #fff; font: inherit; font-weight: 800; font-size: 13px; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0; cursor: pointer; }
+  .btn b { font-size: 22px; line-height: 1; }
+  .btn small { font-size: 10px; opacity: .7; font-weight: 600; }
+  .btn .cd { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: rgba(0,0,0,.6); pointer-events: none; }
+  .btn.big { width: 92px; height: 92px; grid-column: 2; grid-row: 1 / span 2; background: rgba(190, 80, 30, .7); font-size: 15px; }
+  .btn.big b { font-size: 30px; }
+  .btn:active { transform: scale(.94); }
+  #joy { position: fixed; width: 110px; height: 110px; margin: -55px 0 0 -55px; border-radius: 50%; display: none;
+    border: 2px solid rgba(255,255,255,.4); background: rgba(255,255,255,.08); pointer-events: none; }
+  #joy i { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(255,255,255,.6); }
+  #mute { position: fixed; left: 12px; bottom: max(14px, env(safe-area-inset-bottom)); width: 40px; height: 40px; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,.3); background: rgba(14,20,10,.6); color: #fff; font-size: 18px; cursor: pointer; display: none; }
+
+  /* ---------- 시작·결과 화면 ---------- */
+  #overlay { position: fixed; inset: 0; display: flex; overflow: auto; padding: 16px; box-sizing: border-box;
+    background: radial-gradient(ellipse at center, rgba(10,16,6,.45), rgba(10,16,6,.82)); }
+  #card { width: min(430px, 100%); margin: auto; text-align: center; }
+  #card h1 { margin: 0; font-size: clamp(26px, min(9vw, 11vh), 50px); font-weight: 900; letter-spacing: -.02em; line-height: 1.05; text-wrap: balance; }
+  #card h1 span { color: #f4b04a; }
+  #card p { margin: 10px 0 0; font-size: 15px; line-height: 1.55; opacity: .88; text-wrap: pretty; }
+  #result { font-size: 16px; font-weight: 700; }
+  .row { display: flex; gap: 8px; justify-content: center; margin-top: 16px; }
+  .chip { flex: 1; padding: 10px 0; border-radius: 10px; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.07);
+    color: #fff; font: inherit; font-weight: 800; font-size: 15px; cursor: pointer; }
+  .chip.on { background: #f4b04a; border-color: #f4b04a; color: #24180a; }
+  .go { display: block; width: 100%; margin-top: 10px; padding: 15px 0; border-radius: 12px; border: 0; font: inherit; font-weight: 900; font-size: 18px; cursor: pointer; }
+  #goPlay { background: #e0632a; color: #fff; margin-top: 16px; }
+  #goAuto { background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.3); font-size: 15px; padding: 12px 0; }
+  #help { margin-top: 14px; font-size: 13px; line-height: 1.7; opacity: .75; text-wrap: pretty; }
+  #help kbd { background: rgba(255,255,255,.16); border-radius: 5px; padding: 1px 6px; font: inherit; font-weight: 700; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud">
+  <div class="panel" id="pG">
+    <div class="face">🦍</div>
+    <div class="col">
+      <div class="label"><span>고릴라</span><span id="hpTxt"></span></div>
+      <div class="bar"><i id="hpFill"></i></div>
+      <div class="bar thin" title="기력"><i id="stFill"></i></div>
+    </div>
+  </div>
+  <div class="panel" id="pT">0:00</div>
+  <div class="panel" id="pM">
+    <div class="col">
+      <div class="label"><span></span><span>남은 인원</span></div>
+      <div class="bar"><i id="menFill"></i></div>
+    </div>
+    <div id="menNum">100</div>
+  </div>
+</div>
+<div id="notice"></div>
+
+<div id="joy"><i></i></div>
+<div id="btns">
+  <button class="btn" id="bDash"><b>💨</b>돌진<small>L</small><span class="cd"></span></button>
+  <button class="btn big" id="bPunch"><b>👊</b>펀치<small>J · 클릭</small></button>
+  <button class="btn" id="bSlam"><b>💥</b>내려찍기<small>K</small><span class="cd"></span></button>
+</div>
+<button id="mute" aria-label="소리 켜기/끄기">🔊</button>
+
+<div id="overlay">
+  <div id="card">
+    <h1 id="title">정글 난투<br><span>1 대 100</span></h1>
+    <p id="result">고릴라 한 마리 대 사람 100명. 누가 이길까?<br>직접 고릴라가 되어 확인해 보세요.</p>
+    <div class="row" id="counts">
+      <button class="chip" data-n="50">50명</button>
+      <button class="chip on" data-n="100">100명</button>
+      <button class="chip" data-n="200">200명</button>
+    </div>
+    <button class="go" id="goPlay">고릴라로 싸우기</button>
+    <button class="go" id="goAuto">자동 전투 구경하기</button>
+    <div id="help">
+      <span class="pc">이동 <kbd>WASD</kbd> · 펀치 <kbd>J</kbd>/클릭 · 내려찍기 <kbd>K</kbd> · 돌진 <kbd>L</kbd></span>
+      <span class="mo">화면 왼쪽을 끌어서 이동 · 오른쪽 버튼으로 공격</span><br>
+      노란 기력이 바닥나면 공격을 못 합니다. 잠깐 빠져서 숨을 고르세요.
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js';
+
+/* ============================================================
+   기본 설정
+   ============================================================ */
+const ARENA = 32;            // 싸움터 반지름
+const G_MAXHP = 240, G_MAXST = 100;
+const rand = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
+const pick = arr => arr[(Math.random() * arr.length) | 0];
+const $ = id => document.getElementById(id);
+const isTouch = matchMedia('(pointer: coarse)').matches;
+
+const canvas = $('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xa9cf8a);
+scene.fog = new THREE.Fog(0xa9cf8a, 50, 105);
+const camera = new THREE.PerspectiveCamera(50, 1, 0.5, 200);
+
+scene.add(new THREE.HemisphereLight(0xfff4d6, 0x35502a, 2.2));
+const sun = new THREE.DirectionalLight(0xfff0cc, 2.4);
+sun.position.set(-20, 40, 15);
+scene.add(sun);
+
+/* ============================================================
+   정글 공터 만들기
+   ============================================================ */
+function makeGroundTexture() {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 1024;
+  const x = cv.getContext('2d');
+  x.fillStyle = '#5c8c38'; x.fillRect(0, 0, 1024, 1024);
+  const greens = ['#6fa244', '#4f7d30', '#7bb04c', '#557f2f', '#89b957'];
+  for (let i = 0; i < 2600; i++) {
+    x.globalAlpha = rand(.15, .4); x.fillStyle = pick(greens);
+    x.beginPath(); x.ellipse(rand(1024), rand(1024), rand(6, 30), rand(4, 18), rand(3.14), 0, 6.3); x.fill();
+  }
+  // 흙바닥 (가운데로 갈수록 많이)
+  const dirts = ['#5b4630', '#4a3926', '#6a5238'];
+  for (let i = 0; i < 90; i++) {
+    const a = rand(6.28), r = rand() * rand() * 330;
+    x.globalAlpha = rand(.25, .6); x.fillStyle = pick(dirts);
+    x.beginPath(); x.ellipse(512 + Math.cos(a) * r, 512 + Math.sin(a) * r, rand(20, 70), rand(14, 45), rand(3.14), 0, 6.3); x.fill();
+  }
+  x.globalAlpha = 1;
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return t;
+}
+{
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(110, 48), new THREE.MeshLambertMaterial({ map: makeGroundTexture() }));
+  ground.rotation.x = -Math.PI / 2; scene.add(ground);
+  ground.material.map.repeat.set(2.4, 2.4); ground.material.map.wrapS = ground.material.map.wrapT = THREE.RepeatWrapping;
+
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), s = new THREE.Vector3(), col = new THREE.Color();
+  const put = (mesh, i, x, y, z, sx, sy, sz, ry, hex) => {
+    q.setFromEuler(new THREE.Euler(0, ry, 0)); m4.compose(v.set(x, y, z), q, s.set(sx, sy, sz));
+    mesh.setMatrixAt(i, m4); if (hex !== undefined) mesh.setColorAt(i, col.set(hex));
+  };
+  // 풀 포기
+  const tufts = new THREE.InstancedMesh(new THREE.ConeGeometry(.16, .55, 4), new THREE.MeshLambertMaterial(), 700);
+  for (let i = 0; i < 700; i++) {
+    const a = rand(6.28), r = Math.sqrt(rand()) * (ARENA + 6);
+    put(tufts, i, Math.cos(a) * r, .22, Math.sin(a) * r, rand(.7, 1.6), rand(.6, 1.5), rand(.7, 1.6), rand(6), pick([0x6fa244, 0x83b552, 0x4f7d30, 0x97c462]));
+  }
+  scene.add(tufts);
+  // 덤불과 나무 (공터 둘레)
+  const leafCols = [0x2f6b2a, 0x3d8232, 0x4a963a, 0x27592a, 0x5aa640];
+  const bushes = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshLambertMaterial({ flatShading: true }), 260);
+  for (let i = 0; i < 260; i++) {
+    const a = rand(6.28), r = ARENA + 2.5 + rand() * rand() * 22, sc = rand(1.4, 3.6) * (Math.sin(a) > .2 ? .4 : 1);   // 카메라 쪽은 낮게
+    put(bushes, i, Math.cos(a) * r, sc * .45, Math.sin(a) * r, sc * rand(.9, 1.4), sc * rand(.6, 1), sc * rand(.9, 1.4), rand(6), pick(leafCols));
+  }
+  scene.add(bushes);
+  const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(.45, .7, 1, 7), new THREE.MeshLambertMaterial({ color: 0x4f3b26 }), 90);
+  const crowns = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshLambertMaterial({ flatShading: true }), 180);
+  for (let i = 0; i < 90; i++) {
+    const a = rand(-3.5, .36), r = ARENA + 6 + rand(30), h = rand(9, 17),     // 카메라 쪽(남쪽)에는 심지 않는다
+    x = Math.cos(a) * r, z = Math.sin(a) * r;
+    put(trunks, i, x, h / 2, z, rand(.8, 1.5), h, rand(.8, 1.5), 0);
+    put(crowns, i * 2, x, h, z, rand(4, 6.5), rand(3, 4.5), rand(4, 6.5), rand(6), pick(leafCols));
+    put(crowns, i * 2 + 1, x + rand(-2, 2), h + rand(1.5, 3), z + rand(-2, 2), rand(2.5, 4.5), rand(2, 3.5), rand(2.5, 4.5), rand(6), pick(leafCols));
+  }
+  scene.add(trunks, crowns);
+}
+
+/* 바닥 그림자 (동그란 얼룩) */
+const MAXMEN = 200;
+const blobs = new THREE.InstancedMesh(new THREE.CircleGeometry(.55, 12).rotateX(-Math.PI / 2),
+  new THREE.MeshBasicMaterial({ color: 0x0c1408, transparent: true, opacity: .3, depthWrite: false }), MAXMEN + 1);
+blobs.frustumCulled = false; scene.add(blobs);
+const bm = new THREE.Matrix4();
+function setBlob(i, x, z, sc) { bm.makeScale(sc, 1, sc); bm.setPosition(x, .03, z); blobs.setMatrixAt(i, bm); }
+
+/* ============================================================
+   고릴라
+   ============================================================ */
+const fur = new THREE.MeshLambertMaterial({ color: 0x2b2b30 });
+const furBack = new THREE.MeshLambertMaterial({ color: 0x77777e });
+const skinG = new THREE.MeshLambertMaterial({ color: 0x18181b });
+const G = { g: new THREE.Group(), x: 0, z: 0, face: 0 };
+{
+  const add = (geo, mat, x, y, z, sx = 1, sy = 1, sz = 1, parent = G.g) => {
+    const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); parent.add(m); return m;
+  };
+  const sph = new THREE.SphereGeometry(1, 18, 14);
+  G.body = new THREE.Group(); G.g.add(G.body);
+  add(sph, fur, 0, 1.55, 0, 1.15, 1.05, .95, G.body).rotation.x = .35;      // 몸통
+  add(sph, furBack, 0, 1.75, -.38, .95, .8, .62, G.body).rotation.x = .35;   // 은색 등
+  add(sph, fur, 0, 2.42, .6, .52, .56, .52, G.body);                          // 머리
+  add(sph, fur, 0, 2.86, .5, .3, .26, .34, G.body);                           // 정수리
+  add(sph, skinG, 0, 2.3, 1.0, .3, .26, .22, G.body);                         // 주둥이
+  add(new THREE.BoxGeometry(.62, .12, .2), skinG, 0, 2.58, .98, 1, 1, 1, G.body); // 눈썹뼈
+  const arm = side => {
+    const p = new THREE.Group(); p.position.set(side * 1.12, 2.15, .3); G.body.add(p);
+    add(new THREE.CapsuleGeometry(.36, 1.25, 4, 10), fur, 0, -.8, 0, 1, 1, 1, p);
+    add(sph, skinG, 0, -1.72, .05, .4, .36, .42, p);
+    return p;
+  };
+  G.armL = arm(-1); G.armR = arm(1);
+  const leg = side => add(new THREE.CapsuleGeometry(.36, .5, 4, 10), fur, side * .55, .55, -.25);
+  G.legL = leg(-1); G.legR = leg(1);
+  scene.add(G.g);
+}
+
+/* ============================================================
+   사람들
+   ============================================================ */
+const lam = hex => new THREE.MeshLambertMaterial({ color: hex });
+const shirts = [0x4b6ea8, 0x8aa7c9, 0x5d8f6a, 0xb8563c, 0xd8d2c0, 0x6b6b72, 0xc9a24a, 0x7d5a8c, 0x3f8f8f, 0xa8b5c4].map(lam);
+const pants = [0x34405a, 0x4a4a4a, 0x6b5a44, 0x2c2c33, 0x8a7d66].map(lam);
+const skins = [0xf0c8a0, 0xd9a577, 0xb07a4f, 0x8a5a3a, 0x6a432c].map(lam);
+const geoTorso = new THREE.BoxGeometry(.56, .7, .3), geoHead = new THREE.SphereGeometry(.2, 10, 8);
+const geoLeg = new THREE.BoxGeometry(.21, .82, .23).translate(0, -.41, 0), geoArm = new THREE.BoxGeometry(.15, .66, .15).translate(0, -.33, 0);
+const men = [];
+function makeMan() {
+  const g = new THREE.Group(); g.rotation.order = 'YXZ';
+  const body = new THREE.Group(); body.position.y = -.9; g.add(body);
+  const sh = pick(shirts), pa = pick(pants), sk = pick(skins);
+  const part = (geo, mat, x, y) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, 0); body.add(m); return m; };
+  part(geoTorso, sh, 0, 1.17); part(geoHead, sk, 0, 1.74);
+  const m = { g, legL: part(geoLeg, pa, -.15, .82), legR: part(geoLeg, pa, .15, .82),
+              armL: part(geoArm, Math.random() < .5 ? sh : sk, -.36, 1.5), armR: part(geoArm, sk, .36, 1.5) };
+  const sc = rand(.92, 1.1); g.scale.set(sc * rand(.9, 1.15), sc, sc);
+  scene.add(g); return m;
+}
+
+/* ============================================================
+   효과: 먼지, 충격파, 돌멩이, 소리
+   ============================================================ */
+const parts = [];
+{
+  const geo = new THREE.BoxGeometry(.22, .22, .22), mats = [lam(0x6a5238), lam(0x7bb04c), lam(0x8a7355)];
+  for (let i = 0; i < 90; i++) { const m = new THREE.Mesh(geo, pick(mats)); m.visible = false; scene.add(m); parts.push({ m, life: 0 }); }
+}
+let partIdx = 0;
+function dust(x, y, z, n, power = 6) {
+  for (let i = 0; i < n; i++) {
+    const p = parts[partIdx = (partIdx + 1) % parts.length], a = rand(6.28), s = rand(.3, 1) * power;
+    p.m.position.set(x, y, z); p.m.visible = true; p.life = rand(.35, .7);
+    p.vx = Math.cos(a) * s; p.vz = Math.sin(a) * s; p.vy = rand(2, 7); p.m.scale.setScalar(rand(.6, 1.6));
+  }
+}
+const ring = new THREE.Mesh(new THREE.RingGeometry(.82, 1, 40).rotateX(-Math.PI / 2),
+  new THREE.MeshBasicMaterial({ color: 0xfff2c4, transparent: true, opacity: 0, depthWrite: false }));
+ring.position.y = .06; scene.add(ring); let ringT = 0;
+
+const rocks = [];
+{
+  const geo = new THREE.IcosahedronGeometry(.22, 0), mat = lam(0x8c8c88);
+  for (let i = 0; i < 16; i++) { const m = new THREE.Mesh(geo, mat); m.visible = false; scene.add(m); rocks.push({ m, on: false }); }
+}
+function throwRock(from) {
+  const r = rocks.find(r => !r.on); if (!r) return;
+  r.on = true; r.t = 0; r.dur = .75; r.sx = from.x; r.sz = from.z;
+  r.tx = G.x + rand(-.6, .6); r.tz = G.z + rand(-.6, .6); r.m.visible = true;
+}
+
+let actx = null, muted = false;
+function sfx(kind) {
+  if (!actx || muted) return;
+  const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+  const [f0, f1, dur, vol, type] = { hit: [150, 50, .13, .35, 'triangle'], slam: [90, 28, .45, .7, 'sine'],
+    hurt: [220, 120, .07, .12, 'square'], dash: [300, 90, .2, .15, 'sawtooth'], win: [330, 660, .6, .3, 'triangle'], lose: [200, 50, .9, .4, 'sawtooth'] }[kind];
+  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur + .02);
+}
+
+/* ============================================================
+   게임 상태
+   ============================================================ */
+let mode = 'menu';     // menu | play | over
+let auto = false, total = 100, time = 0, shake = 0, hitStop = 0, won = false, camAng = 0;
+const input = { x: 0, z: 0, punch: false, slam: false, dash: false };
+const keys = {};
+let joyVec = { x: 0, z: 0 }, punchHeld = false, slamTap = false, dashTap = false;
+
+function reset(n) {
+  total = n; time = 0; won = false;
+  Object.assign(G, { x: 0, z: 0, face: 0, hp: G_MAXHP, st: G_MAXST, stDelay: 0, punchT: 0, punchCd: 0, punchHit: true, punchArm: 1,
+    slamT: 0, slamCd: 0, slamHit: true, dashT: 0, dashCd: 0, hurt: 0, engaged: 0, walk: 0, moving: 0, resting: false, dead: 0 });
+  G.g.rotation.set(0, 0, 0);
+  while (men.length < n) men.push(makeMan());
+  men.forEach((m, i) => {
+    m.g.visible = i < n; if (i >= n) { m.state = 'off'; return; }
+    const a = rand(6.28), r = rand(13, ARENA - 2);
+    Object.assign(m, { state: 'alive', x: Math.cos(a) * r, z: Math.sin(a) * r, y: 0, vx: 0, vz: 0, vy: 0, face: a + Math.PI, tilt: 0, spinV: 0,
+      role: i % 7 === 3 ? 'thrower' : 'melee', speed: rand(5.2, 7.6), atkCd: rand(.3, 1.5), atkAnim: 0, scare: 0, stun: 0,
+      orbit: Math.random() < .5 ? 1 : -1, phase: rand(6), moving: 0, bounced: false, d: r });
+  });
+  rocks.forEach(r => { r.on = false; r.m.visible = false; });
+  for (let i = n + 1; i <= MAXMEN; i++) setBlob(i, 0, 0, 0);
+}
+
+function left() { let c = 0; for (const m of men) if (m.state === 'alive') c++; return c; }
+
+function knock(m, dirx, dirz, power, up) {
+  if (m.state !== 'alive') return;
+  m.state = 'fly'; m.bounced = false;
+  m.vx = dirx * power; m.vz = dirz * power; m.vy = up; m.y = .05;
+  m.spinV = rand(5, 11) * (Math.random() < .5 ? 1 : -1);
+  // 옆에 있던 사람들이 겁을 먹고 잠깐 물러난다
+  for (const o of men) if (o.state === 'alive' && o.scare <= 0 && Math.random() < .45) {
+    const dx = o.x - m.x, dz = o.z - m.z; if (dx * dx + dz * dz < 30) o.scare = rand(.4, 1.1);
+  }
+}
+
+function hurtGorilla(a) {
+  if (G.hp <= 0 || G.dashT > 0) return;
+  G.hp -= a; if (G.hurt < -.3) { G.hurt = .07; sfx('hurt'); }
+  if (G.hp <= 0) { G.hp = 0; finish(false); }
+}
+
+function finish(win) {
+  if (mode !== 'play') return;
+  mode = 'over'; won = win; sfx(win ? 'win' : 'lose');
+  const t = fmt(time), rest = left();
+  let best = null;
+  if (win && !auto) {
+    try { const k = 'jungle-brawl-best-' + total; best = +localStorage.getItem(k) || null;
+      if (!best || time < best) { best = time; localStorage.setItem(k, String(time)); } } catch (e) {}
+  }
+  setTimeout(() => {
+    $('title').innerHTML = win ? '고릴라 <span>승리!</span>' : '사람들 <span>승리!</span>';
+    $('result').innerHTML = win
+      ? `${total}명을 전부 쓰러뜨렸습니다.<br>걸린 시간 ${t} · 남은 체력 ${Math.ceil(G.hp / G_MAXHP * 100)}%` + (best ? `<br>최고 기록 ${fmt(best)}` : '')
+      : `고릴라가 쓰러졌습니다.<br>${total}명 중 ${total - rest}명을 쓰러뜨렸고 ${rest}명이 남았습니다. (${t})`;
+    $('goPlay').textContent = '다시 싸우기';
+    $('overlay').style.display = 'flex';
+  }, 1600);
+}
+const fmt = s => `${(s / 60) | 0}:${String((s % 60) | 0).padStart(2, '0')}`;
+
+/* ============================================================
+   고릴라 움직임
+   ============================================================ */
+function angLerp(a, b, t) { let d = ((b - a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; return a + d * t; }
+
+function aiInput() {           // 자동 전투용 두뇌
+  let best = null, bs = 1e9, cx = 0, cz = 0, cn = 0;
+  for (const m of men) if (m.state === 'alive') {
+    const s = m.d - (m.role === 'thrower' ? 3 : 0); if (s < bs) { bs = s; best = m; }
+    if (m.d < 6) { cx += m.x; cz += m.z; cn++; }
+  }
+  input.x = input.z = 0; input.punch = input.slam = input.dash = false;
+  if (G.resting) { if (G.st > 65 || (cn === 0 && G.st > 35)) G.resting = false; } else if (G.st < 12) G.resting = true;
+  if (G.resting && cn > 0) {
+    input.x = G.x - cx / cn - G.x * .08; input.z = G.z - cz / cn - G.z * .08;
+    if (G.engaged >= 4 && G.st >= 35) input.slam = true;
+    if (G.engaged >= 3 && G.st >= 22) input.dash = true;
+  } else if (best) {
+    input.x = best.x - G.x; input.z = best.z - G.z;
+    if (best.d < 3) { input.punch = true; if (best.d < 1.9) input.x = input.z = 0; }
+    if (G.engaged >= 5) input.slam = true;
+    else if (best.d > 4.5 && best.d < 10 && G.st > 55) input.dash = true;
+  }
+}
+
+function updateGorilla(dt) {
+  if (auto) aiInput();
+  else {
+    input.x = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + joyVec.x;
+    input.z = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0) + joyVec.z;
+    input.punch = punchHeld || keys.KeyJ || keys.Space;
+    input.slam = slamTap || keys.KeyK; input.dash = dashTap || keys.KeyL || keys.ShiftLeft || keys.ShiftRight;
+    slamTap = dashTap = false;
+  }
+  const len = Math.hypot(input.x, input.z), mx = len > .05 ? input.x / Math.max(len, 1) : 0, mz = len > .05 ? input.z / Math.max(len, 1) : 0;
+  G.punchCd -= dt; G.slamCd -= dt; G.dashCd -= dt; G.hurt -= dt; G.stDelay -= dt;
+  if (G.stDelay <= 0) G.st = Math.min(G_MAXST, G.st + 10 * dt);
+  const busy = G.slamT > 0 || G.dashT > 0;
+
+  // 새 동작 시작
+  if (!busy && input.slam && G.slamCd <= 0 && G.st >= 35) {
+    G.slamT = .6; G.slamHit = false; G.slamCd = 5; G.st -= 35; G.stDelay = .8;
+  } else if (!busy && input.dash && G.dashCd <= 0 && G.st >= 22) {
+    if (len > .05) G.face = Math.atan2(mx, mz);
+    G.dashT = .3; G.dashCd = 2.5; G.st -= 22; G.stDelay = .6; sfx('dash');
+  } else if (!busy && input.punch && G.punchCd <= 0 && G.st >= 7) {
+    // 가까운 사람 쪽으로 자동 조준
+    let t = null, td = 4.2; for (const m of men) if (m.state === 'alive' && m.d < td) { td = m.d; t = m; }
+    if (t) G.face = Math.atan2(t.x - G.x, t.z - G.z);
+    G.punchT = .26; G.punchHit = false; G.punchCd = .34; G.punchArm *= -1; G.st -= 7; G.stDelay = .55;
+  }
+
+  const fx = Math.sin(G.face), fz = Math.cos(G.face);
+  if (G.slamT > 0) {
+    G.slamT -= dt;
+    if (!G.slamHit && G.slamT < .3) {
+      G.slamHit = true; shake = 1; hitStop = .07; sfx('slam'); ringT = .45; ring.position.set(G.x, .06, G.z);
+      dust(G.x + fx, .2, G.z + fz, 26, 11);
+      for (const m of men) if (m.state === 'alive') {
+        const dx = m.x - G.x, dz = m.z - G.z, d = Math.hypot(dx, dz) || .01;
+        if (d < 3.2) knock(m, dx / d, dz / d, rand(9, 15), rand(9, 14));
+        else if (d < 7) { m.stun = 1.3; m.vx = dx / d * 9; m.vz = dz / d * 9; m.scare = 0; }
+      }
+    }
+    G.moving = 0;
+  } else if (G.dashT > 0) {
+    G.dashT -= dt; G.x += fx * 30 * dt; G.z += fz * 30 * dt; G.moving = 1;
+    if (Math.random() < .6) dust(G.x, .2, G.z, 1, 3);
+    for (const m of men) if (m.state === 'alive') {
+      const dx = m.x - G.x, dz = m.z - G.z, d = Math.hypot(dx, dz) || .01;
+      if (d < 2.1) { const side = Math.sign(dx * fz - dz * fx) || 1; knock(m, fx * .6 + fz * side * .8, fz * .6 - fx * side * .8, rand(10, 15), rand(7, 11)); shake = Math.max(shake, .5); sfx('hit'); }
+    }
+  } else {
+    const sp = 9.5 * (G.engaged >= 5 ? .55 : 1) * (G.punchT > 0 ? .5 : 1);
+    G.x += mx * sp * dt; G.z += mz * sp * dt; G.moving = Math.hypot(mx, mz);
+    if (G.moving > .1 && G.punchT <= 0) G.face = angLerp(G.face, Math.atan2(mx, mz), Math.min(1, dt * 12));
+  }
+  const r = Math.hypot(G.x, G.z); if (r > ARENA - 1.2) { G.x *= (ARENA - 1.2) / r; G.z *= (ARENA - 1.2) / r; }
+
+  if (G.punchT > 0) {
+    G.punchT -= dt;
+    if (!G.punchHit && G.punchT < .15) {
+      G.punchHit = true; let n = 0;
+      const targets = men.filter(m => m.state === 'alive' && m.d < 3.5).sort((a, b) => a.d - b.d);
+      for (const m of targets) {
+        const dx = m.x - G.x, dz = m.z - G.z, d = Math.hypot(dx, dz) || .01;
+        if ((dx * fx + dz * fz) / d < .35) continue;
+        knock(m, dx / d * .6 + fx * .4, dz / d * .6 + fz * .4, rand(11, 18), rand(7, 12));
+        dust(m.x, 1, m.z, 4, 5); if (++n >= 3) break;
+      }
+      if (n) { shake = Math.max(shake, .35 + n * .1); hitStop = .035; sfx('hit'); }
+    }
+  }
+}
+
+function poseGorilla(dt, t) {
+  G.walk += G.moving * dt * 11;
+  const g = G.g; g.position.set(G.x, 0, G.z);
+  if (G.hp > 0) g.rotation.y = G.face;
+  else { G.dead = Math.min(1, G.dead + dt * 1.6); g.rotation.z = G.dead * 1.45; g.position.y = G.dead * .7; }
+  const sw = Math.sin(G.walk) * .55 * Math.min(1, G.moving);
+  G.body.position.y = Math.abs(Math.sin(G.walk)) * .12 * G.moving + Math.sin(t * 2.2) * .03;
+  G.body.rotation.x = G.dashT > 0 ? .45 : 0;
+  let aL = sw, aR = -sw;
+  if (G.punchT > 0) { const p = Math.sin((1 - G.punchT / .26) * Math.PI) * 2.3; if (G.punchArm > 0) aR = -p; else aL = -p; }
+  if (G.slamT > 0) { const p = G.slamT > .3 ? -3.0 * (1 - (G.slamT - .3) / .3) : -3.0 * (G.slamT / .3) * .3 - .5; aL = aR = p; }
+  if (won && mode === 'over') { aL = aR = -2.6 + Math.sin(t * 14) * .5; }       // 가슴 두드리기
+  G.armL.rotation.x = aL; G.armR.rotation.x = aR;
+  G.legL.position.z = -.25 + sw * .4; G.legR.position.z = -.25 - sw * .4;
+  fur.emissive.setRGB(G.hurt > 0 ? .2 : 0, 0, 0);
+  setBlob(0, G.x, G.z, 2.4);
+}
+
+/* ============================================================
+   사람들 움직임
+   ============================================================ */
+function updateMen(dt) {
+  let engaged = 0, melee = 0; const alive = [];
+  for (const m of men) if (m.state === 'alive') {
+    m.d = Math.hypot(m.x - G.x, m.z - G.z) || .01; alive.push(m);
+    if (m.d < 2.7 && m.stun <= 0) engaged++; if (m.role === 'melee') melee++;
+  }
+  G.engaged = engaged;
+  const fight = mode === 'play';
+
+  for (let i = 0; i < total; i++) {
+    const m = men[i];
+    if (m.state === 'fly') {
+      m.vy -= 32 * dt; m.x += m.vx * dt; m.z += m.vz * dt; m.y += m.vy * dt; m.tilt += m.spinV * dt;
+      if (m.y < 1.6 && Math.hypot(m.vx, m.vz) > 6)      // 날아가는 몸에 부딪힌 사람은 비틀거린다
+        for (const o of alive) if (o.state === 'alive' && o.stun <= 0 && Math.abs(o.x - m.x) < .8 && Math.abs(o.z - m.z) < .8) { o.stun = .8; o.vx = m.vx * .4; o.vz = m.vz * .4; }
+      if (m.y <= 0) {
+        m.y = 0; dust(m.x, .1, m.z, 3, 3);
+        if (!m.bounced && m.vy < -8) { m.bounced = true; m.vy *= -.28; m.vx *= .45; m.vz *= .45; }
+        else { m.state = 'down'; m.tilt = (Math.random() < .5 ? 1 : -1) * Math.PI / 2; }
+      }
+      const r = Math.hypot(m.x, m.z); if (r > ARENA + 3) { m.x *= (ARENA + 3) / r; m.z *= (ARENA + 3) / r; }
+    } else if (m.state === 'alive') {
+      const d = m.d, nx = (G.x - m.x) / d, nz = (G.z - m.z) / d;
+      let vx = 0, vz = 0, sp = m.speed, away = false;
+      m.atkCd -= dt; m.atkAnim = Math.max(0, m.atkAnim - dt * 4);
+      if (m.stun > 0) { m.stun -= dt; m.x += m.vx * dt; m.z += m.vz * dt; m.vx *= .9; m.vz *= .9; sp = 0; }
+      else if (!fight) { sp = 0; }
+      else if (m.scare > 0 && d < 9) { m.scare -= dt; vx = -nx; vz = -nz; away = true; }
+      else if (m.role === 'thrower' && melee >= 10) {         // 멀리서 돌 던지는 사람
+        if (d < 8) { vx = -nx; vz = -nz; away = true; } else if (d > 13) { vx = nx; vz = nz; } else { vx = -nz * m.orbit; vz = nx * m.orbit; sp *= .35; }
+        if (m.atkCd <= 0 && d < 16) { m.atkCd = rand(2.8, 4.6); m.atkAnim = 1; throwRock(m); }
+      } else {                                                // 달려드는 사람
+        m.scare = 0;
+        if (d > 2.0) {
+          if (engaged >= 8 && d > 3.3 && d < 6.5) { const k = d > 5 ? .5 : -.25; vx = -nz * m.orbit + nx * k; vz = nx * m.orbit + nz * k; sp *= .55; }  // 자리가 없으면 주위를 돈다
+          else { vx = nx; vz = nz; }
+        }
+        if (d < 2.45 && m.atkCd <= 0) { m.atkCd = rand(1.1, 2.0); m.atkAnim = 1; hurtGorilla(rand(1.6, 3.0)); }
+      }
+      const l = Math.hypot(vx, vz);
+      if (l > 0 && sp > 0) { m.x += vx / l * sp * dt; m.z += vz / l * sp * dt; m.moving = 1; m.phase += sp * dt * 2.1; } else m.moving = 0;
+      m.face = angLerp(m.face, away ? Math.atan2(-nx, -nz) : Math.atan2(nx, nz), Math.min(1, dt * 10));
+      if (d < 1.55 && G.dashT <= 0) { m.x = G.x - nx * 1.55; m.z = G.z - nz * 1.55; }
+      const r = Math.hypot(m.x, m.z); if (r > ARENA) { m.x *= ARENA / r; m.z *= ARENA / r; }
+    }
+  }
+  // 서로 겹치지 않게 밀어내기
+  for (let i = 0; i < alive.length; i++) for (let j = i + 1; j < alive.length; j++) {
+    const a = alive[i], b = alive[j], dx = b.x - a.x, dz = b.z - a.z, d2 = dx * dx + dz * dz;
+    if (d2 < .56 && d2 > 1e-5) { const d = Math.sqrt(d2), p = (.75 - d) / d * .5; a.x -= dx * p; a.z -= dz * p; b.x += dx * p; b.z += dz * p; }
+  }
+}
+
+function poseMen(t) {
+  for (let i = 0; i < total; i++) {
+    const m = men[i], g = m.g;
+    if (m.state === 'down') { g.position.set(m.x, .2, m.z); g.rotation.set(m.tilt, m.face, 0); setBlob(i + 1, m.x, m.z, 1.5); continue; }
+    let hop = 0;
+    if (m.state === 'alive' && mode === 'over' && !won) hop = Math.abs(Math.sin(t * 7 + m.phase)) * .5;   // 이긴 사람들이 환호
+    g.position.set(m.x, m.y + .9 + hop, m.z);
+    g.rotation.set(m.state === 'fly' ? m.tilt : (m.stun > 0 ? -.5 : 0), m.face, 0);
+    const sw = m.state === 'alive' ? Math.sin(m.phase) * .75 * m.moving : .6;
+    m.legL.rotation.x = sw; m.legR.rotation.x = -sw;
+    const up = m.state === 'fly' ? -2.5 : (hop ? -2.8 : -m.atkAnim * 2.2);
+    m.armR.rotation.x = up || -sw; m.armL.rotation.x = (m.state === 'fly' || hop) ? up : sw;
+    setBlob(i + 1, m.x, m.z, Math.max(.3, 1 - m.y * .12));
+  }
+  blobs.instanceMatrix.needsUpdate = true;
+}
+
+function updateFx(dt) {
+  for (const p of parts) if (p.life > 0) {
+    p.life -= dt; p.vy -= 18 * dt; p.m.position.x += p.vx * dt; p.m.position.y += p.vy * dt; p.m.position.z += p.vz * dt;
+    if (p.life <= 0 || p.m.position.y < 0) { p.life = 0; p.m.visible = false; }
+  }
+  if (ringT > 0) { ringT -= dt; const k = 1 - ringT / .45; ring.scale.setScalar(1 + k * 6.5); ring.material.opacity = (1 - k) * .8; } else ring.material.opacity = 0;
+  for (const r of rocks) if (r.on) {
+    r.t += dt; const k = r.t / r.dur;
+    r.m.position.set(r.sx + (r.tx - r.sx) * k, 1.5 + Math.sin(k * Math.PI) * 3.5 - k * 1.3, r.sz + (r.tz - r.sz) * k);
+    r.m.rotation.x += dt * 9;
+    if (k >= 1) { r.on = false; r.m.visible = false; dust(r.tx, .2, r.tz, 3, 3);
+      if (mode === 'play' && Math.hypot(G.x - r.tx, G.z - r.tz) < 1.5) hurtGorilla(5); }
+  }
+}
+
+/* ============================================================
+   화면 표시
+   ============================================================ */
+const hpFill = $('hpFill'), stFill = $('stFill'), menFill = $('menFill'), menNum = $('menNum'), hpTxt = $('hpTxt'), pT = $('pT'), notice = $('notice');
+const cdSlam = $('bSlam').querySelector('.cd'), cdDash = $('bDash').querySelector('.cd');
+function updateHud() {
+  const n = left();
+  hpFill.style.width = (G.hp / G_MAXHP * 100) + '%'; stFill.style.width = (G.st / G_MAXST * 100) + '%';
+  stFill.style.background = G.st < 18 ? '#e0523a' : '#e9e27a';
+  hpTxt.textContent = Math.ceil(G.hp / G_MAXHP * 100) + '%';
+  menFill.style.width = (n / total * 100) + '%'; menNum.textContent = n; pT.textContent = fmt(time);
+  cdSlam.style.height = Math.max(0, G.slamCd / 5 * 100) + '%'; cdDash.style.height = Math.max(0, G.dashCd / 2.5 * 100) + '%';
+  let msg = '';
+  if (mode === 'play') { if (G.st < 9) msg = '지쳤다! 잠깐 빠져서 숨 고르기'; else if (G.engaged >= 5) msg = '붙잡혔다! 내려찍기로 떨쳐내기'; }
+  notice.style.display = msg ? 'block' : 'none'; if (msg) notice.textContent = msg;
+  return n;
+}
+
+function resize() {
+  const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
+  camera.fov = w < h ? 68 : 50; camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+const camPos = new THREE.Vector3(0, 20, 24), camTgt = new THREE.Vector3();
+function updateCamera(dt) {
+  const portrait = innerWidth < innerHeight, H = portrait ? 21 : 17, D = portrait ? 19 : 20;
+  let ox = 0, oz = D, oy = H;
+  if (mode === 'menu') { camAng += dt * .12; ox = Math.sin(camAng) * 30; oz = Math.cos(camAng) * 30; oy = 16; }
+  const k = Math.min(1, dt * 5);
+  camPos.x += (G.x + ox - camPos.x) * k; camPos.y += (oy - camPos.y) * k; camPos.z += (G.z + oz - camPos.z) * k;
+  camTgt.x += (G.x - camTgt.x) * k; camTgt.z += (G.z - camTgt.z) * k; camTgt.y = 1.2;
+  shake = Math.max(0, shake - dt * 3.5);
+  camera.position.set(camPos.x + rand(-1, 1) * shake * .6, camPos.y + rand(-1, 1) * shake * .6, camPos.z);
+  camera.lookAt(camTgt);
+}
+
+let last = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  let dt = Math.min(.034, (now - last) / 1000); last = now; const t = now / 1000;
+  if (hitStop > 0) { hitStop -= dt; dt *= .1; }
+  if (mode === 'play') { time += dt; updateGorilla(dt); }
+  updateMen(dt); updateFx(dt); poseGorilla(dt, t); poseMen(t);
+  const n = updateHud();
+  if (mode === 'play' && n === 0) finish(true);
+  updateCamera(dt);
+  renderer.render(scene, camera);
+}
+
+/* ============================================================
+   조작 입력
+   ============================================================ */
+addEventListener('keydown', e => { keys[e.code] = true; if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); });
+addEventListener('keyup', e => { keys[e.code] = false; });
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; punchHeld = false; });
+
+const joy = $('joy'), knob = joy.firstElementChild; let joyId = null, jx = 0, jy = 0, mouseId = null;
+canvas.addEventListener('pointerdown', e => {
+  if (mode !== 'play' || auto) return;
+  if (e.pointerType === 'mouse') { punchHeld = true; mouseId = e.pointerId; return; }
+  if (joyId === null) { joyId = e.pointerId; jx = e.clientX; jy = e.clientY; joy.style.left = jx + 'px'; joy.style.top = jy + 'px'; joy.style.display = 'block'; knob.style.transform = ''; }
+});
+addEventListener('pointermove', e => {
+  if (e.pointerId !== joyId) return;
+  let dx = e.clientX - jx, dy = e.clientY - jy; const l = Math.hypot(dx, dy), max = 48;
+  if (l > max) { dx *= max / l; dy *= max / l; }
+  knob.style.transform = `translate(${dx}px,${dy}px)`; joyVec = { x: dx / max, z: dy / max };
+});
+const endPtr = e => {
+  if (e.pointerId === joyId) { joyId = null; joyVec = { x: 0, z: 0 }; joy.style.display = 'none'; }
+  if (e.pointerId === mouseId) { mouseId = null; punchHeld = false; }
+};
+addEventListener('pointerup', endPtr); addEventListener('pointercancel', endPtr);
+addEventListener('contextmenu', e => e.preventDefault());
+
+const hold = (el, down, up) => {
+  el.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); down(); });
+  if (up) for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(ev, up);
+};
+hold($('bPunch'), () => punchHeld = true, () => punchHeld = false);
+hold($('bSlam'), () => slamTap = true); hold($('bDash'), () => dashTap = true);
+$('mute').addEventListener('click', () => { muted = !muted; $('mute').textContent = muted ? '🔇' : '🔊'; });
+
+for (const c of document.querySelectorAll('#counts .chip')) c.addEventListener('click', () => {
+  document.querySelector('#counts .on').classList.remove('on'); c.classList.add('on');
+  total = +c.dataset.n; $('title').innerHTML = `정글 난투<br><span>1 대 ${total}</span>`;
+  $('result').innerHTML = `고릴라 한 마리 대 사람 ${total}명. 누가 이길까?<br>직접 고릴라가 되어 확인해 보세요.`;
+  if (mode === 'menu') reset(total);
+});
+function start(isAuto) {
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) {}
+  auto = isAuto; reset(+document.querySelector('#counts .on').dataset.n); mode = 'play';
+  punchHeld = slamTap = dashTap = false; joyVec = { x: 0, z: 0 };
+  $('overlay').style.display = 'none'; $('mute').style.display = 'block';
+  $('btns').style.display = auto ? 'none' : 'grid';
+}
+$('goPlay').addEventListener('click', () => start(false));
+$('goAuto').addEventListener('click', () => start(true));
+document.querySelector('#help .' + (isTouch ? 'pc' : 'mo')).style.display = 'none';
+if (isTouch) for (const s of document.querySelectorAll('.btn small')) s.style.display = 'none';
+
+reset(100);
+window.__game = { G, men, start, left, get mode() { return mode; }, get time() { return time; } };
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

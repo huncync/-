@@ -2,6 +2,8 @@
 
 실행:  blender -b --python tools/make_people.py -- models [만들 번호들...]
 결과:  models/manN.glb (뼈대가 들어간 몸 한 덩어리) + models/manN.png (피부·옷·머리 텍스처 한 장)
+
+게임에 넣을 때는 .glb를 base64 글자로 바꿔 같은 이름의 .json({"glb": "..."})으로 저장한다.
 """
 import bpy, os, sys, numpy as np
 from bl_ext.user_default.mpfb.services.humanservice import HumanService

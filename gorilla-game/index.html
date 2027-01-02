@@ -128,14 +128,27 @@
   </div>
 </div>
 
-<script type="importmap">
-{ "imports": { "three": "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js",
-               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
-</script>
 <script type="module">
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import * as THREE from 'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js';
+// 모델 불러오기 도구(lib/)는 게임이 시작된 뒤에 따로 불러온다. 실패해도 게임은 도형 캐릭터로 계속 돌아간다.
+let GLTFLoader, SkeletonUtils;
+async function loadTools() {
+  if (GLTFLoader) return;
+  const [a, b] = await Promise.all([import('./lib/GLTFLoader.js'), import('./lib/SkeletonUtils.js')]);
+  GLTFLoader = a.GLTFLoader; SkeletonUtils = b;
+}
+// 그림 파일은 fetch로 받아서 쓴다 (img 태그로 직접 여는 것보다 제약이 적다)
+async function loadTex(url) {
+  const blob = await (await fetch(url)).blob(), src = URL.createObjectURL(blob);
+  try { return await new THREE.TextureLoader().loadAsync(src); } finally { URL.revokeObjectURL(src); }
+}
+// 모델은 .json 안에 글자로 담아 두었다 (.glb 파일은 이 페이지가 올라가는 곳에서 받아 주지 않는다)
+async function loadModel(url) {
+  const { glb } = await (await fetch(url)).json(), bin = atob(glb), buf = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+  return new GLTFLoader().parseAsync(buf.buffer, '');
+}
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('시간 초과')), ms))]);
 
 /* ============================================================
    기본 설정
@@ -471,7 +484,7 @@ function makeSimpleMan() {       // 예비용: 모델 파일을 못 불러왔을
 }
 
 /* ============================================================
-   진짜 사람 모델 (models/manN.glb: Blender + MPFB로 만든 몸, 뼈대 포함)
+   진짜 사람 모델 (models/manN.json: Blender + MPFB로 만든 몸, 뼈대 포함)
    ============================================================ */
 const VARIANTS = [];
 const ANIM_BONES = ['spine_01', 'neck_01', 'upperarm_l', 'upperarm_r', 'lowerarm_l', 'lowerarm_r', 'thigh_l', 'thigh_r', 'calf_l', 'calf_r'];
@@ -484,9 +497,10 @@ function setBone(m, name, rx, ry = 0, rz = 0) {
   m.bones[name].quaternion.copy(inf.Pi).multiply(_r).multiply(inf.P).multiply(inf.q);
 }
 async function loadPeople() {
-  const loader = new GLTFLoader(), tl = new THREE.TextureLoader(), wq = o => o.getWorldQuaternion(new THREE.Quaternion());
+  await loadTools();
+  const wq = o => o.getWorldQuaternion(new THREE.Quaternion());
   await Promise.all(Array.from({ length: 8 }, async (_, i) => {
-    const [gltf, tex] = await Promise.all([loader.loadAsync(`models/man${i}.glb`), tl.loadAsync(`models/man${i}.webp`)]);
+    const [gltf, tex] = await Promise.all([loadModel(`models/man${i}.json`), loadTex(`models/man${i}.webp`)]);
     tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
     const root = gltf.scene, bones = {}; let mesh;
     root.traverse(o => { if (o.isBone) bones[o.name] = o; if (o.isSkinnedMesh) mesh = o; });
@@ -509,9 +523,10 @@ async function loadPeople() {
     VARIANTS[i] = { root, tex, info, sign, h: box.max.y - box.min.y, footY: box.min.y };
   }));
 }
-// 고릴라 모델 (models/gorilla.glb): 이음매 없는 몸 + 뼈대. 꼭짓점 색으로 털/맨살/은색 등/눈을 구분한다
+// 고릴라 모델 (models/gorilla.json): 이음매 없는 몸 + 뼈대. 꼭짓점 색으로 털/맨살/은색 등/눈을 구분한다
 async function loadGorilla() {
-  const gltf = await new GLTFLoader().loadAsync('models/gorilla.glb'), root = gltf.scene, bones = {}; let mesh;
+  await loadTools();
+  const gltf = await loadModel('models/gorilla.json'), root = gltf.scene, bones = {}; let mesh;
   root.traverse(o => { if (o.isBone) bones[o.name] = o; if (o.isSkinnedMesh) mesh = o; });
   const geo = mesh.geometry; geo.setAttribute('gmask', geo.attributes.color); geo.deleteAttribute('color');
   root.updateMatrixWorld(true);
@@ -936,7 +951,7 @@ function updateHud() {
   const n = left();
   hpFill.style.width = (G.hp / G_MAXHP * 100) + '%'; stFill.style.width = (G.st / G_MAXST * 100) + '%';
   stFill.style.background = G.st < 18 ? '#e0523a' : '#e9e27a';
-  hpTxt.textContent = Math.ceil(G.hp / G_MAXHP * 100) + '%';
+  hpTxt.textContent = Math.ceil((G.hp ?? G_MAXHP) / G_MAXHP * 100) + '%';
   menFill.style.width = (n / (total || 1) * 100) + '%'; menNum.textContent = n; pT.textContent = fmt(time);
   cdSlam.style.height = Math.max(0, G.slamCd / 5 * 100) + '%'; cdDash.style.height = Math.max(0, G.dashCd / 2.5 * 100) + '%';
   let msg = '';
@@ -1041,8 +1056,8 @@ if (isTouch) for (const s of document.querySelectorAll('.btn small')) s.style.di
 
 const goBtns = [$('goPlay'), $('goAuto')], goLabels = goBtns.map(b => b.textContent);
 goBtns.forEach(b => { b.disabled = true; b.style.opacity = .5; }); goBtns[0].textContent = '사람들 불러오는 중…';
-Promise.all([loadPeople().catch(err => { console.warn('사람 모델을 못 불러와 도형 사람으로 대신합니다.', err); VARIANTS.length = 0; }),
-  loadGorilla().catch(err => console.warn('고릴라 모델을 못 불러와 도형 고릴라로 대신합니다.', err))])
+Promise.all([withTimeout(loadPeople(), 20000).catch(err => { console.warn('사람 모델을 못 불러와 도형 사람으로 대신합니다.', err); VARIANTS.length = 0; }),
+  withTimeout(loadGorilla(), 20000).catch(err => console.warn('고릴라 모델을 못 불러와 도형 고릴라로 대신합니다.', err))])
   .finally(() => { reset(+document.querySelector('#counts .on').dataset.n); goBtns.forEach((b, i) => { b.disabled = false; b.style.opacity = 1; b.textContent = goLabels[i]; }); });
 window.__game = { G, men, start, left, VARIANTS, get mode() { return mode; }, get time() { return time; } };
 requestAnimationFrame(frame);

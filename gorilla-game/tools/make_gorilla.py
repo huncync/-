@@ -3,6 +3,8 @@
 실행:  blender -b --python tools/make_gorilla.py -- models
 결과:  models/gorilla.glb  (이음매 없는 몸 한 덩어리 + 뼈대. 꼭짓점 색 R=털 있는 곳, G=은색 등, B=눈)
 좌표는 게임과 같게(y 위, z 앞) 만들고 마지막에 Blender 좌표로 돌린다.
+
+게임에 넣을 때는 .glb를 base64 글자로 바꿔 같은 이름의 .json({"glb": "..."})으로 저장한다.
 """
 import bpy, os, sys, math, numpy as np
 from mathutils import Matrix, Vector

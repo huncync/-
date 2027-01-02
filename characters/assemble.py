@@ -37,7 +37,7 @@ def auto_ev():   # 3~10화: 연기 지시에서 효과음을 뽑음
         if t == 0: continue
         if d.get('joy', 0) >= .8: o += [(t+.05, tink(1318)), (t+.17, tink(1760)*.8)]
         if d.get('sad', 0) == 1: o.append((t+.05, boing(300)*.6))
-        if d.get('yaw', 0) >= 30: o.append((t, whoosh(.22)*.7))
+        if (d.get('yaw', 0) >= 30 if ep < 11 else d.get('yaw', 0) <= -30): o.append((t, whoosh(.22)*.7))
         if d.get('chew', 0): o += [(t+.05, munch()), (t+.24, munch()*.7)]
         if d.get('reach', 0): o.append((t, squish()*.6))
         if d.get('doze', 0) == 1: o += [(t+.45, snore()*.55), (t+3.6, snore()*.4)]
@@ -55,6 +55,10 @@ EV = TOUR.ev(crunch, tap, whoosh)+(auto_ev() if SIT else TEV[ep]) if TOUR else a
       3: [(1.32, munch())]+[(1.7+.345*i, munch()*.7) for i in range(5)]+[(2.95, whoosh()), (3.32, pop()), (4.1, boing(260)), (5.0, whoosh(.3)*.6), (5.85, tink())],
       4: [(.8, boing(420, .25)*.6), (2.05, whoosh()), (2.38, pop(360)), (3.15, boing(240)), (4.5, slide())]+[(4.8+.33*i, munch()*.7) for i in range(5)]+[(5.45, tink())],
       5: [(1.75, slide()), (2.25, snore()), (2.45, boing(520, .25)), (3.05, snore()*.7), (3.3, whoosh()), (3.62, pop(500)), (4.2, tink())]}[ep] if not LOVE else {1: [(.3, beep()), (1.15, beep()), (2.0, beep()), (1.98, squish()), (2.88, shutter()), (3.46, boing(300)), (5.0, tink(1318)*.7), (5.25, tink(1760)*.7), (5.96, boing(520, .25)*.9)], 2: [(2.58, whoosh(.2)*.6), (3.3, whoosh(.22)*.7), (4.25, slide_in()), (5.4, pop(360)*.7), (5.98, tink(1318)), (6.1, tink(1760)*.8), (11.3, boing(300)*.8), (14.3, tink(1318)*.7), (14.55, tink(1760)*.7)]}[ep]
+if TOUR and getattr(TOUR, 'SFX', 0):
+    KIT = dict(shutter=shutter, tink=lambda: tink(1318), tink2=lambda: tink(1760)*.8, pop=pop, boing=lambda: boing(300)*.8, boing2=lambda: boing(520, .25)*.9, munch=munch, whoosh=whoosh, squish=squish, beep=beep, slide=slide, ding=lambda: tink(2093)*1.3)
+    EV = EV+[(t, KIT[k]()*(v[0] if v else 1)) for t, k, *v in TOUR.SFX]
+if TOUR and getattr(TOUR, 'RAIN', 0): EV = EV+[(a, (flt(g.normal(size=len(T(b-a))), (700, 6000), 'band')*.05+flt(g.normal(size=len(T(b-a))), 500)*.05)*np.minimum(1, np.minimum(T(b-a)/.15, (b-a-T(b-a))/.15))) for a, b in TOUR.RAIN]
 if TOUR: import tour; frames = lambda e: tour.frames(TOUR)
 seq = frames(ep) if ep > 1 or LOVE else list(range(10, 140))
 tmp = tempfile.mkdtemp()

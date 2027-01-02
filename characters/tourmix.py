@@ -1,6 +1,6 @@
 """tour.py가 그린 캐릭터(투명 배경)를 실사 배경 사진 위에 얹고 눈·초점을 더함. 배경은 tour_bg/<이름>.jpg"""
 import os, numpy as np
-from PIL import Image, ImageFilter, ImageChops
+from PIL import Image, ImageFilter, ImageChops, ImageDraw
 from scipy.ndimage import gaussian_filter as GF, distance_transform_edt, maximum_filter
 from multiprocessing import Pool
 BG = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tour_bg'); G = np.random.default_rng(12); _c = {}
@@ -13,6 +13,15 @@ def snow(t, n, front, dx):   # 내리는 눈의 투명도 그림
         if xs.stop <= xs.start or ys.stop <= ys.start: continue
         yy, xx = np.mgrid[ys, xs]; a[ys, xs] = np.maximum(a[ys, xs], np.clip((r-np.hypot(xx-px, yy-py))/(r*(.9 if front else .6))+.2, 0, 1)*(.45 if front else .4+.4*z))
     return Image.fromarray((a*255).astype('uint8'))
+RD = [(G.uniform(0, 1), G.uniform(0, 1), G.uniform(.3, 1)) for _ in range(330)]
+def rain(t, front):   # 내리는 빗줄기와 바닥에 튀는 물방울
+    im = Image.new('L', (1080, 1920)); d = ImageDraw.Draw(im)
+    for x, y, z in (RD[:60] if front else RD[60:]):
+        L = (120 if front else 64)*(.6+.6*z); v = (4300 if front else 3200)*(.75+.35*z); py = (y*2300+t*v) % 2300-200; px = (x*1300+t*v*.07) % 1300-110; d.line([(px, py), (px+L*.07, py+L)], fill=int((95 if front else 75)*(.5+.5*z)), width=3 if front else 2)
+    if not front:
+        q = np.random.default_rng(int(t*12))
+        for _ in range(46): x, y = q.uniform(0, 1080), q.uniform(1180, 1900); r = 5+9*(y-1180)/720; d.ellipse([x-r*1.6, y-r*.45, x+r*1.6, y+r*.45], outline=90, width=2)
+    return im.filter(ImageFilter.GaussianBlur(1.1))
 def back(im, x, y, z):   # 사진 밖(검은 테두리)이 안 보이게 1배보다 넓게는 안 잡음
     z = max(z, 1); W, H = im.size; w = H*9/16; cx, cy = W/2+x*w, H/2-y*w; return im.transform((1080, 1920), Image.EXTENT, (cx-w/2/z, cy-H/2/z, cx+w/2/z, cy+H/2/z), Image.BICUBIC)
 def one(a):
@@ -39,8 +48,11 @@ def one(a):
     lo, hi = up(Image.BILINEAR), up(Image.BICUBIC); w = np.clip((lo[..., 3:]-245)/9, 0, 1); q = lo*(1-w)+hi*w   # 털끝에 검은 점이 생기지 않게 가장자리는 부드럽게
     sn = s.get('snow', 0); W_ = Image.new('RGB', (1080, 1920), (248, 250, 255))
     if sn: b = Image.composite(W_, b, snow(t, sn, False, x*1080))
+    rn = s.get('rain', 0); WR = Image.new('RGB', (1080, 1920), (225, 234, 245))
+    if rn: b = Image.composite(WR, b, rain(t, False))
     o = np.asarray(b).astype('f4')*(1-q[..., 3:]/255)+q[..., :3]*np.asarray(s.get('tint', (1, 1, 1)), 'f4'); o = Image.fromarray(o.clip(0, 255).round().astype('uint8'))
     if sn: o = Image.composite(W_, o, snow(t+3, sn, True, x*1080*1.3))
+    if rn: o = Image.composite(WR, o, rain(t+5, True))
     o.save(f'{out}/{k:04d}.png', compress_level=1)
 def run(D, ep, src, out, seq):
     with Pool(4) as p: p.map(one, [(ep, src, out, k, i) for k, i in enumerate(seq)], 4)

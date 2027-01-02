@@ -1,5 +1,6 @@
 # 남자심리 처방전 (1:1 분석 결과물 PDF · 12/3부터 발행처 히즈모션) — python3 rx.py <내용.txt> <출력.html>
 # 내용 파일 형식 (손님 개인정보가 들어가므로 저장소 밖 .work/rx/ 에 둬요):
+#   #flow 1 → 처방 카드가 길면 다음 쪽으로 이어지게 (빈자리 줄이기)
 #   #patient 이름 / #plan 상품 / #date 발행일 / #no 처방 번호 / #label 3 FINDINGS|소견 / #qa 6 / #rx 7 (문진 · 처방 섹션 번호)
 #   ■ 섹션 제목 · ①~⑨ 또는 Q1. 항목 제목 · "근거"/"논리" 한 줄 · "· " 근거 줄 · "→ " 결론
 #   "근거: …"/"논리: …" 한 줄형 · "- " 체크 · "✕ " 조심할 것 · step: 순서 · note: 사례(| 줄바꿈) · warn: 경고(|) · quote: 마지막 한 줄
@@ -147,6 +148,7 @@ table.pt th { width:30mm; background:rgba(217,168,91,.12); color:var(--goldl); f
 .rxsec .item { border:1px solid var(--line); border-radius:3mm; padding:4mm 5mm 3mm; background:#fff; break-inside:avoid; }
 .rxsec .it { border-left:none; padding-left:0; font-size:12pt; }
 .rxsec .it:before { content:'Rx  '; font-style:italic; color:var(--red); font-family:'Noto Serif KR', serif; }
+.flow { line-height:1.67; } .flow .rxsec .item { break-inside:auto; -webkit-box-decoration-break:clone; box-decoration-break:clone; } .flow .steps { break-inside:auto; } .flow .steps li { break-inside:avoid; } .flow .item { margin-bottom:5mm; } .flow .sec { margin-top:7mm; }
 .qa .it { color:var(--ink); background:var(--green2); border-left:none; padding:2.5mm 4mm; border-radius:2mm; }
 .last { background:var(--paper); border-radius:3mm; padding:7mm 8mm; border:1px solid var(--line); break-inside:avoid; }
 .last .plain { font-size:11pt; margin-bottom:1mm; }
@@ -201,7 +203,7 @@ def build(path):
 
     return f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>남자심리 처방전 · 히즈모션 · {e(pt)}</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@500;700&display=block">
-<style>{CSS}</style></head><body>{cover}{"".join(body)}</body></html>'''
+<style>{CSS}</style></head><body{' class="flow"' if meta.get('flow') else ''}>{cover}{"".join(body)}</body></html>'''
 
 if __name__ == '__main__':
     open(sys.argv[2], 'w', encoding='utf-8').write(build(sys.argv[1]))

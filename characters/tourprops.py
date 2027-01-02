@@ -41,7 +41,7 @@ def umbrella_shut(name='umb2', col='c9483f'):
     cl, st, wd = mat('um'+col, C(col), .55, sheen=.4), mat('ust', C('d5d9de'), .25, coat=.5), mat('uwd', C('8a5a34'), .4, coat=.4); return group(name, [cyl((0, 0, .1), .1, .95, cl, r2=.05), cyl((0, 0, -.5), .02, .3, st), cyl((0, 0, .62), .022, .2, st), cyl((0, 0, .78), .05, .24, wd), box((0, -.085, .2), (.05, .03, .03), wd, .01)])
 def milk():
     w, b = mat('milkw', C('fbfaf4'), .4, coat=.3), mat('milkb', C('5aa7e0'), .4, coat=.3); return group('milk', [box((0, 0, .2), (.14, .14, .2), w, .015), box((0, 0, .16), (.143, .143, .075), b, .012), mesh('gable', [(-.14, -.14, .4), (.14, -.14, .4), (.14, .14, .4), (-.14, .14, .4), (-.14, 0, .53), (.14, 0, .53)], [(0, 1, 5), (0, 5, 4), (2, 3, 4), (2, 4, 5), (1, 2, 5), (3, 0, 4)], w), box((0, 0, .55), (.14, .012, .035), b, .006)])
-def tears(): return group('tears', [ball((x, 0, z), (.035, .03, .05), mat('tearm', C('bfe6ff'), .05, coat=1, sss=.1), seg=20) for x, z in ((-.29, 0), (.29, -.06))])
+def tears(): return group('tears', [ball((0, 0, 0), (.056, .042, .08), mat('tearm', C('bfe6ff'), .05, coat=1, sss=.1), seg=20) for _ in (1, 2)])
 def mini_hearts(n=26):
     hr = lambda q: M.smin(M.ell(q, (.1, 0, .03), (.13, .1, .21), rot(0, 38, 0)), M.ell(q, (-.1, 0, .03), (.13, .1, .21), rot(0, -38, 0)), .02); m = [mat('hrt'+c, C(c), .2, coat=.7, sss=.15) for c in ('d4122f', 'f0567a', 'ff8fae')]
     return [group(f'mh{i}', [sdfmesh(hr, (-.4, -.16, -.32), (.4, .16, .36), m[i % 3], .02)]) for i in range(n)]

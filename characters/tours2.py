@@ -1,7 +1,7 @@
 """11~20화 걸어 다니는 판. 시각은 전부 '몇 번째 대사의 시작(s)·끝(e)' 기준이라 목소리 길이가 바뀌어도 따라감.
 뭉게=왼쪽(yaw + = 먹구 쪽), 먹구=오른쪽(yaw - = 뭉게 쪽). OFF=화면 밖(혼자 나오는 장면)"""
 from tourkit import *
-import tourprops as TP
+import tourprops as TP, candidates as K
 from tour07 import hall
 OFF = 14; X = None
 LOOK['snow2'] = LOOK['snow']
@@ -10,7 +10,8 @@ def go(e, shots, places, paths, A, **k):
     ACT[e] = A; [A[w].sort(key=lambda q: q[0]) for w in 'pc']; return build(e, EP[e]['len'], EP[e]['talk'], shots, places, paths, A, **k)
 P = lambda bg, look, set_=X, **k: dict(bg=bg, set=set_, look=look, **k)
 ST = lambda x, y=0, h=0, t=0: [(t, x, y, h)]
-def headpt(w, q, pose): return np.array(w.root.matrix_world @ Vector(w.to_head(np.array([q], float), pose)[0][0]))
+def headpt(w, q, pose): return w.world(np.array([q], float), pose).reshape(-1)[:3]
+def pup_f(): return dict(K.INFO)['f']   # 마지막에 만든 캐릭터(뭉게)의 얼굴 면
 def show(o, loc, sc=1, rot_=None):
     o.hide_render = False
     for h in o.children_recursive: h.hide_render = False
@@ -47,7 +48,8 @@ def ep14():
     def post(t, cat, pup, c, p, PR):
         if s(3, .5) <= t < a+.3 and p['lid'] < 1:   # 눈물이 그렁그렁하다 흐름
             kids = list(PR['tears'].children); u = (t*.9) % 1
-            for sg, o in zip((-1, 1), kids): o.location = (0, 0, 0); q = headpt(pup, (sg*.245, pup.mc[1]+.055, 1.27-.16*((u+(sg > 0)*.5) % 1)), p); o.location = np.array(PR['tears'].matrix_world.inverted() @ Vector(q)) if 0 else q
+            for sg, o in zip((-1, 1), kids):
+                z = 1.3-.17*((u+(sg > 0)*.5) % 1); o.location = headpt(pup, (sg*.235, float(K.surf(pup_f(), sg*.235, z)[1])-.045, z), p)
             PR['tears'].hide_render = False; PR['tears'].location = (0, 0, 0)
             for o in kids: o.hide_render = False
     return go(14, [(0, 0, 'two', 1.05), (s(2, -.15), 0, 'cat', 1.55), (e(2, .25), 0, 'pup', 1.5), (s(4, -.15), 0, 'two', 1.1), (s(5, .5), 0, 'pup', 1.6), (s(6, -.15), 0, 'cat', 1.6), (e(6, .15), 0, 'pup', 1.65), (a, 1, 'two', 1.05), (s(9, -.2), 1, 'pup', 1.55), (s(10, -.15), 1, 'cat', 1.6), (e(10, .2), 1, 'two', 1.2)],
@@ -69,10 +71,10 @@ def ep16():
     def post(t, cat, pup, c, p, PR):
         if a <= t < b: PR['umb'].rotation_euler = (math.radians(-3), math.radians(-13+1.2*sin(t, 1.1)), 0)
         if 0 <= t < a: PR['umb'].rotation_euler = (math.radians(-3), math.radians(-13), 0)
-        if t >= b: PR['umb2'].rotation_euler = (0, math.radians(8), pup.root.rotation_euler[2])
+        if t >= b: q_ = np.array(pup.root.matrix_world)[:3, :3] @ V(-.1, -.24, .1); PR['umb2'].location = np.array(PR['umb2'].location)+q_; PR['umb2'].rotation_euler = (0, math.radians(8), pup.root.rotation_euler[2])
     return go(16, [(0, 0, 'two', 1.0), (s(2, -.15), 0, 'cat', 1.5), (a, 1, 'two', 1.0), (s(4, -.25), 1, 'cat', 1.45), (e(4, .2), 1, 'pup', 1.45), (s(6, -.15), 1, 'cat', 1.5), (b, 2, 'two', 1.05), (s(8, -.35), 2, 'cat', 1.6), (e(8, .1), 2, 'pup', 1.5), (s(10, -.35), 2, 'cat', 1.65), (e(10, .2), 2, 'two', 1.15)],
         [P('16_stop', 'rain'), P('16_street', 'rain', more=dict(rain=1)), P('07_hall', 'home', hall)],
-        {0: dict(c=ST(.82, 0, -6), p=ST(-.82, 0, 6)), 1: dict(c=[(a, .66, 2.9, 0), (b, .66, .1, 0)], p=[(a, -.62, 2.85, 0), (b, -.62, .05, 0)]), 2: dict(c=ST(.84, 0, -6), p=ST(-.82, 0, 6))}, A, props=props, post=post, top=1.15,
+        {0: dict(c=ST(.82, 0, -6), p=ST(-.82, 0, 6)), 1: dict(c=[(a, .66, 2.9, 0), (b, .66, .1, 0)], p=[(a, -.62, 2.85, 0), (b, -.62, .05, 0)]), 2: dict(c=ST(.84, 0, -6), p=ST(-.82, 0, 6))}, A, props=props, post=post, top=1.75,
         carry=[(a, b, 'c', 'umb', ('up', -1), .96), (b, 99, 'p', 'umb2', -1, 1.1)], sfx=[(a+.02, 'whoosh'), (s(7, -.1), 'pop')])
 def ep17():
     s, e, L = tm(17); a, b = e(4, .3), e(7, .45); hs = s(8, -.55)
@@ -85,7 +87,7 @@ def ep17():
             o.hide_render = True
             for h in o.children_recursive: h.hide_render = True
             u = (t-hs-d)/1.5
-            if t >= b and 0 < u < 1: w = PR['phone2'].location; show(o, (w[0]+x*1.5*u**.7+.08*sin(t+f0, .8), w[1]-.1+y, w[2]+.3+2.0*u), .34*k*min(u*6, 1)*min((1-u)*5, 1), (0, .3*sin(t+f0, .7), .5*x))
+            if t >= b and 0 < u < 1: w = PR['phone2'].location; show(o, (w[0]+(x*1.5+(.55 if x > 0 else -.55))*u**.5+.08*sin(t+f0, .8), w[1]-.1+y, w[2]+.25+2.3*u), .34*k*min(u*6, 1)*min((1-u)*5, 1), (0, .3*sin(t+f0, .7), .5*x))
     return go(17, [(0, 0, 'two', 1.05), (s(2, -.15), 0, 'cat', 1.55), (e(2, .15), 0, 'pup', 1.45), (s(4, -.25), 0, 'cat', 1.65), (a, 1, 'two', 1.05), (s(6, -.15), 1, 'cat', 1.6), (e(6, .1), 1, 'two', 1.15), (b, 2, 'pup', 1.2), (e(8, .15), 2, 'cat', 1.55), (s(10, -.12), 2, 'two', 1.1), (s(11, -.3), 2, 'cat', 1.65), (e(11, .35), 2, 'two', 1.2)],
         [P('08_platform', 'hday', platform), P('17_cafe', 'hday'), P('10_roof', 'nite', rooftop)], {0: dict(c=ST(.84, 0, -6), p=ST(-.82, 0, 6)), 1: dict(c=ST(.84, 0, -6), p=[(a, -.82, 0, 6), (s(7), -.82, 0, 6), (s(7, .35), -.95, 0, -50)]), 2: dict(c=ST(.84, 0, 0), p=ST(-.8, 0, 0))}, A, props=props, post=post, top=.9,
         carry=[(0, a, 'p', 'phone2', 'two', 1.2), (b, 99, 'p', 'phone2', 'two', 1.2)], sfx=[(hs-.15, 'ding'), (hs+.2, 'ding', .8)]+[(hs+.45+i*.13, 'pop', .35) for i in range(9)])

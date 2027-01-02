@@ -8,7 +8,7 @@ e = html.escape
 D = os.path.dirname(os.path.abspath(__file__))
 s = u.spec_from_file_location('kd', os.path.join(D, 'kakao_docs.py')); K = u.module_from_spec(s); s.loader.exec_module(K)
 
-PRICE = re.compile(r'^(.*?)([\d,]+원)\s*\(정가 ([\d,]+원)\)\s*$')
+PRICE = re.compile(r'^(.*?)([\d,]+원)\s*$')  # 1/1부터 「정가」 없이 가격만
 
 def blk(h, keep=False):
     return f'<div class="b"{" data-k=1" if keep else ""}>{h}</div>'
@@ -50,14 +50,15 @@ def guide(text):
                 elif not who: who = t
                 else: items.append(('li', t))
                 i += 1
-            pr = ''.join(f'<div class="pr"><span class="pl">{e(a.strip())}</span><s>{e(o)}</s><b>{e(n.replace("원", ""))}<em>원</em></b></div>' for a, n, o in prices)
+            pr = ''.join(f'<div class="pr"><span class="pl">{e(a.strip())}</span><b>{e(n.replace("원", ""))}<em>원</em></b></div>' for a, n in prices)
             body = ''.join(f'<div class="{k}">{e(t)}</div>' for k, t in items)
             out.append(blk(f'<div class="card{" hot" if star else ""}"><div class="row"><div class="nm"><span class="cd">{code}</span>{e(name)}'
                            f'{"<span class=star>추천</span>" if star else ""}{f"<small>{e(small)}</small>" if small else ""}'
                            f'<div class="who">{e(who)}</div></div><div class="prs">{pr}</div></div>{body}</div>'))
             continue
         if st.startswith('■'):
-            out.append(blk(f'<div class="h2">{e(st[1:].strip())}</div>', keep=True)); i += 1; continue
+            b = blk(f'<div class="h2">{e(st[1:].strip())}</div>', keep=True)
+            out.append(b.replace('class="b"', 'class="b" data-nb=1', 1) if '꼭 읽어주세요' in st else b); i += 1; continue  # 안내 사항은 한 장에 모아요
         if st.startswith('※'):
             t = st; i += 1
             while i < len(L) and L[i].startswith('   '): t += '\n' + L[i].strip(); i += 1
@@ -164,7 +165,7 @@ h1{font-family:'Nanum Myeongjo',serif;font-weight:800;line-height:1.25}
 .dk .sub{font-size:23px;line-height:1.5;color:#a99f8e;padding-left:26px}
 .dk .h2{font-family:'Nanum Myeongjo',serif;font-size:38px;color:#e5c172;margin:30px 0 10px;padding-bottom:10px;border-bottom:1px solid rgba(201,162,78,.4)}
 .dk .ln{font-size:27px;line-height:1.65;color:#e2dacd}
-.dk .note{font-size:22px;line-height:1.6;color:#9f9686;margin-top:8px}
+.dk .note{font-size:25px;line-height:1.65;color:#c4b9a7;margin-top:14px}
 .dk .step{display:flex;gap:20px;margin-top:16px;font-size:27px;line-height:1.5}.dk .step b{font-weight:700}
 .dk .step .no{flex:none;width:46px;height:46px;border-radius:50%;border:2px solid #c9a24e;color:#e5c172;font-family:'Nanum Myeongjo',serif;display:flex;align-items:center;justify-content:center;font-size:26px}
 .dk .step .sub{padding-left:0;margin-top:4px}
@@ -200,6 +201,7 @@ function flow(id, theme, title, label){
     if (pages.length > 1) cur.insertAdjacentHTML('beforeend', '<div class="ch">' + title + '</div>'); };
   newPage();
   for (const b of blocks) {
+    if (b.dataset.nb) newPage();
     cur.appendChild(b);
     if (cur.scrollHeight > cur.clientHeight + 1) {
       const moved = [b]; let prev = b.previousElementSibling;

@@ -74,7 +74,7 @@ def build(path):
 <div class="row"><div><div class="kick">{e(meta.get('kick', 'PLAN B · SCRIPT'))}</div><h1>{e(meta.get('title', '보낼 말 대본'))}</h1><div class="who">{e(meta.get('patient', ''))} 님 · {e(meta.get('date', ''))} · {e(meta.get('plan', ''))}</div></div>
 <div class="chat"><i></i><i></i><i></i></div></div>
 <div class="cc"><span class="k">한 줄 결론</span>{''.join(f'<p>{q(c)}</p>' for c in concl)}</div></header>'''
-    return f'''<!doctype html><html lang="ko"><head><meta charset="utf-8">
+    return f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>{e(meta.get('title', '보낼 말 대본'))} · 히즈모션 · {e(meta.get('patient', ''))}</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=block">
 <style>{CSS}</style></head><body{' class="tight"' if meta.get('tight') else ''}>{head}{''.join(out)}
 <div class="sig">작성 · 박지훈 (히즈모션) — 문장은 말투에 맞게 바꾸셔도 됩니다. 보내는 때와 길이는 지켜 주세요. 어떤 대본도 답을 장담하지 않습니다.</div></body></html>'''

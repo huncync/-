@@ -1,0 +1,26 @@
+__pycache__/
+carousel/photo_story/p35/*.mov
+carousel/photo_story/p35/vf*.jpg
+.work/
+carousel/photo_story/p37/*.mov
+*.mov
+/gfx46.html
+carousel/photo_story/p95n/src_01.jpg
+carousel/photo_story/p95n/src_02.jpg
+carousel/photo_story/p95n/src_03.jpg
+carousel/photo_story/p95n/src_04.jpg
+carousel/photo_story/p95n/src_05.jpg
+carousel/photo_story/p96n/src_01.jpg
+carousel/photo_story/p98n/src_01.jpg
+carousel/photo_story/p98n/src_02.jpg
+carousel/photo_story/p100n/src_02.jpg
+carousel/photo_story/p101n/src_02.jpg
+carousel/photo_story/p103n/src_03.jpg
+carousel/photo_story/p103n/src_04.jpg
+carousel/photo_story/p105n/src_01.jpg
+carousel/photo_story/p105n/src_02.jpg
+consult/cards/out/
+
+# 캐러셀 마지막 장 영상 (영상은 저장소에 올리지 않음)
+carousel/c114_slide_14.mp4
+carousel/c115_slide_14.mp4

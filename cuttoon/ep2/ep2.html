@@ -1,0 +1,44 @@
+<html><head><meta charset=utf-8><link rel='stylesheet' href='https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=block'><style>
+body{margin:0;background:#ccc}
+section{width:1080px;height:1350px;position:relative;overflow:hidden;margin-bottom:10px;font-family:'Noto Sans KR'}
+section>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pg{position:absolute;right:28px;top:24px;background:rgba(0,0,0,.45);color:#fff;font:500 24px 'Noto Sans KR';padding:4px 14px;border-radius:20px}
+.ai{position:absolute;right:28px;bottom:22px;color:rgba(255,255,255,.92);font:500 22px 'Noto Sans KR';text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.id{position:absolute;left:28px;bottom:22px;color:rgba(255,255,255,.92);font:500 22px 'Noto Sans KR';text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.nar{position:absolute;background:#fff;border:5px solid #1d1d1d;padding:12px 30px;font:700 44px 'Noto Sans KR';color:#1d1d1d;box-shadow:8px 8px 0 #1d1d1d}
+.sp{position:absolute;background:#fff;border:4px solid #1d1d1d;border-radius:44px;padding:22px 34px;font:700 44px/1.4 'Noto Sans KR';color:#1d1d1d;word-break:keep-all;text-align:center}
+.sp:after{content:'';position:absolute;width:34px;height:34px;background:#fff;border-right:4px solid #1d1d1d;border-bottom:4px solid #1d1d1d;bottom:-21px;left:var(--tx,50%);transform:rotate(var(--tr,45deg))}
+.sp.up:after{bottom:auto;top:-21px;transform:rotate(225deg)}
+.th{position:absolute;background:rgba(255,255,255,.96);border:4px dashed #1d1d1d;border-radius:60px;padding:24px 36px;font:500 42px/1.45 'Noto Sans KR';color:#1d1d1d;word-break:keep-all;text-align:center}
+.dot{position:absolute;border-radius:50%;background:#fff;border:4px solid #1d1d1d}
+.fx{position:absolute;font:900 88px/1 'Noto Sans KR';color:#1d1d1d;-webkit-text-stroke:10px #fff;paint-order:stroke;letter-spacing:-2px}
+.title{position:absolute;left:44px;top:40px;font:900 104px/1.05 'Noto Sans KR';color:#1d1d1d;-webkit-text-stroke:12px #fff;paint-order:stroke;letter-spacing:-3px}
+.kb{position:absolute;padding:20px 30px;border-radius:30px;font:500 40px/1.38 'Noto Sans KR';color:#191919;box-shadow:0 6px 18px rgba(0,0,0,.18);word-break:keep-all}
+.kb.me{background:#fee500;border-top-right-radius:6px}
+.kb.him{background:#fff;border-top-left-radius:6px}
+.kav{position:absolute;width:84px;height:84px;border-radius:30px;background:#2f3e63;color:#fff;display:grid;place-items:center;font:700 36px 'Noto Sans KR';box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.kt{position:absolute;font:500 24px 'Noto Sans KR';color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.sum{position:absolute;left:40px;right:40px;bottom:70px;background:rgba(255,255,255,.97);border:5px solid #1d1d1d;box-shadow:10px 10px 0 #1d1d1d;padding:34px 40px}
+.sum b{display:block;font:900 46px/1.4 'Noto Sans KR';color:#1d1d1d;word-break:keep-all}
+.sum b em{font-style:normal;background:linear-gradient(transparent 58%,#ffd84d 58%)}
+.sum p{margin:16px 0 0;font:500 34px/1.5 'Noto Sans KR';color:#333;word-break:keep-all}
+.sum .go{margin-top:22px;font:700 34px 'Noto Sans KR';color:#2f3e63}
+</style><style>
+.room{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#ffe3ea,#f6b9c8)}
+.head{position:absolute;left:50%;transform:translateX(-50%);top:150px;width:900px;height:900px;border-radius:50%;border:6px dashed rgba(29,29,29,.35)}
+.mini{position:absolute;text-align:center;width:250px}
+.mini .face{width:200px;height:200px;border-radius:50%;border:6px solid #1d1d1d;background-size:cover;background-position:center;margin:0 auto;box-shadow:8px 8px 0 #1d1d1d}
+.mini .tag{display:inline-block;margin-top:14px;background:#2f3e63;color:#fff;font:900 34px 'Noto Sans KR';padding:4px 20px;border-radius:24px}
+.wb{position:absolute;left:70px;right:70px;top:190px;bottom:150px;background:#fbfbf7;border:14px solid #c9ccd2;border-radius:18px;box-shadow:0 18px 40px rgba(0,0,0,.25);padding:56px 64px;box-sizing:border-box}
+.wb h3{margin:0 0 34px;font:900 52px 'Noto Sans KR';color:#2f3e63}
+.wb .row{position:relative;font:700 54px/1.25 'Noto Sans KR';color:#1d1d1d;margin:0 0 30px}
+.wb .row small{font:500 38px 'Noto Sans KR';color:#555;margin-left:22px}
+.wb .row .x{position:relative;display:inline-block}.wb .row .x:after{content:'';position:absolute;left:-12px;right:-12px;top:50%;height:8px;background:#e5484d;transform:rotate(-2deg);border-radius:4px}
+.wb .left{margin-top:46px;padding:24px 30px;border:6px solid #e5484d;border-radius:20px;font:900 54px/1.35 'Noto Sans KR';color:#e5484d;display:inline-block}
+.wb .left small{display:block;font:700 34px 'Noto Sans KR';color:#1d1d1d}
+.dark{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 58%,#3a4466 0%,#151a2b 60%,#0b0d16 100%)}
+.phone{position:absolute;left:50%;top:330px;transform:translateX(-50%) rotate(-3deg);width:560px;height:700px;border-radius:56px;background:#0d0d0f;padding:22px;box-sizing:border-box;box-shadow:0 0 120px 30px rgba(170,200,255,.28)}
+.phone img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:38px}
+.blanket{position:absolute;left:-60px;right:-60px;bottom:-80px;height:420px;background:#2f3e63;border-radius:50% 50% 0 0;box-shadow:inset 0 30px 60px rgba(0,0,0,.35)}
+.hand{position:absolute;width:120px;height:170px;background:#f2c9a8;border-radius:60px;top:900px}
+</style></head><body><section><img class='bg' src='bg/c1.jpg'><div class='title' style='top:44px;color:#fff;-webkit-text-stroke:12px #1d1d1d'>“아무거나”의<br>속사정</div><div class='sp' style='left:70px;top:330px;--tx:170px'>뭐 먹을래?</div><div class='sp' style='left:660px;top:100px;--tx:60px;--tr:135deg'>아무거나.</div><div class='pg'>1/6</div><div class='id'>남자들끼리 하는 말 · 컷툰</div><div class='ai'>AI 생성 이미지</div></section><section><img class='bg' src='bg/c2.jpg'><div class='sp' style='left:40px;top:60px;--tx:200px'>그럼 마라탕?</div><div class='sp' style='left:790px;top:190px;--tx:40px;--tr:135deg'>어…<br>좋지.</div><div class='nar' style='left:640px;top:1040px;font-size:32px;padding:10px 22px;left:auto;right:30px'>(웃는 얼굴 그대로 1초 정지)</div><div class='pg'>2/6</div><div class='id'>남자들끼리 하는 말 · 컷툰</div><div class='ai'>AI 생성 이미지</div></section><section><div class='room'></div><div class='nar' style='left:40px;top:50px;'>준호 머릿속 회의실</div><div class='mini' style='left:70px;top:240px'><div class='face' style="background-image:url('bg/face.jpg')"></div><div class='tag'>준호 A</div></div><div class='mini' style='left:415px;top:240px'><div class='face' style="background-image:url('bg/face.jpg')"></div><div class='tag'>준호 B</div></div><div class='mini' style='left:760px;top:240px'><div class='face' style="background-image:url('bg/face.jpg')"></div><div class='tag'>준호 C</div></div><div class='sp up' style='left:40px;top:600px;width:300px;font-size:40px;padding:22px 16px;--tx:135px'>마라탕<br>어제 점심에<br>먹음.</div><div class='sp up' style='left:390px;top:600px;width:300px;font-size:40px;padding:22px 16px;--tx:135px'>근데 싫다 하면<br>까다로워<br>보임.</div><div class='sp up' style='left:740px;top:600px;width:300px;font-size:40px;padding:22px 16px;--tx:135px'>우리가<br>“아무거나”라고<br>했잖아!!</div><div class='fx' style='left:0;right:0;text-align:center;top:960px;font-size:76px'>비상 회의 중…</div><div class='pg'>3/6</div><div class='id'>남자들끼리 하는 말 · 컷툰</div><div class='ai'>AI 생성 이미지</div></section><section><div class='room'></div><div class='nar' style='left:40px;top:50px;'>회의 결과</div><div class='wb'><h3>오늘 저녁 후보</h3><div class='row'><span class='x'>마라탕</span><small>← 어제 점심에 먹음</small></div><div class='row'><span class='x'>고기</span><small>← 그녀 오늘 흰 니트</small></div><div class='row'><span class='x'>초밥</span><small>← 그녀 지난주에 먹음</small></div><div class='left'><small>남은 것</small>지난달 그녀가 가고 싶다던<br>칼국숫집</div></div><div class='pg'>4/6</div><div class='id'>남자들끼리 하는 말 · 컷툰</div></section><section><img class='bg' src='bg/c5.jpg'><div class='sp up' style='left:300px;top:700px;width:620px;--tx:200px'>근데… 너 지난달에<br>칼국수 가고 싶다 했잖아.<br>거기 갈래?</div><div class='sp' style='left:40px;top:60px;--tx:40px;--tr:45deg'>그걸 기억해?</div><div class='pg'>5/6</div><div class='id'>남자들끼리 하는 말 · 컷툰</div><div class='ai'>AI 생성 이미지</div></section><section><img class='bg' src='bg/c6.jpg'><div style='position:absolute;left:220px;width:480px;top:62px;text-align:center;font:900 76px Noto Sans KR;color:#4a2d18;letter-spacing:8px'>칼국수</div><div class='sum' style='padding:28px 36px'><b>남자의 <em>“아무거나”</em>는<br>‘네가 좋은 걸로’일 때가 많습니다.</b><p>대신 이렇게 물어보십시오.<br>“둘 중에 골라 줘. 마라탕, 칼국수.”</p><div class='go'>남자 말의 뜻 더 보기 → @mszexc</div></div><div class='pg'>6/6</div><div class='id'>남자들끼리 하는 말 · 컷툰</div><div class='ai'>AI 생성 이미지</div></section></body></html>

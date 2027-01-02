@@ -1,0 +1,44 @@
+<html><head><meta charset=utf-8><link rel='stylesheet' href='https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=block'><style>
+body{margin:0;background:#ccc}
+section{width:1080px;height:1350px;position:relative;overflow:hidden;margin-bottom:10px;font-family:'Noto Sans KR'}
+section>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pg{position:absolute;right:28px;top:24px;background:rgba(0,0,0,.45);color:#fff;font:500 24px 'Noto Sans KR';padding:4px 14px;border-radius:20px}
+.ai{position:absolute;right:28px;bottom:22px;color:rgba(255,255,255,.92);font:500 22px 'Noto Sans KR';text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.id{position:absolute;left:28px;bottom:22px;color:rgba(255,255,255,.92);font:500 22px 'Noto Sans KR';text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.nar{position:absolute;background:#fff;border:5px solid #1d1d1d;padding:12px 30px;font:700 44px 'Noto Sans KR';color:#1d1d1d;box-shadow:8px 8px 0 #1d1d1d}
+.sp{position:absolute;background:#fff;border:4px solid #1d1d1d;border-radius:44px;padding:22px 34px;font:700 44px/1.4 'Noto Sans KR';color:#1d1d1d;word-break:keep-all;text-align:center}
+.sp:after{content:'';position:absolute;width:34px;height:34px;background:#fff;border-right:4px solid #1d1d1d;border-bottom:4px solid #1d1d1d;bottom:-21px;left:var(--tx,50%);transform:rotate(var(--tr,45deg))}
+.sp.up:after{bottom:auto;top:-21px;transform:rotate(225deg)}
+.th{position:absolute;background:rgba(255,255,255,.96);border:4px dashed #1d1d1d;border-radius:60px;padding:24px 36px;font:500 42px/1.45 'Noto Sans KR';color:#1d1d1d;word-break:keep-all;text-align:center}
+.dot{position:absolute;border-radius:50%;background:#fff;border:4px solid #1d1d1d}
+.fx{position:absolute;font:900 88px/1 'Noto Sans KR';color:#1d1d1d;-webkit-text-stroke:10px #fff;paint-order:stroke;letter-spacing:-2px}
+.title{position:absolute;left:44px;top:40px;font:900 104px/1.05 'Noto Sans KR';color:#1d1d1d;-webkit-text-stroke:12px #fff;paint-order:stroke;letter-spacing:-3px}
+.kb{position:absolute;padding:20px 30px;border-radius:30px;font:500 40px/1.38 'Noto Sans KR';color:#191919;box-shadow:0 6px 18px rgba(0,0,0,.18);word-break:keep-all}
+.kb.me{background:#fee500;border-top-right-radius:6px}
+.kb.him{background:#fff;border-top-left-radius:6px}
+.kav{position:absolute;width:84px;height:84px;border-radius:30px;background:#2f3e63;color:#fff;display:grid;place-items:center;font:700 36px 'Noto Sans KR';box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.kt{position:absolute;font:500 24px 'Noto Sans KR';color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.sum{position:absolute;left:40px;right:40px;bottom:70px;background:rgba(255,255,255,.97);border:5px solid #1d1d1d;box-shadow:10px 10px 0 #1d1d1d;padding:34px 40px}
+.sum b{display:block;font:900 46px/1.4 'Noto Sans KR';color:#1d1d1d;word-break:keep-all}
+.sum b em{font-style:normal;background:linear-gradient(transparent 58%,#ffd84d 58%)}
+.sum p{margin:16px 0 0;font:500 34px/1.5 'Noto Sans KR';color:#333;word-break:keep-all}
+.sum .go{margin-top:22px;font:700 34px 'Noto Sans KR';color:#2f3e63}
+</style><style>
+.room{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#ffe3ea,#f6b9c8)}
+.head{position:absolute;left:50%;transform:translateX(-50%);top:150px;width:900px;height:900px;border-radius:50%;border:6px dashed rgba(29,29,29,.35)}
+.mini{position:absolute;text-align:center;width:250px}
+.mini .face{width:200px;height:200px;border-radius:50%;border:6px solid #1d1d1d;background-size:cover;background-position:center;margin:0 auto;box-shadow:8px 8px 0 #1d1d1d}
+.mini .tag{display:inline-block;margin-top:14px;background:#2f3e63;color:#fff;font:900 34px 'Noto Sans KR';padding:4px 20px;border-radius:24px}
+.wb{position:absolute;left:70px;right:70px;top:190px;bottom:150px;background:#fbfbf7;border:14px solid #c9ccd2;border-radius:18px;box-shadow:0 18px 40px rgba(0,0,0,.25);padding:56px 64px;box-sizing:border-box}
+.wb h3{margin:0 0 34px;font:900 52px 'Noto Sans KR';color:#2f3e63}
+.wb .row{position:relative;font:700 54px/1.25 'Noto Sans KR';color:#1d1d1d;margin:0 0 30px}
+.wb .row small{font:500 38px 'Noto Sans KR';color:#555;margin-left:22px}
+.wb .row .x{position:relative;display:inline-block}.wb .row .x:after{content:'';position:absolute;left:-12px;right:-12px;top:50%;height:8px;background:#e5484d;transform:rotate(-2deg);border-radius:4px}
+.wb .left{margin-top:46px;padding:24px 30px;border:6px solid #e5484d;border-radius:20px;font:900 54px/1.35 'Noto Sans KR';color:#e5484d;display:inline-block}
+.wb .left small{display:block;font:700 34px 'Noto Sans KR';color:#1d1d1d}
+.dark{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 58%,#3a4466 0%,#151a2b 60%,#0b0d16 100%)}
+.phone{position:absolute;left:50%;top:330px;transform:translateX(-50%) rotate(-3deg);width:560px;height:700px;border-radius:56px;background:#0d0d0f;padding:22px;box-sizing:border-box;box-shadow:0 0 120px 30px rgba(170,200,255,.28)}
+.phone img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:38px}
+.blanket{position:absolute;left:-60px;right:-60px;bottom:-80px;height:420px;background:#2f3e63;border-radius:50% 50% 0 0;box-shadow:inset 0 30px 60px rgba(0,0,0,.35)}
+.hand{position:absolute;width:120px;height:170px;background:#f2c9a8;border-radius:60px;top:900px}
+</style></head><body><section><img class='bg' src='bg/c1.jpg'><div class='title'>“별거 아니야”의<br>3시간</div><div class='sp' style='left:640px;top:300px;--tx:200px'>와… 고마워!</div><div class='sp' style='left:110px;top:268px;font-size:40px;padding:16px 30px;--tx:90px'>별거 아니야ㅎ</div><div class='pg'>1/7</div><div class='id'>남자들끼리 하는 말 · 컷툰</div><div class='ai'>AI 생성 이미지</div></section><section><img class='bg' src='bg/ep3_cut2.png'><div class='pg'>2/7</div></section><section><img class='bg' src='bg/ep3_cut3.png'><div class='pg'>3/7</div></section><section><img class='bg' src='bg/ep3_cut4.png'><div class='pg'>4/7</div></section><section><div class='dark'></div><div class='phone'><img src='bg/ep3_cut5_phone.png'></div><div class='blanket'></div><div class='nar' style='left:40px;top:60px;'>새벽 2시 47분</div><div class='th' style='left:420px;top:150px;width:480px;'>분명 뭐<br>예쁘다고 했는데…</div><div class='fx' style='left:60px;top:1110px;color:#fff;-webkit-text-stroke:10px #1d1d1d;font-size:70px'>스크롤 스크롤…</div><div class='pg'>5/7</div><div class='id'>남자들끼리 하는 말 · 컷툰</div></section><section><img class='bg' src='bg/c6.jpg'><div class='sp' style='left:60px;top:50px;--tx:330px'>이거 내가<br>말했던 거잖아!</div><div class='sp' style='left:40px;top:980px;--tx:40px;--tr:45deg'>그냥 생각나서ㅎ</div><div class='th' style='left:560px;top:1080px;font-size:34px;padding:14px 26px'>(3시간 47분)</div><div class='pg'>6/7</div><div class='id'>남자들끼리 하는 말 · 컷툰</div><div class='ai'>AI 생성 이미지</div></section><section><img class='bg' src='bg/c7.jpg'><div class='sum'><b>남자의 <em>“별거 아니야”</em>는<br>‘고민 많이 했어’일 때가 많습니다.</b><p>이럴 땐 “어떻게 기억했어?” 한마디면 됩니다.</p><div class='go'>남자 말의 뜻 더 보기 → @mszexc</div></div><div class='pg'>7/7</div><div class='id'>남자들끼리 하는 말 · 컷툰</div><div class='ai'>AI 생성 이미지</div></section></body></html>

@@ -682,7 +682,7 @@ function hurtGorilla(a) {
 
 function finish(win) {
   if (mode !== 'play') return;
-  mode = 'over'; won = win; sfx(win ? 'win' : 'lose');
+  mode = 'over'; won = win; G.hurt = -1; sfx(win ? 'win' : 'lose');
   const t = fmt(time), rest = left();
   let best = null;
   if (win && !auto) {
